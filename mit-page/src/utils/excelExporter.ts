@@ -1,23 +1,8 @@
 import ExcelJS from 'exceljs';
 import { numeroALetras } from './numberToWords';
+import type { CotizacionItem, CotizacionData } from '../interfaces/cotizador/cotizacion';
 
-export interface CotizacionItem {
-  clave: string;
-  concepto: string;
-  unidad: string;
-  cantidad: number;
-  precioUnitario: number;
-}
-
-export interface CotizacionData {
-  cliente: string;
-  obra: string;
-  ubicacion: string;
-  descripcionTrabajos: string;
-  consecutivo: string;
-  fecha: string;
-  items: CotizacionItem[];
-}
+export type { CotizacionItem, CotizacionData };
 
 export async function exportCotizacionExcel(data: CotizacionData): Promise<void> {
   const workbook = new ExcelJS.Workbook();

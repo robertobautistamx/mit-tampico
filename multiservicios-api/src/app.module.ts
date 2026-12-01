@@ -1,11 +1,7 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Usuario } from './models/usuarios_entity';
-import { Producto } from './models/productos_entity';
-import { Categoria } from './models/categorias_entity';
-import { Imagen } from './models/imagenes_entity';
-import { Bitacora } from './models/bitacora_entity';
+import { databaseConfig } from './database/database.config';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
 import { ProductosModule } from './modules/productos/productos.module';
 import { CategoriasModule } from './modules/categorias/categorias.module';
@@ -14,27 +10,11 @@ import { BitacoraModule } from './modules/bitacora/bitacora.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ImageGalleryModule } from './modules/image_gallery/image_gallery.module';
 import { ContactoModule } from './modules/contacto/contacto.module';
-import { ImageGallery } from './models/image_gallery';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'mysql',
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: parseInt(config.get<string>('DB_PORT', '3306'), 10),
-        username: config.get<string>('DB_USERNAME', 'root'),
-        password: config.get<string>('DB_PASSWORD', ''),
-        database: config.get<string>('DB_DATABASE', 'test'),
-        entities: [Usuario, Producto, Categoria, Imagen, Bitacora, ImageGallery],
-        synchronize: false,
-        autoLoadEntities: true,
-      }),
-    }),
-    TypeOrmModule.forFeature([Usuario, Producto, Categoria, Imagen, Bitacora, ImageGallery]),
+    TypeOrmModule.forRootAsync(databaseConfig),
     UsuariosModule,
     ProductosModule,
     CategoriasModule,

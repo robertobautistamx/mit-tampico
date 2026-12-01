@@ -12,22 +12,14 @@ import SimpleDataTable, { TableColumn } from '../../components/table/table';
 import TableActionButtons from '../../components/actions/TableActionButtons';
 import FormDialog from '../../components/dialogs/FormDialog';
 import ConfirmDialog from '../../components/dialogs/ConfirmDialog';
-import StyledTextField from '../../components/dialogs/StyledTextField';
+import StyledTextField from '../../components/inputs/StyledTextField';
 import PrimaryActionButton from '../../components/actions/PrimaryActionButton';
 import RefreshActionButton from '../../components/actions/RefreshActionButton';
-import { useCategorias } from '../../modules/category/category';
-import { useProductos } from '../../modules/products/product';
+import { useCategorias } from '../../hooks/useCategorias';
+import { useProductos } from '../../hooks/useProductos';
+import { Producto } from '../../interfaces/products/product';
 
-export interface Producto {
-  id: number;
-  nombre: string;
-  descripcion?: string;
-  precio: number;
-  stock: number;
-  activo?: boolean | number;
-  categoria_id?: number | null;
-  created_at?: string;
-}
+export type { Producto };
 
 interface ProductRowActionsProps {
   row: Producto;

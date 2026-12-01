@@ -23,9 +23,11 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, Legend, AreaChart, Area 
 } from 'recharts';
-import { useProductos } from '../../modules/products/product';
-import { useCategorias } from '../../modules/category/category';
-import { useLogin } from '../../modules/login/login';
+import { useProductos } from '../../hooks/useProductos';
+import { useCategorias } from '../../hooks/useCategorias';
+import { useLogin } from '../../hooks/useLogin';
+import { BAR_GRADIENTS, bitacoraMock } from '../../constants/dashboardConstants';
+import { fetchTampicoWeather } from '../../services/weatherService';
 
 const fadeUp = keyframes`
   0% {
@@ -37,22 +39,6 @@ const fadeUp = keyframes`
     transform: translateY(0);
   }
 `;
-
-const BAR_GRADIENTS = [
-  { id: 'bar1', start: '#60a5fa', end: '#2563eb' },
-  { id: 'bar2', start: '#34d399', end: '#059669' },
-  { id: 'bar3', start: '#fbbf24', end: '#d97706' },
-  { id: 'bar4', start: '#a78bfa', end: '#7c3aed' },
-  { id: 'bar5', start: '#f472b6', end: '#db2777' }
-];
-
-// Datos simulados para la bitácora (hasta que conectes tu hook useBitacora)
-const bitacoraMock = [
-  { id: 1, accion: 'Creó el producto "Filtro de Aceite"', usuario: 'Admin', tiempo: 'Hace 2 horas', color: '#10b981' },
-  { id: 2, accion: 'Actualizó el stock de "Bujías NGK"', usuario: 'Empleado', tiempo: 'Hace 4 horas', color: '#3b82f6' },
-  { id: 3, accion: 'Eliminó la categoría "Llantas"', usuario: 'Admin', tiempo: 'Ayer', color: '#ef4444' },
-  { id: 4, accion: 'Creó el usuario "Juan Pérez"', usuario: 'Admin', tiempo: 'Ayer', color: '#8b5cf6' },
-];
 
 const Dashboard: React.FC = () => {
   const { productos, loading: loadingProd, fetchProductos } = useProductos();
@@ -88,16 +74,9 @@ const Dashboard: React.FC = () => {
     fetchCategorias();
 
     // Obtener el clima de Tampico (lat 22.216, lon -97.85)
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=22.216&longitude=-97.85&current_weather=true&timezone=America%2FMonterrey')
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.current_weather) {
-          const newWeather = {
-            temp: Math.round(data.current_weather.temperature),
-            city: 'Tampico, Tamps.',
-            isDay: data.current_weather.is_day === 1,
-            code: data.current_weather.weathercode
-          };
+    fetchTampicoWeather()
+      .then(newWeather => {
+        if (newWeather) {
           setWeather(newWeather);
           localStorage.setItem('dashboard_weather', JSON.stringify(newWeather));
         }

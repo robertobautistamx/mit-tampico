@@ -4,7 +4,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import OpenInFullRoundedIcon from '@mui/icons-material/OpenInFullRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ConfirmDialog from '../../components/dialogs/ConfirmDialog';
-import { useImagenes } from '../../modules/images/imagenes';
+import { useImagenes } from '../../hooks/useImagenes';
 
 export default function ImagenesPage() {
   // Usamos fetchAll = true para traer todas las imágenes del catálogo

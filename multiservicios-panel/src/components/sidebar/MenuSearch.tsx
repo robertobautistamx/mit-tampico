@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, InputBase } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
-import { FlatMenuItem } from './useMenuNavigation';
+import { FlatMenuItem } from '../../interfaces/navigation/menuNavigation';
 
 interface MenuSearchProps {
   searchQuery: string;

@@ -6,24 +6,9 @@ import ShieldIcon from '@mui/icons-material/GppGoodOutlined';
 import ListIcon from '@mui/icons-material/FormatListBulletedOutlined';
 import SearchFileIcon from '@mui/icons-material/ManageSearchOutlined';
 import TuneIcon from '@mui/icons-material/TuneOutlined';
-import { SvgIconComponent } from '@mui/icons-material';
+import { Acceso, Agrupador } from '../interfaces/navigation/rutas';
 
-export interface Acceso {
-  opcion: string;
-  tag: string;
-  ruta?: string;
-  icono?: SvgIconComponent;
-  color?: string;
-  children?: Acceso[];
-}
-
-export interface Agrupador {
-  opcion: string;
-  tag: string;
-  icono?: SvgIconComponent;
-  color?: string;
-  categorias: Acceso[];
-}
+export type { Acceso, Agrupador };
 
 // ─── Rutas de la aplicación ──────────────────────────────────────────────────
 

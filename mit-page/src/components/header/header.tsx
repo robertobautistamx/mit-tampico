@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { navItems } from '../../modules/header/header.data';
+import { navItems } from './header.data';
 import { getStyles } from './header.styles';
 import { DropdownIcon, MenuIcon } from './header.icons';
 

@@ -7,7 +7,7 @@ import LoginButton from '../../components/login/login-button';
 import LoginHeader from '../../components/login/login-header';
 import LoginInput from '../../components/login/login-input';
 import LoginMessage from '../../components/login/login-message';
-import { useLogin } from '../../modules/login/login';
+import { useLogin } from '../../hooks/useLogin';
 
 // ─── animations ───────────────────────────────────────────────────────────────
 

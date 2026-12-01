@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from '../../models/usuarios_entity';
+import type { LoginBody, SafeUsuario } from '../../types/usuarios.types';
 import * as bcrypt from 'bcryptjs';
 
 @Injectable()
@@ -28,6 +29,12 @@ export class UsuariosService {
     return bcrypt.hash(plain, this.saltRounds);
   }
 
+  private toSafeUsuario(user: Usuario): SafeUsuario {
+    const safe: Partial<Usuario> = { ...user };
+    delete safe.password;
+    return safe as SafeUsuario;
+  }
+
   async verifyPasswordAndMigrateIfNeeded(user: Usuario, plain: string): Promise<boolean> {
     const stored = String(user.password ?? '');
 
@@ -46,19 +53,46 @@ export class UsuariosService {
     return true;
   }
 
-  findAll(): Promise<Usuario[]> {
-    return this.usuarioRepository.find();
+  async login(body: LoginBody): Promise<SafeUsuario> {
+    const email = String(body?.email ?? '').trim().toLowerCase();
+    const password = String(body?.password ?? '');
+
+    if (!email || !password.trim()) {
+      throw new UnauthorizedException('Credenciales inválidas.');
+    }
+
+    const user = await this.findByEmail(email);
+    if (!user || !user.activo) {
+      throw new UnauthorizedException('Credenciales inválidas.');
+    }
+
+    const ok = await this.verifyPasswordAndMigrateIfNeeded(user, password);
+    if (!ok) {
+      throw new UnauthorizedException('Credenciales inválidas.');
+    }
+
+    return this.toSafeUsuario(user);
   }
 
-  findOne(id: number): Promise<Usuario | null> {
-    return this.usuarioRepository.findOneBy({ id });
+  async findAll(): Promise<SafeUsuario[]> {
+    const users = await this.usuarioRepository.find();
+    return users.map(user => this.toSafeUsuario(user));
+  }
+
+  async findOne(id: number): Promise<SafeUsuario | null> {
+    const user = await this.usuarioRepository.findOneBy({ id });
+    return user ? this.toSafeUsuario(user) : null;
   }
 
   findByEmail(email: string): Promise<Usuario | null> {
-    return this.usuarioRepository.findOneBy({ email });
+    return this.usuarioRepository
+      .createQueryBuilder('usuario')
+      .addSelect('usuario.password')
+      .where('usuario.email = :email', { email })
+      .getOne();
   }
 
-  async create(usuario: Partial<Usuario>): Promise<Usuario> {
+  async create(usuario: Partial<Usuario>): Promise<SafeUsuario> {
     const normalizedEmail = usuario.email ? String(usuario.email).trim().toLowerCase() : undefined;
     const next: Partial<Usuario> = { ...usuario, email: normalizedEmail };
 
@@ -69,10 +103,11 @@ export class UsuariosService {
     }
 
     const nuevo = this.usuarioRepository.create(next);
-    return this.usuarioRepository.save(nuevo);
+    const saved = await this.usuarioRepository.save(nuevo);
+    return this.toSafeUsuario(saved);
   }
 
-  async update(id: number, usuario: Partial<Usuario>): Promise<Usuario | null> {
+  async update(id: number, usuario: Partial<Usuario>): Promise<SafeUsuario | null> {
     const next: Partial<Usuario> = { ...usuario };
 
     if (typeof next.email === 'string') {

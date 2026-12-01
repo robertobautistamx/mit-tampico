@@ -1,56 +1,13 @@
 import React, { useState } from 'react';
-import { exportCotizacionExcel, CotizacionItem, CotizacionData } from '../../utils/excelExporter';
+import { exportCotizacionExcel } from '../../utils/excelExporter';
+import type { CotizacionItem, CotizacionData } from '../../interfaces/cotizador/cotizacion';
+import { PRESET_CATALOGO } from '../../constants/cotizadorCatalogo';
 import { numeroALetras } from '../../utils/numberToWords';
 
 interface CotizadorModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const PRESET_CATALOGO = [
-  {
-    clave: '101',
-    concepto: 'INSTALACION DE ACOMETIDA DE 110V INCLUYE MATERIAL ELECTRICO, TUBERIA 1 1/4, CABLE C.8, MUFA, BASE DE MEDICION, VARILLA DE TIERRA, TUBO DE 1/2 CON CONECTOR, CENTRO DE CARGA 2 POLOS, 1 NEUTRO CAPACIDAD DE 60 AMP NOMINAL CON TENSION DE CABLE CALIBRE 10 AWG.',
-    unidad: 'LOTE',
-    precioUnitario: 2846.62,
-  },
-  {
-    clave: '407',
-    concepto: 'MANO DE OBRA EN INSTALACION DE ACOMETIDA, CENTRO DE CARGA Y CABLEADO BASICO DE LINEA DE CALIBRE 10 AWG DEL POSTE A CENTRO DEL DOMICILIO A NO MAYOR DE 12 MTRS DE DISTANCIA.',
-    unidad: 'SERVICO',
-    precioUnitario: 1350.00,
-  },
-  {
-    clave: '102',
-    concepto: 'INSTALACION DE ACOMETIDA DE 220V BIFÁSICA INCLUYE BASE DE MEDICION 220V, CENTRO DE CARGA, INTERRUPTORES TERMOMAGNÉTICOS, VARILLA DE TIERRA Y CABLEADO.',
-    unidad: 'LOTE',
-    precioUnitario: 3950.00,
-  },
-  {
-    clave: '103',
-    concepto: 'CAMBIO Y ACTUALIZACIÓN DE TABLERO ELÉCTRICO RESIDENCIAL DE 4 A 8 CIRCUITOS CON PASTILLAS TERMOMAGNÉTICAS.',
-    unidad: 'SERVICIO',
-    precioUnitario: 2200.00,
-  },
-  {
-    clave: '104',
-    concepto: 'INSTALACIÓN DE CENTRO DE CARGA DE 2 A 4 PASTILLAS TERMOMAGNÉTICAS CON PASTILLAS INCLUIDAS.',
-    unidad: 'PZA',
-    precioUnitario: 1500.00,
-  },
-  {
-    clave: '105',
-    concepto: 'INSTALACIÓN Y CABLEADO DE CONTACTOS DUPLICES Y APAGADORES SENCILLOS EN PUNTOS EXISTENTES.',
-    unidad: 'PZA',
-    precioUnitario: 250.00,
-  },
-  {
-    clave: '106',
-    concepto: 'LOCALIZACIÓN Y REPARACIÓN DE FALLA / CORTOCIRCUITO EN CIRCUITO ELÉCTRICO RESIDENCIAL O COMERCIAL.',
-    unidad: 'SERVICIO',
-    precioUnitario: 850.00,
-  },
-];
 
 const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onClose }) => {
   const [cliente, setCliente] = useState('');

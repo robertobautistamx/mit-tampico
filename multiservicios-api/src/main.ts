@@ -1,34 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { buildCorsOptions } from './config/cors.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const rawFrontend = process.env.FRONTEND_URL || '';
-  const rawPanel = process.env.PANEL_URL || '';
-  const allowedOrigins = [
-    ...rawFrontend.split(','),
-    ...rawPanel.split(','),
-  ]
-    .map(url => url.trim().replace(/\/$/, ''))
-    .filter(Boolean);
-
-  app.enableCors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-
-      if (process.env.NODE_ENV !== 'production' || allowedOrigins.length === 0) {
-        return callback(null, true);
-      }
-
-      const cleanOrigin = origin.replace(/\/$/, '');
-      if (allowedOrigins.some(o => o === '*' || o === cleanOrigin)) {
-        return callback(null, true);
-      }
-
-      return callback(null, true);
-    },
-    credentials: true,
-  });
+  app.enableCors(buildCorsOptions());
   app.setGlobalPrefix('api/v1');
   console.clear();
   console.log(`

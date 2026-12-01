@@ -1,5 +1,6 @@
 import { Controller, Post, Body, BadRequestException } from '@nestjs/common';
 import { ContactoService } from './contacto.service';
+import type { ContactoBody } from '../../types/contacto.types';
 
 @Controller('contacto')
 export class ContactoController {
@@ -7,7 +8,7 @@ export class ContactoController {
 
   @Post()
   async enviarContacto(
-    @Body() body: { nombre?: string; email?: string; telefono?: string; mensaje?: string },
+    @Body() body: ContactoBody,
   ) {
     const nombre = String(body?.nombre ?? '').trim();
     const email = String(body?.email ?? '').trim().toLowerCase();

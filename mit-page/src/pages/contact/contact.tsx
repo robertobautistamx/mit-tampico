@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import Button from '../../components/buttons/Button';
 import Input from '../../components/input/Input';
-import Textarea from '../../Textarea';
+import Textarea from '../../components/textarea/Textarea';
+import { enviarContacto } from '../../services/contactoService';
 
 const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -24,41 +25,21 @@ const Contact: React.FC = () => {
     setErrorMessage('');
 
     try {
-      let apiBase = (process.env.REACT_APP_API_URL || 'http://localhost:3001/api/v1').replace(/\/$/, '');
-      if (!apiBase.endsWith('/api/v1') && !apiBase.endsWith('/api/v1/')) {
-        apiBase = `${apiBase}/api/v1`;
-      }
-      const response = await fetch(`${apiBase}/contacto`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          nombre: formData.nombre,
-          email: formData.email,
-          telefono: formData.telefono,
-          mensaje: formData.mensaje,
-        }),
+      await enviarContacto({
+        nombre: formData.nombre,
+        email: formData.email,
+        telefono: formData.telefono,
+        mensaje: formData.mensaje,
       });
 
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.message || (Array.isArray(data.message) ? data.message.join(', ') : 'Error al enviar el mensaje'));
-      }
-
-      if (data.success) {
-        setStatus('success');
-        setFormData({
-          nombre: '',
-          email: '',
-          telefono: '',
-          mensaje: '',
-          aceptado: false,
-        });
-      } else {
-        throw new Error(data.message || 'Error al enviar el mensaje');
-      }
+      setStatus('success');
+      setFormData({
+        nombre: '',
+        email: '',
+        telefono: '',
+        mensaje: '',
+        aceptado: false,
+      });
     } catch (error: any) {
       console.error('Error enviando contacto:', error);
       setErrorMessage(error.message || 'Hubo un error al enviar tu mensaje. Por favor, inténtalo de nuevo o contáctanos por otro medio.');

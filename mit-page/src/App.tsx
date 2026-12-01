@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import Header from './pages/header/header';
+import Header from './components/header/header';
 import Inicio from './pages/inicio/Inicio';
 import About from './pages/about/about';
 import Services from './pages/services/services';
 import Projects from './pages/projects/projects';
 import Contact from './pages/contact/contact';
 import Footer from './components/footer/Footer';
-import ServiceRefrigeracion from './pages/services/ServiceRefrigeracion';
-import ServiceSistemas from './pages/services/ServiceSistemas';
-import ServiceElectricidad from './pages/services/ServiceElectricidad';
+import ServiceRefrigeracion from './pages/services/refrigeracion/ServiceRefrigeracion';
+import ServiceSistemas from './pages/services/sistemas/ServiceSistemas';
+import ServiceElectricidad from './pages/services/electricidad/ServiceElectricidad';
 import PoliticaPrivacidad from './pages/privacidad/PoliticaPrivacidad';
 
-import WhyChooseUs from './components/whychooseus/WhyChooseUs';
+import WhyChooseUs from './pages/whychooseus/WhyChooseUs';
 
 import CotizadorElectricidadModal from './components/cotizador/CotizadorElectricidadModal';
 import FaqChatbot from './components/chatbot/FaqChatbot';

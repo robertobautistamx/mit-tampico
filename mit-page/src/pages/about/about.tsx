@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useImageGallery } from '../../modules/images/images';
+import { useImageGallery } from '../../hooks/useImageGallery';
+import { getImageUrl } from '../../utils/imageUrl';
 import Button from '../../components/buttons/Button';
 
 const CheckIcon = () => (
@@ -97,20 +98,6 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
     }, 5000); // Cambia de imagen cada 5 segundos
     return () => clearInterval(interval);
   }, [validImages.length]);
-
-  const getImageUrl = (url: string) => {
-    if (!url) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-
-    const apiBase = process.env.REACT_APP_API_URL || 'http://localhost:3001/api/v1';
-    try {
-      const origin = new URL(apiBase).origin;
-      const cleanUrl = url.startsWith('/') ? url : `/${url}`;
-      return `${origin}${cleanUrl}`;
-    } catch (e) {
-      return url;
-    }
-  };
 
   const defaultImage = "https://images.unsplash.com/photo-1581092921461-7031e4bf0e5c?q=80&w=2070&auto=format&fit=crop";
 

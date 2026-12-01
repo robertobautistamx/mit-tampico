@@ -1,5 +1,5 @@
 import React from 'react';
-import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../header/header.icons';
+import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../icons/SocialIcons';
 
 const Footer: React.FC = () => {
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {

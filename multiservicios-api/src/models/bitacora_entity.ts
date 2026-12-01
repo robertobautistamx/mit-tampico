@@ -1,4 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Usuario } from './usuarios_entity';
 
 @Entity('bitacora')
@@ -26,5 +27,5 @@ export class Bitacora {
 
 	@ManyToOne(() => Usuario, { nullable: true, onDelete: 'SET NULL' })
 	@JoinColumn({ name: 'usuario_id' })
-	usuario!: Usuario;
+	usuario!: Relation<Usuario>;
 }

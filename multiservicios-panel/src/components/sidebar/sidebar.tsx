@@ -22,10 +22,10 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import LogoutIcon from '@mui/icons-material/Logout';
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
-import { useLogin } from '../../modules/login/login';
+import { useLogin } from '../../hooks/useLogin';
 import { useTranslation } from 'react-i18next';
-import { Acceso, Agrupador } from '../../routers/rutasConfig';
-import { UseMenuNavigationReturn, FlatMenuItem } from './useMenuNavigation';
+import { Acceso, Agrupador } from '../../interfaces/navigation/rutas';
+import { UseMenuNavigationReturn, FlatMenuItem } from '../../interfaces/navigation/menuNavigation';
 import MenuSearch from './MenuSearch';
 
 // ─── design tokens ────────────────────────────────────────────────────────────

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import ProjectCard from '../../components/card/ProjectCard';
-import { useImageGallery } from '../../modules/images/images';
-import type { ImageGalleryItem } from '../../interfaces/image_gallery/useImage_gallery';
+import { useImageGallery } from '../../hooks/useImageGallery';
+import { getImageUrl } from '../../utils/imageUrl';
+import type { ImageGalleryItem } from '../../interfaces/image_gallery/imageGallery';
 
 const CloseIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -44,21 +45,6 @@ const Projects: React.FC = () => {
   const filteredImages = activeCategory === 'Todos'
     ? images
     : images.filter((img) => img.categoria?.nombre === activeCategory);
-
-  // Resolve absolute path or default URL from the backend server
-  const getImageUrl = (url: string) => {
-    if (!url) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-
-    const apiBase = process.env.REACT_APP_API_URL || 'http://localhost:3001/api/v1';
-    try {
-      const origin = new URL(apiBase).origin;
-      const cleanUrl = url.startsWith('/') ? url : `/${url}`;
-      return `${origin}${cleanUrl}`;
-    } catch (e) {
-      return url;
-    }
-  };
 
   const styles = {
     section: {

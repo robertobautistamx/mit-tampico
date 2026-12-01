@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Param, Put, Delete } from '@nestjs/common';
 import { ImageGalleryService } from './image_gallery.service';
-import { ImageGallery } from '../../models/image_gallery';
+import { ImageGallery } from '../../models/image_gallery_entity';
 
 @Controller('image_gallery')
 export class ImageGalleryController {

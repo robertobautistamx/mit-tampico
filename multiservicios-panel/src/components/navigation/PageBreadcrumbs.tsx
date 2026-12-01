@@ -1,40 +1,8 @@
 import React, { useMemo } from 'react';
 import { Box, Link, Typography } from '@mui/material';
-import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { RUTAS_CONFIG } from '../../routers/rutasConfig';
-
-type BreadcrumbItem = {
-  label: string;
-  path: string;
-  icon?: React.ReactNode;
-};
-
-function resolveBreadcrumb(pathname: string): BreadcrumbItem[] {
-  const home: BreadcrumbItem = {
-    label: 'Inicio',
-    path: '/dashboard',
-    icon: <HomeRoundedIcon sx={{ fontSize: 16 }} />,
-  };
-
-  const exactMatch = RUTAS_CONFIG
-    .flatMap((group) => group.categorias.map((item) => ({ group, item })))
-    .find(({ item }) => item.ruta === pathname);
-
-  if (!exactMatch) {
-    return [home];
-  }
-
-  return [
-    home,
-    {
-      label: exactMatch.item.opcion,
-      path: exactMatch.item.ruta ?? pathname,
-      icon: exactMatch.item.icono ? React.createElement(exactMatch.item.icono, { sx: { fontSize: 16 } }) : undefined,
-    },
-  ];
-}
+import { resolveBreadcrumb } from '../../utils/breadcrumbUtils';
 
 const PageBreadcrumbs: React.FC = () => {
   const location = useLocation();

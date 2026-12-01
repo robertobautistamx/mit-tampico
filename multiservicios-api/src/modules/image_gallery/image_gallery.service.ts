@@ -1,7 +1,7 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { QueryFailedError, Repository } from "typeorm";
-import { ImageGallery } from "../../models/image_gallery";
+import { Repository } from "typeorm";
+import { ImageGallery } from "../../models/image_gallery_entity";
 
 @Injectable()
 export class ImageGalleryService {

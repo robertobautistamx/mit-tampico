@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useImageGallery } from '../../modules/images/images';
+import { useImageGallery } from '../../hooks/useImageGallery';
+import { getImageUrl } from '../../utils/imageUrl';
 
 // --- Canvas Particle System ---
 interface Particle {
@@ -150,20 +151,6 @@ const Background: React.FC = () => {
     }, 6000); // Cambia de imagen cada 6 segundos
     return () => clearInterval(interval);
   }, [validImages]);
-
-  const getImageUrl = (url: string) => {
-    if (!url) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-
-    const apiBase = process.env.REACT_APP_API_URL || 'http://localhost:3001/api/v1';
-    try {
-      const origin = new URL(apiBase).origin;
-      const cleanUrl = url.startsWith('/') ? url : `/${url}`;
-      return `${origin}${cleanUrl}`;
-    } catch (e) {
-      return url;
-    }
-  };
 
   const styles = {
     container: {

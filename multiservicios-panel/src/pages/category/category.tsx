@@ -12,12 +12,12 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SimpleDataTable, { TableColumn } from '../../components/table/table';
-import { useCategorias } from '../../modules/category/category';
-import { Categoria } from '../../interfaces/category/useCategory';
+import { useCategorias } from '../../hooks/useCategorias';
+import { Categoria } from '../../interfaces/category/category';
 import TableActionButtons from '../../components/actions/TableActionButtons';
 import FormDialog from '../../components/dialogs/FormDialog';
 import ConfirmDialog from '../../components/dialogs/ConfirmDialog';
-import StyledTextField from '../../components/dialogs/StyledTextField';
+import StyledTextField from '../../components/inputs/StyledTextField';
 import PrimaryActionButton from '../../components/actions/PrimaryActionButton';
 import RefreshActionButton from '../../components/actions/RefreshActionButton';
 

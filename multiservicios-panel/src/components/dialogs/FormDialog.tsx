@@ -7,7 +7,7 @@ import {
   IconButton,
 } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import ActionButtons from '../actions/ActionButtons ';
+import ActionButtons from '../actions/ActionButtons';
 
 type FormDialogProps = {
   open: boolean;

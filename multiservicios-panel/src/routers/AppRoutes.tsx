@@ -1,23 +1,16 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useLogin } from '../modules/login/login';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from '../pages/login/login';
 import Dashboard from '../pages/dashboard/dashboard';
 import MainLayout from '../components/layout/MainLayout';
 import { RUTAS_CONFIG } from './rutasConfig';
+import { RequireAuth } from './RequireAuth';
 import GeneralSettings from '../pages/settings/generalSettings';
 import UnderConstruction from '../pages/construction/UnderConstruction';
 import CategoryPage from '../pages/category/category';
 import ProductPage from '../pages/products/products';
 import UsuariosPage from '../pages/users/users';
 import ImagenesPage from '../pages/images/image';
-
-function RequireAuth({ children }: { children: React.ReactNode }) {
-  const { user } = useLogin();
-  const location = useLocation();
-  if (!user) return <Navigate to="/" state={{ from: location }} replace />;
-  return <>{children}</>;
-}
 
 const AppRoutes: React.FC = () => {
   return (

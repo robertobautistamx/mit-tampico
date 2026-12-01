@@ -15,20 +15,13 @@ import SimpleDataTable, { TableColumn } from '../../components/table/table';
 import TableActionButtons from '../../components/actions/TableActionButtons';
 import FormDialog from '../../components/dialogs/FormDialog';
 import ConfirmDialog from '../../components/dialogs/ConfirmDialog';
-import StyledTextField from '../../components/dialogs/StyledTextField';
+import StyledTextField from '../../components/inputs/StyledTextField';
 import PrimaryActionButton from '../../components/actions/PrimaryActionButton';
 import RefreshActionButton from '../../components/actions/RefreshActionButton';
-import { useUsuarios } from '../../modules/users/users';
+import { useUsuarios } from '../../hooks/useUsuarios';
+import { Usuario } from '../../interfaces/users/user';
 
-export interface Usuario {
-  id: number;
-  nombre: string;
-  email: string;
-  password?: string;
-  rol: 'admin' | 'empleado';
-  activo: boolean | number;
-  created_at?: string;
-}
+export type { Usuario };
 
 interface UsuarioRowActionsProps {
   row: Usuario;
