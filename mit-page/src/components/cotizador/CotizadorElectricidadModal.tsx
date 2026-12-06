@@ -24,6 +24,7 @@ import { exportCotizacionExcel } from '../../utils/excelExporter';
 import type { CotizacionItem, CotizacionData } from '../../interfaces/cotizador/cotizacion';
 import { PRESET_CATALOGO } from '../../constants/cotizadorCatalogo';
 import { numeroALetras } from '../../utils/numberToWords';
+import { MIT_COLORS, MIT_FONTS } from '../../theme/tokens';
 
 interface CotizadorModalProps {
   isOpen: boolean;
@@ -132,53 +133,93 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
         maxWidth="md"
         fullWidth
         sx={{
+          '& .MuiBackdrop-root': {
+            bgcolor: 'rgba(4, 20, 39, 0.78)',
+            backdropFilter: 'blur(4px)',
+          },
           '& .MuiDialog-paper': {
-            borderRadius: 4,
+            borderRadius: '4px',
             overflow: 'hidden',
+            border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
           },
         }}
       >
+        <Box aria-hidden="true" sx={{ height: 3, bgcolor: MIT_COLORS.crimson }} />
         <Box
           sx={{
             px: { xs: 2.5, sm: 3.5 },
             py: 2.25,
-            bgcolor: '#F8FAFC',
-            borderBottom: '1px solid #E2E8F0',
+            bgcolor: MIT_COLORS.navy,
+            color: MIT_COLORS.white,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 2,
           }}
         >
           <Box>
             <Typography
               sx={{
                 fontSize: '0.74rem',
-                fontWeight: 700,
-                color: '#2563EB',
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
+                fontWeight: 600,
+                color: MIT_COLORS.crimsonBright,
+                letterSpacing: '0.04em',
               }}
             >
               {t('cotizador.badge')}
             </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.25 }}>
-              <BoltRoundedIcon sx={{ color: '#2563EB', fontSize: 24 }} />
-              <Typography variant="h6" sx={{ fontWeight: 800, color: '#0F172A' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.35 }}>
+              <BoltRoundedIcon sx={{ color: MIT_COLORS.crimsonBright, fontSize: 22 }} aria-hidden="true" />
+              <Typography
+                variant="h6"
+                sx={{ fontFamily: MIT_FONTS.display, fontWeight: 700, color: MIT_COLORS.white }}
+              >
                 {t('cotizador.title')}
               </Typography>
             </Box>
           </Box>
-          <IconButton onClick={onClose} aria-label={t('cotizador.closeAria')}>
-            <CloseRoundedIcon />
+          <IconButton
+            onClick={onClose}
+            aria-label={t('cotizador.closeAria')}
+            sx={{
+              color: MIT_COLORS.white,
+              border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+              borderRadius: '4px',
+              width: 38,
+              height: 38,
+              '&:hover': { bgcolor: MIT_COLORS.crimson, borderColor: MIT_COLORS.crimson },
+            }}
+          >
+            <CloseRoundedIcon fontSize="small" />
           </IconButton>
         </Box>
 
-        <DialogContent sx={{ p: { xs: 2, sm: 3 }, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+        <DialogContent
+          sx={{
+            p: { xs: 2, sm: 3 },
+            bgcolor: MIT_COLORS.mineral,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2.5,
+          }}
+        >
           <Paper
             elevation={0}
-            sx={{ p: 2.25, bgcolor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 3 }}
+            sx={{
+              p: 2.5,
+              bgcolor: MIT_COLORS.white,
+              border: `1px solid ${MIT_COLORS.border}`,
+              borderRadius: '4px',
+            }}
           >
-            <Typography sx={{ fontWeight: 700, color: '#1E293B', mb: 2 }}>
+            <Typography
+              sx={{
+                fontFamily: MIT_FONTS.display,
+                fontWeight: 700,
+                color: MIT_COLORS.ink,
+                mb: 2,
+              }}
+            >
               {t('cotizador.section1Title')}
             </Typography>
             <Grid container spacing={2}>
@@ -190,7 +231,6 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
                   placeholder={t('cotizador.clientPlaceholder')}
                   value={cliente}
                   onChange={(e) => setCliente(e.target.value)}
-                  sx={{ bgcolor: '#FFFFFF' }}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -201,7 +241,6 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
                   placeholder={t('cotizador.workPlaceholder')}
                   value={obra}
                   onChange={(e) => setObra(e.target.value)}
-                  sx={{ bgcolor: '#FFFFFF' }}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -212,7 +251,6 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
                   placeholder={t('cotizador.locationPlaceholder')}
                   value={ubicacion}
                   onChange={(e) => setUbicacion(e.target.value)}
-                  sx={{ bgcolor: '#FFFFFF' }}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -223,7 +261,6 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
                   placeholder={t('cotizador.folioPlaceholder')}
                   value={consecutivo}
                   onChange={(e) => setConsecutivo(e.target.value)}
-                  sx={{ bgcolor: '#FFFFFF' }}
                 />
               </Grid>
               <Grid size={{ xs: 12 }}>
@@ -234,7 +271,6 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
                   placeholder={t('cotizador.generalDescPlaceholder')}
                   value={descripcionTrabajos}
                   onChange={(e) => setDescripcionTrabajos(e.target.value)}
-                  sx={{ bgcolor: '#FFFFFF' }}
                 />
               </Grid>
             </Grid>
@@ -242,7 +278,12 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
 
           <Paper
             elevation={0}
-            sx={{ p: 2.25, bgcolor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 3 }}
+            sx={{
+              p: 2.5,
+              bgcolor: MIT_COLORS.white,
+              border: `1px solid ${MIT_COLORS.border}`,
+              borderRadius: '4px',
+            }}
           >
             <Box
               sx={{
@@ -254,14 +295,15 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
                 mb: 2,
               }}
             >
-              <Typography sx={{ fontWeight: 700, color: '#1E293B' }}>
+              <Typography sx={{ fontFamily: MIT_FONTS.display, fontWeight: 700, color: MIT_COLORS.ink }}>
                 {t('cotizador.section2Title')}
               </Typography>
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', width: { xs: '100%', sm: 'auto' } }}>
                 <TextField
                   select
                   size="small"
                   value=""
+                  aria-label={t('cotizador.addPresetPlaceholder')}
                   onChange={(e) => {
                     if (e.target.value !== '') {
                       handleAddItem(Number(e.target.value));
@@ -270,14 +312,14 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
                   slotProps={{
                     select: { displayEmpty: true },
                   }}
-                  sx={{ minWidth: 230, bgcolor: '#FFFFFF' }}
+                  sx={{ width: { xs: '100%', sm: 240 }, maxWidth: '100%' }}
                 >
                   <MenuItem value="" disabled>
                     {t('cotizador.addPresetPlaceholder')}
                   </MenuItem>
                   {PRESET_CATALOGO.map((cat, idx) => (
                     <MenuItem key={cat.clave} value={idx}>
-                      [{cat.clave}] {cat.concepto.substring(0, 42)}... (${cat.precioUnitario})
+                      [{cat.clave}] {cat.concepto.substring(0, 42)}… (${cat.precioUnitario})
                     </MenuItem>
                   ))}
                 </TextField>
@@ -285,9 +327,14 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
                 <MuiButton
                   size="small"
                   variant="outlined"
-                  startIcon={<AddRoundedIcon />}
+                  startIcon={<AddRoundedIcon aria-hidden="true" />}
                   onClick={() => handleAddItem()}
-                  sx={{ fontWeight: 600 }}
+                  sx={{
+                    borderColor: MIT_COLORS.navy,
+                    color: MIT_COLORS.navy,
+                    fontWeight: 600,
+                    '&:hover': { bgcolor: MIT_COLORS.navy, color: MIT_COLORS.white },
+                  }}
                 >
                   {t('cotizador.addBlankRow')}
                 </MuiButton>
@@ -300,10 +347,14 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
                   (Number(item.cantidad) || 0) * (Number(item.precioUnitario) || 0);
 
                 return (
-                  <Paper
+                  <Box
                     key={idx}
-                    elevation={0}
-                    sx={{ p: 1.5, bgcolor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 2 }}
+                    sx={{
+                      p: 1.5,
+                      bgcolor: MIT_COLORS.mineral,
+                      border: `1px solid ${MIT_COLORS.border}`,
+                      borderRadius: '4px',
+                    }}
                   >
                     <Grid container spacing={1.25} sx={{ alignItems: 'center' }}>
                       <Grid size={{ xs: 4, sm: 1.5 }}>
@@ -362,30 +413,40 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
                           sx={{
                             px: 1,
                             py: 1,
-                            bgcolor: '#F1F5F9',
-                            borderRadius: 1.5,
+                            bgcolor: MIT_COLORS.white,
+                            border: `1px solid ${MIT_COLORS.border}`,
+                            borderRadius: '4px',
                             textAlign: 'right',
                             fontWeight: 700,
                             fontSize: '0.84rem',
-                            color: '#0F172A',
+                            color: MIT_COLORS.ink,
+                            fontVariantNumeric: 'tabular-nums',
                           }}
                         >
-                          ${itemImporte.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          $
+                          {itemImporte.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
                         </Box>
                       </Grid>
                       <Grid size={{ xs: 3, sm: 0.6 }} sx={{ textAlign: 'center' }}>
                         <IconButton
                           size="small"
-                          color="error"
                           onClick={() => handleRemoveItem(idx)}
                           disabled={items.length <= 1}
+                          aria-label={t('cotizador.removeRowTitle')}
                           title={t('cotizador.removeRowTitle')}
+                          sx={{
+                            color: MIT_COLORS.crimson,
+                            '&.Mui-disabled': { opacity: 0.35 },
+                          }}
                         >
                           <DeleteOutlineRoundedIcon fontSize="small" />
                         </IconButton>
                       </Grid>
                     </Grid>
-                  </Paper>
+                  </Box>
                 );
               })}
             </Box>
@@ -394,53 +455,76 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
           <Paper
             elevation={0}
             sx={{
-              p: 2.25,
-              bgcolor: '#F1F5F9',
-              borderRadius: 3,
+              p: 2.5,
+              bgcolor: MIT_COLORS.navy,
+              color: MIT_COLORS.textOnDark,
+              borderRadius: '4px',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
               flexWrap: 'wrap',
-              gap: 2,
+              gap: 2.5,
             }}
           >
-            <Box sx={{ flex: 1, minWidth: 220 }}>
-              <Typography sx={{ fontSize: '0.78rem', color: '#64748B', fontWeight: 700 }}>
+            <Box sx={{ flex: 1, minWidth: { xs: '100%', sm: 220 } }}>
+              <Typography sx={{ fontSize: '0.76rem', color: MIT_COLORS.textOnDarkMuted, fontWeight: 600 }}>
                 {t('cotizador.amountInWords')}
               </Typography>
-              <Typography sx={{ mt: 0.5, fontSize: '0.9rem', color: '#1E293B', fontWeight: 600 }}>
+              <Typography sx={{ mt: 0.5, fontSize: '0.92rem', color: MIT_COLORS.white, fontWeight: 600 }}>
                 {numeroALetras(granTotal)}
               </Typography>
             </Box>
 
-            <Box sx={{ minWidth: 220, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
+            <Box
+              sx={{
+                width: { xs: '100%', sm: 'auto' },
+                minWidth: { xs: '100%', sm: 240 },
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 0.6,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: MIT_COLORS.textOnDarkMuted }}>
                 <span>{t('cotizador.subtotal')}</span>
                 <strong>
-                  ${subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  $
+                  {subtotal.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </strong>
               </Box>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: MIT_COLORS.textOnDarkMuted }}>
                 <span>{t('cotizador.vat')}</span>
                 <strong>
-                  ${iva.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  $
+                  {iva.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </strong>
               </Box>
               <Box
                 sx={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  fontSize: '1.1rem',
-                  fontWeight: 800,
-                  color: '#1E3A8A',
-                  borderTop: '2px solid #CBD5E1',
-                  pt: 0.75,
+                  fontFamily: MIT_FONTS.display,
+                  fontSize: '1.12rem',
+                  fontWeight: 700,
+                  color: MIT_COLORS.white,
+                  borderTop: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+                  pt: 1,
                   mt: 0.5,
                 }}
               >
                 <span>{t('cotizador.grandTotal')}</span>
                 <span>
-                  ${granTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  $
+                  {granTotal.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </span>
               </Box>
             </Box>
@@ -451,20 +535,35 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
           sx={{
             px: { xs: 2.5, sm: 3.5 },
             py: 2,
-            bgcolor: '#F8FAFC',
-            borderTop: '1px solid #E2E8F0',
-            gap: 1,
+            bgcolor: MIT_COLORS.white,
+            borderTop: `1px solid ${MIT_COLORS.border}`,
+            gap: 1.25,
           }}
         >
-          <MuiButton variant="outlined" color="inherit" onClick={onClose} disabled={isExporting}>
+          <MuiButton
+            variant="outlined"
+            onClick={onClose}
+            disabled={isExporting}
+            sx={{
+              borderColor: MIT_COLORS.borderStrong,
+              color: MIT_COLORS.ink,
+              '&:hover': { borderColor: MIT_COLORS.navy, bgcolor: MIT_COLORS.mineral },
+            }}
+          >
             {t('common.close')}
           </MuiButton>
           <MuiButton
             variant="contained"
-            startIcon={<DescriptionRoundedIcon />}
+            startIcon={<DescriptionRoundedIcon aria-hidden="true" />}
             onClick={() => void handleExportExcel()}
             disabled={isExporting}
-            sx={{ bgcolor: '#1E3A8A', '&:hover': { bgcolor: '#172554' }, fontWeight: 700 }}
+            sx={{
+              bgcolor: MIT_COLORS.cobalt,
+              color: MIT_COLORS.white,
+              fontWeight: 600,
+              px: 2.5,
+              '&:hover': { bgcolor: MIT_COLORS.cobaltDark },
+            }}
           >
             {isExporting ? t('cotizador.exporting') : t('cotizador.downloadBtn')}
           </MuiButton>

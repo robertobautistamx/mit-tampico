@@ -1,23 +1,25 @@
-import React from 'react';
-import { Box, Container, Grid, Paper, Typography } from '@mui/material';
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import React, { useMemo } from 'react';
+import { Box, Breadcrumbs, Container, Grid, Link, Typography } from '@mui/material';
+import NavigateNextRoundedIcon from '@mui/icons-material/NavigateNextRounded';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { useAppTranslation } from '../../i18n/translate';
 import Button from '../../components/buttons/Button';
+import SmartImage from '../../components/media/SmartImage';
+import Reveal from '../../components/motion/Reveal';
+import { useImageGallery } from '../../hooks/useImageGallery';
 import { navigateToSection } from '../../utils/navigation';
+import { DIVISION_THEMES, DivisionKey, MIT_COLORS, MIT_FONTS } from '../../theme/tokens';
 
 export interface ServiceDetailLayoutProps {
-  heroBgUrl: string;
+  division: DivisionKey;
+  categoryId: number;
+  preferredImageId: number;
+  breadcrumbLabel: string;
   heroPre: string;
   heroHighlight: string;
-  highlightGradient: string;
-  accentColor: string;
-  accentSoftBg: string;
   sectionTitle: string;
   sectionDesc: string;
   items: string[];
-  ctaGradient: string;
-  ctaTitleColor: string;
-  ctaDescColor: string;
   ctaTitle: string;
   ctaDesc: string;
   heroExtra?: React.ReactNode;
@@ -26,18 +28,15 @@ export interface ServiceDetailLayoutProps {
 }
 
 const ServiceDetailLayout: React.FC<ServiceDetailLayoutProps> = ({
-  heroBgUrl,
+  division,
+  categoryId,
+  preferredImageId,
+  breadcrumbLabel,
   heroPre,
   heroHighlight,
-  highlightGradient,
-  accentColor,
-  accentSoftBg,
   sectionTitle,
   sectionDesc,
   items,
-  ctaGradient,
-  ctaTitleColor,
-  ctaDescColor,
   ctaTitle,
   ctaDesc,
   heroExtra,
@@ -45,187 +44,377 @@ const ServiceDetailLayout: React.FC<ServiceDetailLayoutProps> = ({
   ctaExtra,
 }) => {
   const { t } = useAppTranslation();
+  const { images } = useImageGallery();
+  const divTheme = DIVISION_THEMES[division];
+
+  const divisionImages = useMemo(
+    () => images.filter((img) => img.categoria?.id === categoryId),
+    [images, categoryId],
+  );
+
+  const heroImage = useMemo(
+    () =>
+      images.find((img) => img.id === preferredImageId) ||
+      divisionImages[0] ||
+      images[0],
+    [images, preferredImageId, divisionImages],
+  );
 
   return (
-    <Box sx={{ bgcolor: '#F8FAFC', minHeight: '100vh' }}>
+    <Box sx={{ bgcolor: MIT_COLORS.white, minHeight: '100vh', color: MIT_COLORS.ink }}>
+      {/* Editorial Split Dark-Navy Header with Crisp Real Division Photography */}
       <Box
         sx={{
-          position: 'relative',
-          width: '100%',
-          minHeight: 260,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          pt: 13,
-          pb: 5,
-          px: 3,
-          overflow: 'hidden',
+          bgcolor: MIT_COLORS.navy,
+          color: MIT_COLORS.textOnDark,
+          pt: { xs: 12.5, md: 15 },
+          pb: { xs: 6, md: 9 },
+          borderBottom: `1px solid ${MIT_COLORS.borderDark}`,
+          backgroundImage: 'linear-gradient(160deg, #061E38 0%, #041427 100%)',
         }}
       >
-        <Box
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: `linear-gradient(rgba(15,23,42,0.72), rgba(15,23,42,0.88)), url("${heroBgUrl}")`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            filter: 'blur(6px) brightness(0.6)',
-            transform: 'scale(1.08)',
-            zIndex: 1,
-          }}
-        />
-        <Box
-          sx={{
-            position: 'relative',
-            zIndex: 3,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 2,
-            maxWidth: 850,
-          }}
-        >
-          <Typography
-            component="h1"
-            sx={{
-              fontSize: { xs: '1.65rem', md: '2.35rem' },
-              fontWeight: 800,
-              lineHeight: 1.25,
-              color: '#FFFFFF',
-            }}
+        <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 4, md: 5 } }}>
+          <Breadcrumbs
+            separator={
+              <NavigateNextRoundedIcon
+                fontSize="small"
+                sx={{ color: MIT_COLORS.textOnDarkMuted }}
+                aria-hidden="true"
+              />
+            }
+            sx={{ mb: 3.5 }}
           >
-            {heroPre}{' '}
-            <Box
-              component="span"
-              sx={{
-                backgroundImage: highlightGradient,
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
+            <Link
+              href="#inicio"
+              underline="hover"
+              onClick={(e) => navigateToSection(e, 'inicio')}
+              sx={{ color: MIT_COLORS.textOnDarkMuted, fontSize: '0.86rem' }}
             >
-              {heroHighlight}
-            </Box>
-          </Typography>
-          {heroExtra}
-        </Box>
-      </Box>
+              {t('privacy.breadcrumbHome')}
+            </Link>
+            <Link
+              href="#servicios"
+              underline="hover"
+              onClick={(e) => navigateToSection(e, 'servicios')}
+              sx={{ color: MIT_COLORS.textOnDarkMuted, fontSize: '0.86rem' }}
+            >
+              {t('serviceDetail.breadcrumbServices')}
+            </Link>
+            <Typography sx={{ color: MIT_COLORS.white, fontSize: '0.86rem', fontWeight: 600 }}>
+              {breadcrumbLabel}
+            </Typography>
+          </Breadcrumbs>
 
-      <Container maxWidth="lg" sx={{ py: { xs: 7, md: 10 } }}>
-        <Box sx={{ textAlign: 'center', mb: 5 }}>
-          <Box
-            component="span"
-            sx={{
-              display: 'inline-block',
-              px: 2,
-              py: 0.7,
-              bgcolor: accentSoftBg,
-              color: accentColor,
-              borderRadius: 1,
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              mb: 2,
-            }}
-          >
-            {t('common.whatWeDo')}
-          </Box>
-          <Typography
-            component="h2"
-            sx={{
-              fontSize: { xs: '1.85rem', md: '2.45rem' },
-              fontWeight: 800,
-              color: '#0F172A',
-              lineHeight: 1.2,
-            }}
-          >
-            {sectionTitle}
-          </Typography>
-          <Typography
-            sx={{
-              color: '#64748B',
-              fontSize: '1rem',
-              lineHeight: 1.7,
-              maxWidth: 580,
-              mx: 'auto',
-              mt: 2,
-            }}
-          >
-            {sectionDesc}
-          </Typography>
-          {sectionExtra}
-        </Box>
+          <Grid container spacing={{ xs: 4, lg: 6 }} sx={{ alignItems: 'center' }}>
+            <Grid size={{ xs: 12, lg: 6.5 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                <Box
+                  aria-hidden="true"
+                  sx={{ width: 28, height: 2, bgcolor: divTheme.accentOnDark }}
+                />
+                <Typography
+                  component="span"
+                  sx={{ fontSize: '0.84rem', fontWeight: 600, color: divTheme.accentOnDark }}
+                >
+                  {t('common.divisionLabel')} · {breadcrumbLabel}
+                </Typography>
+              </Box>
 
-        <Grid container spacing={2}>
-          {items.map((srv, idx) => (
-            <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
-              <Paper
-                elevation={0}
+              <Typography
+                component="h1"
                 sx={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 1.5,
-                  p: 2.25,
-                  height: '100%',
-                  bgcolor: '#FFFFFF',
-                  borderRadius: 3,
-                  border: '1px solid #E2E8F0',
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    borderColor: accentColor,
-                    transform: 'translateY(-2px)',
-                    boxShadow: '0 8px 20px rgba(15, 23, 42, 0.06)',
-                  },
+                  fontFamily: MIT_FONTS.display,
+                  fontSize: { xs: '2.1rem', sm: '2.85rem', md: '3.4rem' },
+                  fontWeight: 700,
+                  lineHeight: 1.07,
+                  color: MIT_COLORS.white,
+                  mb: 2.5,
+                  textWrap: 'balance',
                 }}
               >
-                <CheckRoundedIcon sx={{ color: accentColor, fontSize: 22, mt: 0.15, flexShrink: 0 }} />
-                <Typography sx={{ fontSize: '0.95rem', color: '#334155', fontWeight: 500, lineHeight: 1.5 }}>
-                  {srv}
-                </Typography>
-              </Paper>
+                {heroPre}{' '}
+                <Box component="span" sx={{ color: divTheme.accentOnDark }}>
+                  {heroHighlight}
+                </Box>
+              </Typography>
+
+              <Typography
+                sx={{
+                  color: MIT_COLORS.textOnDarkMuted,
+                  fontSize: { xs: '1rem', md: '1.08rem' },
+                  lineHeight: 1.7,
+                  maxWidth: 540,
+                  mb: 3.5,
+                }}
+              >
+                {sectionDesc}
+              </Typography>
+
+              <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
+                <Button
+                  variant="primary"
+                  href="#contacto"
+                  endIcon={<ArrowForwardRoundedIcon sx={{ fontSize: 18 }} aria-hidden="true" />}
+                  onClick={(e) => navigateToSection(e, 'contacto')}
+                >
+                  {t('common.contactNow')}
+                </Button>
+                {heroExtra}
+              </Box>
             </Grid>
-          ))}
-        </Grid>
+
+            <Grid size={{ xs: 12, lg: 5.5 }}>
+              <Box
+                sx={{
+                  border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+                  borderRadius: '4px',
+                  overflow: 'hidden',
+                  bgcolor: MIT_COLORS.navyDeep,
+                }}
+              >
+                <Box aria-hidden="true" sx={{ height: 3, bgcolor: divTheme.accent }} />
+                <Box sx={{ aspectRatio: '16 / 10', width: '100%' }}>
+                  <SmartImage
+                    src={heroImage?.image_url || ''}
+                    alt={heroImage?.titulo || breadcrumbLabel}
+                    widthHint={1200}
+                    priority
+                    surface="dark"
+                  />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        </Container>
+      </Box>
+
+      {/* Structured Technical Scope Index */}
+      <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 4, md: 5 }, py: { xs: 8, md: 11 } }}>
+        <Reveal>
+          <Grid container spacing={{ xs: 4, lg: 6 }} sx={{ alignItems: 'flex-start' }}>
+            <Grid size={{ xs: 12, lg: 4 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                <Box aria-hidden="true" sx={{ width: 24, height: 2, bgcolor: divTheme.accent }} />
+                <Typography
+                  component="span"
+                  sx={{ fontSize: '0.84rem', fontWeight: 600, color: divTheme.accent }}
+                >
+                  {t('common.whatWeDo')}
+                </Typography>
+              </Box>
+              <Typography
+                component="h2"
+                sx={{
+                  fontFamily: MIT_FONTS.display,
+                  fontSize: { xs: '1.85rem', md: '2.35rem' },
+                  fontWeight: 700,
+                  color: MIT_COLORS.ink,
+                  lineHeight: 1.12,
+                  mb: 2,
+                }}
+              >
+                {sectionTitle}
+              </Typography>
+              <Typography sx={{ color: MIT_COLORS.slate, fontSize: '0.98rem', lineHeight: 1.72 }}>
+                {sectionDesc}
+              </Typography>
+              {sectionExtra && <Box sx={{ mt: 3 }}>{sectionExtra}</Box>}
+            </Grid>
+
+            <Grid size={{ xs: 12, lg: 8 }}>
+              <Typography
+                component="h3"
+                sx={{
+                  fontFamily: MIT_FONTS.display,
+                  fontSize: '0.9rem',
+                  fontWeight: 700,
+                  color: MIT_COLORS.slate,
+                  mb: 2,
+                }}
+              >
+                {t('serviceDetail.scopeHeading')}
+              </Typography>
+
+              <Box
+                component="ol"
+                sx={{
+                  listStyle: 'none',
+                  p: 0,
+                  m: 0,
+                  borderTop: `1px solid ${MIT_COLORS.borderStrong}`,
+                }}
+              >
+                {items.map((srv, idx) => (
+                  <Box
+                    component="li"
+                    key={idx}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'baseline',
+                      gap: { xs: 2, sm: 3 },
+                      py: 2.25,
+                      borderBottom: `1px solid ${MIT_COLORS.border}`,
+                    }}
+                  >
+                    <Typography
+                      component="span"
+                      sx={{
+                        fontFamily: MIT_FONTS.display,
+                        fontSize: '0.86rem',
+                        fontWeight: 700,
+                        color: divTheme.accent,
+                        fontVariantNumeric: 'tabular-nums',
+                        minWidth: 28,
+                      }}
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontSize: '1rem',
+                        color: MIT_COLORS.ink,
+                        fontWeight: 500,
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      {srv}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+            </Grid>
+          </Grid>
+        </Reveal>
+
+        {/* Real Field Work from this Division */}
+        {divisionImages.length > 0 && (
+          <Reveal delayMs={80}>
+            <Box
+              sx={{
+                mt: { xs: 8, md: 11 },
+                pt: { xs: 5, md: 7 },
+                borderTop: `1px solid ${MIT_COLORS.border}`,
+              }}
+            >
+              <Typography
+                component="h3"
+                sx={{
+                  fontFamily: MIT_FONTS.display,
+                  fontSize: { xs: '1.4rem', md: '1.75rem' },
+                  fontWeight: 700,
+                  color: MIT_COLORS.ink,
+                  mb: 3.5,
+                }}
+              >
+                {t('serviceDetail.relatedProjectsTitle')}
+              </Typography>
+
+              <Grid container spacing={2.5}>
+                {divisionImages.map((img) => (
+                  <Grid
+                    key={img.id}
+                    size={{
+                      xs: 12,
+                      sm: divisionImages.length === 1 ? 12 : 6,
+                      md: divisionImages.length >= 3 ? 4 : divisionImages.length === 2 ? 6 : 7,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        border: `1px solid ${MIT_COLORS.border}`,
+                        borderRadius: '4px',
+                        overflow: 'hidden',
+                        bgcolor: MIT_COLORS.mineral,
+                        height: '100%',
+                        display: 'flex',
+                        flexDirection: 'column',
+                      }}
+                    >
+                      <Box sx={{ aspectRatio: '16 / 10', width: '100%', bgcolor: MIT_COLORS.navyDeep }}>
+                        <SmartImage
+                          src={img.image_url}
+                          alt={img.titulo}
+                          widthHint={900}
+                          surface="dark"
+                        />
+                      </Box>
+                      <Box sx={{ p: 2.25, flex: 1 }}>
+                        <Typography
+                          sx={{
+                            fontFamily: MIT_FONTS.display,
+                            fontWeight: 700,
+                            fontSize: '1.02rem',
+                            color: MIT_COLORS.ink,
+                            mb: 0.75,
+                          }}
+                        >
+                          {img.titulo}
+                        </Typography>
+                        {img.descripcion && (
+                          <Typography sx={{ fontSize: '0.9rem', color: MIT_COLORS.slate, lineHeight: 1.6 }}>
+                            {img.descripcion}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
+            </Box>
+          </Reveal>
+        )}
       </Container>
 
-      <Box sx={{ background: ctaGradient, py: { xs: 7, md: 10 }, px: 3, textAlign: 'center' }}>
-        <Typography
-          component="h2"
-          sx={{
-            fontSize: { xs: '1.65rem', md: '2.2rem' },
-            fontWeight: 800,
-            color: ctaTitleColor,
-            mb: 2,
-            lineHeight: 1.2,
-          }}
-        >
-          {ctaTitle}
-        </Typography>
-        <Typography
-          sx={{
-            color: ctaDescColor,
-            fontSize: '1rem',
-            maxWidth: 520,
-            mx: 'auto',
-            mb: 4,
-            lineHeight: 1.7,
-          }}
-        >
-          {ctaDesc}
-        </Typography>
+      {/* Bottom Institutional CTA Band */}
+      <Box
+        sx={{
+          bgcolor: MIT_COLORS.navy,
+          color: MIT_COLORS.textOnDark,
+          py: { xs: 7, md: 9 },
+          borderTop: `3px solid ${divTheme.accent}`,
+        }}
+      >
+        <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 4, md: 5 } }}>
+          <Grid container spacing={3} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+            <Grid size={{ xs: 12, md: 7 }}>
+              <Typography
+                component="h2"
+                sx={{
+                  fontFamily: MIT_FONTS.display,
+                  fontSize: { xs: '1.75rem', md: '2.35rem' },
+                  fontWeight: 700,
+                  color: MIT_COLORS.white,
+                  mb: 1.25,
+                  lineHeight: 1.15,
+                }}
+              >
+                {ctaTitle}
+              </Typography>
+              <Typography sx={{ color: MIT_COLORS.textOnDarkMuted, fontSize: '1rem', lineHeight: 1.7, maxWidth: 560 }}>
+                {ctaDesc}
+              </Typography>
+            </Grid>
 
-        <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Button
-            variant="primary"
-            href="#contacto"
-            onClick={(e) => navigateToSection(e, 'contacto')}
-          >
-            {t('common.contactNow')}
-          </Button>
-          {ctaExtra}
-        </Box>
+            <Grid
+              size={{ xs: 12, md: 5 }}
+              sx={{
+                display: 'flex',
+                gap: 1.5,
+                flexWrap: 'wrap',
+                justifyContent: { xs: 'flex-start', md: 'flex-end' },
+              }}
+            >
+              <Button
+                variant="primary"
+                href="#contacto"
+                onClick={(e) => navigateToSection(e, 'contacto')}
+              >
+                {t('common.contactNow')}
+              </Button>
+              {ctaExtra}
+            </Grid>
+          </Grid>
+        </Container>
       </Box>
     </Box>
   );

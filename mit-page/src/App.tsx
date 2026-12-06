@@ -1,7 +1,8 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { Box, CircularProgress } from '@mui/material';
+import { Box, CircularProgress, Link } from '@mui/material';
 import Header from './components/header/header';
 import Inicio from './pages/inicio/Inicio';
+import CapabilityTicker from './components/marquee/CapabilityTicker';
 import About from './pages/about/about';
 import WhyChooseUs from './pages/whychooseus/WhyChooseUs';
 import Services from './pages/services/services';
@@ -10,6 +11,8 @@ import Contact from './pages/contact/contact';
 import Footer from './components/footer/Footer';
 import FaqChatbot from './components/chatbot/FaqChatbot';
 import { isFullPageHash, scrollToSection } from './utils/navigation';
+import { useAppTranslation } from './i18n/translate';
+import { MIT_COLORS } from './theme/tokens';
 
 const ServiceRefrigeracion = lazy(
   () => import('./pages/services/refrigeracion/ServiceRefrigeracion'),
@@ -25,19 +28,21 @@ const CotizadorElectricidadModal = lazy(
 
 const PageLoader: React.FC = () => (
   <Box
+    role="status"
     sx={{
       minHeight: '65vh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      bgcolor: '#F8FAFC',
+      bgcolor: MIT_COLORS.mineral,
     }}
   >
-    <CircularProgress />
+    <CircularProgress sx={{ color: MIT_COLORS.cobalt }} />
   </Box>
 );
 
 function App() {
+  const { t } = useAppTranslation();
   const [isCotizadorOpen, setIsCotizadorOpen] = useState(false);
   const [hash, setHash] = useState(() => {
     const currentHash = window.location.hash;
@@ -108,10 +113,34 @@ function App() {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: MIT_COLORS.mineral }}>
+      <Link
+        href="#contenido-principal"
+        sx={{
+          position: 'fixed',
+          top: -80,
+          left: 16,
+          zIndex: 2000,
+          px: 2,
+          py: 1.25,
+          bgcolor: MIT_COLORS.white,
+          color: MIT_COLORS.navy,
+          fontWeight: 700,
+          fontSize: '0.88rem',
+          borderRadius: '4px',
+          border: `2px solid ${MIT_COLORS.cobalt}`,
+          textDecoration: 'none',
+          '&:focus': {
+            top: 16,
+          },
+        }}
+      >
+        {t('common.skipToContent')}
+      </Link>
+
       <Header />
 
-      <Box component="main" sx={{ flex: 1 }}>
+      <Box component="main" id="contenido-principal" tabIndex={-1} sx={{ flex: 1, outline: 'none' }}>
         {isFullPage ? (
           <Suspense fallback={<PageLoader />}>
             <Box key={hash}>{renderFullPage()}</Box>
@@ -119,6 +148,7 @@ function App() {
         ) : (
           <Box key="main-page">
             <Inicio />
+            <CapabilityTicker />
             <About isFull={false} />
             <WhyChooseUs />
             <Services />

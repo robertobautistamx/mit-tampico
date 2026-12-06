@@ -3,19 +3,20 @@ import { Box, Container, Grid, IconButton, Link, Tooltip, Typography } from '@mu
 import { useAppTranslation } from '../../i18n/translate';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../icons/SocialIcons';
 import { navigateToSection } from '../../utils/navigation';
+import { CONTACT_INFO, MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
 
 const Footer: React.FC = () => {
   const { t } = useAppTranslation();
 
   const footerLinkSx = {
-    color: '#94A3B8',
+    color: MIT_COLORS.textOnDarkMuted,
     textDecoration: 'none',
-    display: 'block',
-    mb: 1,
+    display: 'inline-block',
+    mb: 1.1,
     fontSize: '0.92rem',
-    transition: 'color 0.2s, transform 0.2s',
+    transition: `color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
     '&:hover': {
-      color: '#3B82F6',
+      color: MIT_COLORS.white,
       transform: 'translateX(3px)',
     },
   };
@@ -23,49 +24,70 @@ const Footer: React.FC = () => {
   const socialBtnSx = {
     width: 40,
     height: 40,
+    borderRadius: '4px',
     bgcolor: 'rgba(255, 255, 255, 0.05)',
-    color: '#94A3B8',
-    transition: 'all 0.25s ease',
+    border: `1px solid ${MIT_COLORS.borderDark}`,
+    color: MIT_COLORS.textOnDarkMuted,
+    transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
     '&:hover': {
-      bgcolor: '#2563EB',
-      color: '#FFFFFF',
-      transform: 'translateY(-3px)',
+      bgcolor: MIT_COLORS.cobalt,
+      borderColor: MIT_COLORS.cobalt,
+      color: MIT_COLORS.white,
     },
+  };
+
+  const headingSx = {
+    fontFamily: MIT_FONTS.display,
+    color: MIT_COLORS.white,
+    fontSize: '0.95rem',
+    fontWeight: 700,
+    mb: 2.25,
+    letterSpacing: '0.02em',
   };
 
   return (
     <Box
       component="footer"
       sx={{
-        bgcolor: '#0B0F19',
-        color: '#94A3B8',
-        pt: 8,
-        pb: 5,
-        px: 2,
-        borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+        bgcolor: MIT_COLORS.navyDeep,
+        color: MIT_COLORS.textOnDarkMuted,
+        pt: { xs: 7, md: 9 },
+        pb: 4.5,
+        borderTop: `1px solid ${MIT_COLORS.borderDark}`,
       }}
     >
-      <Container maxWidth="lg">
-        <Grid container spacing={5} sx={{ mb: 6 }}>
-          <Grid size={{ xs: 12, md: 5 }}>
+      <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 4, md: 5 } }}>
+        <Grid container spacing={{ xs: 4.5, md: 5 }} sx={{ mb: 6 }}>
+          {/* Brand Column */}
+          <Grid size={{ xs: 12, lg: 4 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
               <Box
                 component="img"
                 src="/Logo-Transparente-Illustrator.png"
                 alt={t('header.logoAlt')}
-                sx={{ height: 48, width: 'auto', objectFit: 'contain' }}
+                width={42}
+                height={48}
+                sx={{ height: 46, width: 'auto', objectFit: 'contain' }}
               />
               <Box>
-                <Typography sx={{ fontSize: '1.2rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}>
+                <Typography
+                  sx={{
+                    fontFamily: MIT_FONTS.display,
+                    fontSize: '1.15rem',
+                    fontWeight: 700,
+                    color: MIT_COLORS.white,
+                    lineHeight: 1.2,
+                  }}
+                >
                   {t('footer.companyName')}
                 </Typography>
                 <Typography
                   sx={{
-                    color: '#3B82F6',
+                    color: MIT_COLORS.cobaltBright,
                     fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
+                    mt: 0.25,
                   }}
                 >
                   {t('footer.companyCity')}
@@ -73,22 +95,22 @@ const Footer: React.FC = () => {
               </Box>
             </Box>
 
-            <Typography sx={{ color: '#60A5FA', fontWeight: 600, fontSize: '0.92rem', mb: 1.5 }}>
+            <Typography sx={{ color: MIT_COLORS.textOnDark, fontWeight: 500, fontSize: '0.92rem', mb: 1.5 }}>
               {t('footer.tagline')}
             </Typography>
 
-            <Typography sx={{ fontSize: '0.92rem', lineHeight: 1.75, mb: 2 }}>
-              <Box component="strong" sx={{ color: '#E2E8F0' }}>
+            <Typography sx={{ fontSize: '0.88rem', lineHeight: 1.7, mb: 2.5 }}>
+              <Box component="strong" sx={{ color: MIT_COLORS.white }}>
                 {t('footer.scheduleLabel')}
               </Box>
               <br />
               {t('footer.scheduleValue')}
             </Typography>
 
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <IconButton
                 component="a"
-                href="https://www.facebook.com/share/1DmuNRLLpr/"
+                href={CONTACT_INFO.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -99,7 +121,7 @@ const Footer: React.FC = () => {
               <Tooltip title={t('footer.comingSoon')}>
                 <IconButton
                   onClick={(e) => e.preventDefault()}
-                  aria-label="Instagram"
+                  aria-label={`Instagram (${t('footer.comingSoon')})`}
                   sx={socialBtnSx}
                 >
                   <InstagramIcon />
@@ -107,7 +129,7 @@ const Footer: React.FC = () => {
               </Tooltip>
               <IconButton
                 component="a"
-                href="https://wa.me/528331474478"
+                href={CONTACT_INFO.phone1Wa}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
@@ -118,102 +140,149 @@ const Footer: React.FC = () => {
             </Box>
           </Grid>
 
-          <Grid size={{ xs: 12, sm: 7, md: 4 }}>
-            <Typography
-              sx={{
-                color: '#F8FAFC',
-                fontSize: '1.02rem',
-                fontWeight: 700,
-                mb: 2,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}
-            >
+          {/* Services Divisions Column */}
+          <Grid size={{ xs: 12, sm: 6, lg: 2.5 }}>
+            <Typography component="h2" sx={headingSx}>
+              {t('footer.servicesHeading')}
+            </Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+              {[
+                { id: 'servicio-refrigeracion', label: t('header.refrigeracion') },
+                { id: 'servicio-electricidad', label: t('header.electricidad') },
+                { id: 'servicio-sistemas', label: t('header.sistemas') },
+              ].map((lnk) => (
+                <Link
+                  key={lnk.id}
+                  href={`#${lnk.id}`}
+                  onClick={(e) => navigateToSection(e, lnk.id)}
+                  sx={footerLinkSx}
+                >
+                  {lnk.label}
+                </Link>
+              ))}
+            </Box>
+          </Grid>
+
+          {/* Navigation Column */}
+          <Grid size={{ xs: 12, sm: 6, lg: 2 }}>
+            <Typography component="h2" sx={headingSx}>
+              {t('footer.linksHeading')}
+            </Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+              {[
+                { id: 'inicio', label: t('footer.linkHome') },
+                { id: 'acerca', label: t('footer.linkAbout') },
+                { id: 'servicios', label: t('footer.linkServices') },
+                { id: 'proyectos', label: t('footer.linkProjects') },
+                { id: 'contacto', label: t('footer.linkContact') },
+              ].map((lnk) => (
+                <Link
+                  key={lnk.id}
+                  href={`#${lnk.id}`}
+                  onClick={(e) => navigateToSection(e, lnk.id)}
+                  sx={footerLinkSx}
+                >
+                  {lnk.label}
+                </Link>
+              ))}
+            </Box>
+          </Grid>
+
+          {/* Direct Contact Column */}
+          <Grid size={{ xs: 12, lg: 3.5 }}>
+            <Typography component="h2" sx={headingSx}>
               {t('footer.contactHeading')}
             </Typography>
-            <Typography sx={{ fontSize: '0.92rem', lineHeight: 1.75, mb: 1.25 }}>
-              <Box component="strong" sx={{ color: '#E2E8F0' }}>
+            <Typography sx={{ fontSize: '0.88rem', lineHeight: 1.7, mb: 1.5 }}>
+              <Box component="strong" sx={{ color: MIT_COLORS.white }}>
                 {t('footer.addressLabel')}
               </Box>{' '}
               {t('footer.addressValue')}
             </Typography>
-            <Typography sx={{ fontSize: '0.92rem', lineHeight: 1.75, mb: 1.25 }}>
-              <Box component="strong" sx={{ color: '#E2E8F0' }}>
+            <Typography sx={{ fontSize: '0.88rem', lineHeight: 1.7, mb: 1.5 }}>
+              <Box component="strong" sx={{ color: MIT_COLORS.white }}>
                 {t('footer.emailLabel')}
               </Box>{' '}
-              serv.integralestampico@outlook.com
-            </Typography>
-            <Typography sx={{ fontSize: '0.92rem', lineHeight: 1.75 }}>
-              <Box component="strong" sx={{ color: '#E2E8F0' }}>
-                {t('footer.phoneLabel')}
-              </Box>{' '}
-              +52 833 147 4478
-              <br />
-              <Box component="strong" sx={{ color: '#E2E8F0' }}>
-                {t('footer.phoneLabel')}
-              </Box>{' '}
-              +52 833 382 1860
-            </Typography>
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 5, md: 3 }}>
-            <Typography
-              sx={{
-                color: '#F8FAFC',
-                fontSize: '1.02rem',
-                fontWeight: 700,
-                mb: 2,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}
-            >
-              {t('footer.linksHeading')}
-            </Typography>
-            {[
-              { id: 'inicio', label: t('footer.linkHome') },
-              { id: 'acerca', label: t('footer.linkAbout') },
-              { id: 'servicios', label: t('footer.linkServices') },
-              { id: 'proyectos', label: t('footer.linkProjects') },
-              { id: 'contacto', label: t('footer.linkContact') },
-            ].map((lnk) => (
               <Link
-                key={lnk.id}
-                href={`#${lnk.id}`}
-                onClick={(e) => navigateToSection(e, lnk.id)}
-                sx={footerLinkSx}
+                href={`mailto:${CONTACT_INFO.email}`}
+                underline="hover"
+                sx={{
+                  color: MIT_COLORS.textOnDarkMuted,
+                  wordBreak: 'break-word',
+                  '&:hover': { color: MIT_COLORS.white },
+                }}
               >
-                {lnk.label}
+                {CONTACT_INFO.email}
               </Link>
-            ))}
+            </Typography>
+            <Typography sx={{ fontSize: '0.88rem', lineHeight: 1.7 }}>
+              <Box component="strong" sx={{ color: MIT_COLORS.white }}>
+                {t('footer.phoneLabel')}
+              </Box>{' '}
+              <Link
+                href={CONTACT_INFO.phone1Href}
+                underline="hover"
+                sx={{
+                  color: MIT_COLORS.textOnDarkMuted,
+                  fontVariantNumeric: 'tabular-nums',
+                  '&:hover': { color: MIT_COLORS.white },
+                }}
+              >
+                {CONTACT_INFO.phone1Display}
+              </Link>
+              <br />
+              <Box component="strong" sx={{ color: MIT_COLORS.white }}>
+                {t('footer.phoneLabel')}
+              </Box>{' '}
+              <Link
+                href={CONTACT_INFO.phone2Href}
+                underline="hover"
+                sx={{
+                  color: MIT_COLORS.textOnDarkMuted,
+                  fontVariantNumeric: 'tabular-nums',
+                  '&:hover': { color: MIT_COLORS.white },
+                }}
+              >
+                {CONTACT_INFO.phone2Display}
+              </Link>
+            </Typography>
           </Grid>
         </Grid>
 
         <Box
           sx={{
-            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+            borderTop: `1px solid ${MIT_COLORS.borderDark}`,
             pt: 3,
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 2,
-            fontSize: '0.85rem',
-            color: '#64748B',
+            fontSize: '0.84rem',
           }}
         >
-          <Typography sx={{ fontSize: '0.85rem', color: '#64748B' }}>
+          <Typography sx={{ fontSize: '0.84rem', color: MIT_COLORS.textOnDarkMuted }}>
             © {new Date().getFullYear()} {t('footer.rights')}
           </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
             <Link
               href="#privacidad"
               onClick={(e) => navigateToSection(e, 'privacidad')}
-              sx={{ color: '#94A3B8', textDecoration: 'none', fontSize: '0.82rem', '&:hover': { color: '#3B82F6' } }}
+              sx={{
+                color: MIT_COLORS.textOnDarkMuted,
+                textDecoration: 'none',
+                fontSize: '0.84rem',
+                '&:hover': { color: MIT_COLORS.white },
+              }}
             >
               {t('footer.privacy')}
             </Link>
-            <span>·</span>
-            <span>Design by robertobautistamx</span>
+            <Box component="span" aria-hidden="true" sx={{ opacity: 0.4 }}>
+              |
+            </Box>
+            <Typography component="span" sx={{ fontSize: '0.82rem', color: MIT_COLORS.textOnDarkMuted }}>
+              Design by robertobautistamx
+            </Typography>
           </Box>
         </Box>
       </Container>

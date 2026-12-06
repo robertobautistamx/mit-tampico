@@ -19,6 +19,7 @@
     "@types/react-dom": "^19.2.3",
     "exceljs": "^4.4.0",
     "i18next": "^26.7.2",
+    "motion": "^15.0.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-i18next": "^17.1.13",

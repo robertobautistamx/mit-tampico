@@ -1,28 +1,39 @@
 import React from 'react';
 import { TextField, TextFieldProps } from '@mui/material';
+import { MIT_COLORS } from '../../theme/tokens';
 
-const FormTextField: React.FC<TextFieldProps> = (props) => (
+const FormTextField: React.FC<TextFieldProps> = ({ sx, ...props }) => (
   <TextField
     variant="outlined"
     fullWidth
     {...props}
-    sx={{
-      '& .MuiOutlinedInput-root': {
-        borderRadius: 2,
-        backgroundColor: '#FFFFFF',
-        '& fieldset': {
-          borderColor: '#CBD5E1',
+    sx={[
+      {
+        '& .MuiInputLabel-root': {
+          color: MIT_COLORS.slate,
+          fontWeight: 500,
+          '&.Mui-focused': {
+            color: MIT_COLORS.cobalt,
+          },
         },
-        '&:hover fieldset': {
-          borderColor: '#94A3B8',
-        },
-        '&.Mui-focused fieldset': {
-          borderColor: '#2563EB',
-          borderWidth: 1.5,
+        '& .MuiOutlinedInput-root': {
+          borderRadius: '4px',
+          backgroundColor: MIT_COLORS.white,
+          color: MIT_COLORS.ink,
+          '& fieldset': {
+            borderColor: MIT_COLORS.borderStrong,
+          },
+          '&:hover fieldset': {
+            borderColor: MIT_COLORS.navy,
+          },
+          '&.Mui-focused fieldset': {
+            borderColor: MIT_COLORS.cobalt,
+            borderWidth: '1.5px',
+          },
         },
       },
-      ...props.sx,
-    }}
+      ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+    ]}
   />
 );
 

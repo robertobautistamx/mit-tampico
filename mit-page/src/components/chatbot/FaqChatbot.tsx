@@ -2,14 +2,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Box,
   Button as MuiButton,
-  Fab,
   IconButton,
   Paper,
   TextField,
   Typography,
 } from '@mui/material';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
-import SmartToyRoundedIcon from '@mui/icons-material/SmartToyRounded';
+import SupportAgentRoundedIcon from '@mui/icons-material/SupportAgentRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import BoltRoundedIcon from '@mui/icons-material/BoltRounded';
@@ -22,6 +21,7 @@ import { useAppTranslation } from '../../i18n/translate';
 import type { Message } from '../../interfaces/chatbot/chatbot';
 import { normalizeText } from '../../utils/textUtils';
 import { getFaqKnowledgeBase } from '../../constants/faqKnowledgeBase';
+import { CONTACT_INFO, MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
 
 interface FaqChatbotProps {
   onOpenCotizador?: () => void;
@@ -60,6 +60,15 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
     }
   }, [messages, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isOpen]);
+
   const addBotResponse = (text: string, isCotizador?: boolean, isWhatsApp?: boolean) => {
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const newMsg: Message = {
@@ -83,11 +92,11 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
       newMsg.quickActions = [
         {
           label: t('chatbot.chatPhone1'),
-          action: () => window.open('https://wa.me/528331474478', '_blank'),
+          action: () => window.open(CONTACT_INFO.phone1Wa, '_blank', 'noopener,noreferrer'),
         },
         {
           label: t('chatbot.chatPhone2'),
-          action: () => window.open('https://wa.me/528333821860', '_blank'),
+          action: () => window.open(CONTACT_INFO.phone2Wa, '_blank', 'noopener,noreferrer'),
         },
       ];
     }
@@ -110,7 +119,7 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
     setMessages((prev) => [...prev, userMsg]);
     if (!customText) setInputText('');
 
-    setTimeout(() => {
+    window.setTimeout(() => {
       const normalizedQuery = normalizeText(textToSend);
       const kb = getFaqKnowledgeBase(i18n.language);
       const match = kb.find((faq) =>
@@ -122,37 +131,37 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
       } else {
         addBotResponse(t('chatbot.fallbackAnswer'), false, true);
       }
-    }, 300);
+    }, 260);
   };
 
   const quickChips = [
     {
-      icon: <BoltRoundedIcon sx={{ fontSize: 16, color: '#D97706' }} />,
+      icon: <BoltRoundedIcon sx={{ fontSize: 16, color: MIT_COLORS.crimson }} aria-hidden="true" />,
       label: t('chatbot.chipQuoteLabel'),
       query: t('chatbot.chipQuoteQuery'),
     },
     {
-      icon: <PhoneRoundedIcon sx={{ fontSize: 16, color: '#2563EB' }} />,
+      icon: <PhoneRoundedIcon sx={{ fontSize: 16, color: MIT_COLORS.cobalt }} aria-hidden="true" />,
       label: t('chatbot.chipScheduleLabel'),
       query: t('chatbot.chipScheduleQuery'),
     },
     {
-      icon: <AcUnitRoundedIcon sx={{ fontSize: 16, color: '#0284C7' }} />,
+      icon: <AcUnitRoundedIcon sx={{ fontSize: 16, color: MIT_COLORS.cobalt }} aria-hidden="true" />,
       label: t('chatbot.chipAcLabel'),
       query: t('chatbot.chipAcQuery'),
     },
     {
-      icon: <ComputerRoundedIcon sx={{ fontSize: 16, color: '#7C3AED' }} />,
+      icon: <ComputerRoundedIcon sx={{ fontSize: 16, color: MIT_COLORS.navy }} aria-hidden="true" />,
       label: t('chatbot.chipItLabel'),
       query: t('chatbot.chipItQuery'),
     },
     {
-      icon: <PlaceRoundedIcon sx={{ fontSize: 16, color: '#DC2626' }} />,
+      icon: <PlaceRoundedIcon sx={{ fontSize: 16, color: MIT_COLORS.crimson }} aria-hidden="true" />,
       label: t('chatbot.chipCitiesLabel'),
       query: t('chatbot.chipCitiesQuery'),
     },
     {
-      icon: <WhatsAppIcon sx={{ fontSize: 16, color: '#16A34A' }} />,
+      icon: <WhatsAppIcon sx={{ fontSize: 16, color: MIT_COLORS.whatsapp }} aria-hidden="true" />,
       label: t('chatbot.chipWaLabel'),
       query: t('chatbot.chipWaQuery'),
     },
@@ -161,58 +170,91 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
   return (
     <>
       {!isOpen && (
-        <Box sx={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1350 }}>
-          <Fab
-            color="primary"
+        <Box
+          sx={{
+            position: 'fixed',
+            bottom: { xs: 16, sm: 24 },
+            right: { xs: 16, sm: 24 },
+            zIndex: 1350,
+          }}
+        >
+          <MuiButton
             onClick={() => setIsOpen(true)}
             aria-label={t('chatbot.openAria')}
             sx={{
-              width: 62,
-              height: 62,
-              boxShadow: '0 10px 25px rgba(37, 99, 235, 0.45)',
-              position: 'relative',
+              minWidth: { xs: 52, sm: 'auto' },
+              height: { xs: 52, sm: 50 },
+              px: { xs: 0, sm: 2.25 },
+              borderRadius: '4px',
+              bgcolor: MIT_COLORS.navy,
+              color: MIT_COLORS.white,
+              border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+              boxShadow: '0 12px 28px rgba(4, 20, 39, 0.32)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 1.25,
+              transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+              '&:hover': {
+                bgcolor: MIT_COLORS.cobalt,
+                transform: 'translateY(-2px)',
+              },
             }}
           >
-            <ChatBubbleOutlineRoundedIcon />
-            <Box
+            <ChatBubbleOutlineRoundedIcon sx={{ fontSize: 20 }} aria-hidden="true" />
+            <Typography
+              component="span"
               sx={{
-                position: 'absolute',
-                top: 4,
-                right: 4,
-                width: 13,
-                height: 13,
-                bgcolor: '#10B981',
-                border: '2px solid #FFFFFF',
+                display: { xs: 'none', sm: 'inline' },
+                fontFamily: MIT_FONTS.display,
+                fontSize: '0.88rem',
+                fontWeight: 600,
+              }}
+            >
+              {t('chatbot.assistantName')}
+            </Typography>
+            <Box
+              aria-hidden="true"
+              sx={{
+                position: { xs: 'absolute', sm: 'static' },
+                top: 8,
+                right: 8,
+                width: 8,
+                height: 8,
+                bgcolor: MIT_COLORS.crimsonBright,
                 borderRadius: '50%',
               }}
             />
-          </Fab>
+          </MuiButton>
         </Box>
       )}
 
       {isOpen && (
         <Paper
-          elevation={12}
+          role="dialog"
+          aria-label={t('chatbot.assistantName')}
+          elevation={0}
           sx={{
             position: 'fixed',
-            bottom: 20,
-            right: 20,
-            width: 420,
-            maxWidth: 'calc(100vw - 32px)',
-            height: 580,
-            maxHeight: 'calc(100vh - 40px)',
-            bgcolor: '#F8FAFC',
-            borderRadius: 4,
+            bottom: { xs: 12, sm: 20 },
+            right: { xs: 12, sm: 20 },
+            width: 400,
+            maxWidth: 'calc(100vw - 24px)',
+            height: 560,
+            maxHeight: 'calc(100vh - 32px)',
+            bgcolor: MIT_COLORS.mineral,
+            borderRadius: '4px',
             zIndex: 1400,
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            border: '1px solid #CBD5E1',
+            border: `1px solid ${MIT_COLORS.borderStrong}`,
+            boxShadow: '0 24px 48px rgba(4, 20, 39, 0.28)',
           }}
         >
+          <Box aria-hidden="true" sx={{ height: 3, bgcolor: MIT_COLORS.cobalt }} />
           <Box
             sx={{
-              bgcolor: '#1E3A8A',
+              bgcolor: MIT_COLORS.navy,
               px: 2.25,
               py: 1.75,
               display: 'flex',
@@ -223,41 +265,54 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Box
                 sx={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: '50%',
-                  bgcolor: 'rgba(255,255,255,0.18)',
+                  width: 38,
+                  height: 38,
+                  borderRadius: '4px',
+                  bgcolor: 'rgba(255,255,255,0.1)',
+                  border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#FFFFFF',
+                  color: MIT_COLORS.white,
                 }}
               >
-                <SmartToyRoundedIcon />
+                <SupportAgentRoundedIcon fontSize="small" aria-hidden="true" />
               </Box>
               <Box>
-                <Typography sx={{ fontSize: '1rem', fontWeight: 800, color: '#FFFFFF' }}>
+                <Typography
+                  sx={{
+                    fontFamily: MIT_FONTS.display,
+                    fontSize: '0.96rem',
+                    fontWeight: 700,
+                    color: MIT_COLORS.white,
+                  }}
+                >
                   {t('chatbot.assistantName')}
                 </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                  <Box sx={{ width: 7, height: 7, bgcolor: '#10B981', borderRadius: '50%' }} />
-                  <Typography sx={{ fontSize: '0.75rem', color: '#93C5FD' }}>
-                    {t('chatbot.onlineStatus')}
-                  </Typography>
-                </Box>
+                <Typography sx={{ fontSize: '0.74rem', color: MIT_COLORS.textOnDarkMuted }}>
+                  {t('chatbot.onlineStatus')}
+                </Typography>
               </Box>
             </Box>
             <IconButton
               size="small"
               onClick={() => setIsOpen(false)}
               aria-label={t('chatbot.closeAria')}
-              sx={{ color: '#FFFFFF' }}
+              sx={{
+                color: MIT_COLORS.white,
+                border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+                borderRadius: '4px',
+                '&:hover': { bgcolor: MIT_COLORS.crimson, borderColor: MIT_COLORS.crimson },
+              }}
             >
-              <CloseRoundedIcon />
+              <CloseRoundedIcon fontSize="small" />
             </IconButton>
           </Box>
 
-          <Box sx={{ flex: 1, p: 2, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+          <Box
+            aria-live="polite"
+            sx={{ flex: 1, p: 2, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}
+          >
             {messages.map((m) => (
               <Box
                 key={m.id}
@@ -270,22 +325,29 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
               >
                 <Box
                   sx={{
-                    maxWidth: '86%',
+                    maxWidth: '88%',
                     px: 1.75,
                     py: 1.25,
-                    borderRadius:
-                      m.sender === 'user' ? '16px 16px 2px 16px' : '16px 16px 16px 2px',
-                    bgcolor: m.sender === 'user' ? '#2563EB' : '#FFFFFF',
-                    color: m.sender === 'user' ? '#FFFFFF' : '#1E293B',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
-                    fontSize: '0.9rem',
-                    lineHeight: 1.5,
+                    borderRadius: '4px',
+                    bgcolor: m.sender === 'user' ? MIT_COLORS.cobalt : MIT_COLORS.white,
+                    color: m.sender === 'user' ? MIT_COLORS.white : MIT_COLORS.ink,
+                    border: m.sender === 'user' ? 'none' : `1px solid ${MIT_COLORS.border}`,
+                    fontSize: '0.88rem',
+                    lineHeight: 1.55,
                     whiteSpace: 'pre-line',
                   }}
                 >
                   {m.text}
                 </Box>
-                <Typography sx={{ fontSize: '0.68rem', color: '#94A3B8', mt: 0.4, px: 0.5 }}>
+                <Typography
+                  sx={{
+                    fontSize: '0.68rem',
+                    color: MIT_COLORS.slateLight,
+                    mt: 0.4,
+                    px: 0.25,
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
                   {m.timestamp}
                 </Typography>
 
@@ -294,14 +356,15 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
                     key={idx}
                     size="small"
                     variant="contained"
-                    startIcon={<BoltRoundedIcon fontSize="small" />}
+                    startIcon={<BoltRoundedIcon fontSize="small" aria-hidden="true" />}
                     onClick={qa.action}
                     sx={{
                       mt: 0.75,
-                      bgcolor: '#1E3A8A',
-                      '&:hover': { bgcolor: '#172554' },
-                      borderRadius: 2,
-                      fontWeight: 700,
+                      bgcolor: MIT_COLORS.navy,
+                      color: MIT_COLORS.white,
+                      '&:hover': { bgcolor: MIT_COLORS.cobalt },
+                      borderRadius: '4px',
+                      fontWeight: 600,
                       fontSize: '0.8rem',
                     }}
                   >
@@ -311,11 +374,17 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
               </Box>
             ))}
 
-            <Box sx={{ mt: 1.5, pt: 1.25, borderTop: '1px dashed #CBD5E1' }}>
-              <Typography sx={{ fontSize: '0.76rem', color: '#475569', fontWeight: 700, mb: 1 }}>
+            <Box sx={{ mt: 1.5, pt: 1.5, borderTop: `1px solid ${MIT_COLORS.border}` }}>
+              <Typography sx={{ fontSize: '0.76rem', color: MIT_COLORS.slate, fontWeight: 700, mb: 1 }}>
                 {t('chatbot.suggestedLabel')}
               </Typography>
-              <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 0.75 }}>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
+                  gap: 0.75,
+                }}
+              >
                 {quickChips.map((chip, idx) => (
                   <MuiButton
                     key={idx}
@@ -326,17 +395,18 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
                     sx={{
                       justifyContent: 'flex-start',
                       textAlign: 'left',
-                      bgcolor: '#FFFFFF',
-                      borderColor: '#CBD5E1',
-                      color: '#1E293B',
-                      fontSize: '0.75rem',
+                      bgcolor: MIT_COLORS.white,
+                      borderColor: MIT_COLORS.border,
+                      color: MIT_COLORS.ink,
+                      fontSize: '0.74rem',
                       fontWeight: 600,
-                      py: 0.75,
+                      py: 0.8,
                       px: 1,
                       lineHeight: 1.25,
+                      borderRadius: '4px',
                       '&:hover': {
-                        bgcolor: '#EFF6FF',
-                        borderColor: '#3B82F6',
+                        bgcolor: MIT_COLORS.cobaltSoft,
+                        borderColor: MIT_COLORS.cobalt,
                       },
                     }}
                   >
@@ -357,8 +427,8 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
             }}
             sx={{
               p: 1.5,
-              bgcolor: '#FFFFFF',
-              borderTop: '1px solid #E2E8F0',
+              bgcolor: MIT_COLORS.white,
+              borderTop: `1px solid ${MIT_COLORS.border}`,
               display: 'flex',
               gap: 1,
               alignItems: 'center',
@@ -367,23 +437,22 @@ const FaqChatbot: React.FC<FaqChatbotProps> = ({ onOpenCotizador }) => {
             <TextField
               size="small"
               fullWidth
+              aria-label={t('chatbot.inputPlaceholder')}
               placeholder={t('chatbot.inputPlaceholder')}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: 6,
-                },
-              }}
             />
             <IconButton
               type="submit"
-              color="primary"
+              aria-label={t('chatbot.sendTitle')}
               title={t('chatbot.sendTitle')}
               sx={{
-                bgcolor: '#2563EB',
-                color: '#FFFFFF',
-                '&:hover': { bgcolor: '#1D4ED8' },
+                bgcolor: MIT_COLORS.cobalt,
+                color: MIT_COLORS.white,
+                borderRadius: '4px',
+                width: 40,
+                height: 40,
+                '&:hover': { bgcolor: MIT_COLORS.cobaltDark },
               }}
             >
               <SendRoundedIcon fontSize="small" />
