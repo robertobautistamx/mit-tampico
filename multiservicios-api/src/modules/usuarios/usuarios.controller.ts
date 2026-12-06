@@ -6,6 +6,7 @@ import {
   Param,
   Put,
   Delete,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { UsuariosService } from './usuarios.service';
 import { Usuario } from '../../models/usuarios_entity';
@@ -26,8 +27,8 @@ export class UsuariosController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<SafeUsuario | null> {
-    return this.usuariosService.findOne(Number(id));
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<SafeUsuario | null> {
+    return this.usuariosService.findOne(id);
   }
 
   @Post()
@@ -36,12 +37,15 @@ export class UsuariosController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() usuario: Partial<Usuario>): Promise<SafeUsuario | null> {
-    return this.usuariosService.update(Number(id), usuario);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() usuario: Partial<Usuario>,
+  ): Promise<SafeUsuario | null> {
+    return this.usuariosService.update(id, usuario);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string): Promise<void> {
-    return this.usuariosService.remove(Number(id));
+  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.usuariosService.remove(id);
   }
 }

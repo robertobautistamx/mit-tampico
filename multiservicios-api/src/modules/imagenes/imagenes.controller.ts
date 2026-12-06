@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, ParseIntPipe } from '@nestjs/common';
 import { ImagenesService } from './imagenes.service';
 import { Imagen } from '../../models/imagenes_entity';
 
@@ -12,8 +12,8 @@ export class ImagenesController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<Imagen | null> {
-    return this.imagenesService.findOne(Number(id));
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<Imagen | null> {
+    return this.imagenesService.findOne(id);
   }
 
   @Post()
@@ -22,12 +22,15 @@ export class ImagenesController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() imagen: Partial<Imagen>): Promise<Imagen | null> {
-    return this.imagenesService.update(Number(id), imagen);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() imagen: Partial<Imagen>,
+  ): Promise<Imagen | null> {
+    return this.imagenesService.update(id, imagen);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string): Promise<void> {
-    return this.imagenesService.remove(Number(id));
+  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.imagenesService.remove(id);
   }
 }

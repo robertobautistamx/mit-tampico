@@ -1,25 +1,17 @@
 import React from 'react';
 import { CircularProgress } from '@mui/material';
 import { styled, keyframes } from '@mui/material/styles';
-
-// ─── shimmer sweep ────────────────────────────────────────────────────────────
+import { useAppTranslation as useTranslation } from '../../i18n/translate';
 
 const shimmer = keyframes`
   0%   { transform: translateX(-100%) skewX(-12deg); }
   100% { transform: translateX(220%)  skewX(-12deg); }
 `;
 
-const pulse = keyframes`
-  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
-  50%       { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0.12); }
-`;
-
-// ─── styled root ──────────────────────────────────────────────────────────────
-
 const Root = styled('button')(({ disabled }: { disabled?: boolean }) => ({
   position: 'relative',
   width: '100%',
-  minHeight: 52,
+  minHeight: 50,
   borderRadius: 999,
   border: 0,
   padding: 0,
@@ -31,32 +23,22 @@ const Root = styled('button')(({ disabled }: { disabled?: boolean }) => ({
   overflow: 'hidden',
   cursor: disabled ? 'not-allowed' : 'pointer',
   outline: 'none',
-
-  // gradient fill
   background: disabled
-    ? 'rgba(148, 163, 184, 0.12)'
-    : 'linear-gradient(110deg, #1e40af 0%, #2563eb 40%, #38bdf8 100%)',
-
-  // outer glow
+    ? 'rgba(148, 163, 184, 0.14)'
+    : 'linear-gradient(110deg, #1e40af 0%, #2563eb 45%, #38bdf8 100%)',
   boxShadow: disabled
     ? 'none'
-    : '0 0 0 1px rgba(56,189,248,0.25), 0 8px 32px rgba(37,99,235,0.35)',
-
-  transition: 'box-shadow 200ms ease, transform 120ms ease, opacity 200ms ease',
-  animation: disabled ? 'none' : `${pulse} 3s ease-in-out infinite`,
-
+    : '0 0 0 1px rgba(56,189,248,0.25), 0 8px 28px rgba(37,99,235,0.32)',
+  transition: 'box-shadow 180ms ease, transform 120ms ease',
   '&:hover': {
     boxShadow: disabled
       ? 'none'
-      : '0 0 0 1px rgba(56,189,248,0.4), 0 12px 40px rgba(37,99,235,0.45)',
+      : '0 0 0 1px rgba(56,189,248,0.4), 0 12px 36px rgba(37,99,235,0.42)',
     transform: disabled ? 'none' : 'translateY(-1px)',
   },
   '&:active': {
-    transform: 'scale(0.985)',
-    boxShadow: '0 4px 16px rgba(37,99,235,0.25)',
+    transform: 'scale(0.99)',
   },
-
-  // shimmer pseudo-element via a child span (can't do ::after on ButtonBase reliably)
 }));
 
 const Shimmer = styled('span')({
@@ -72,18 +54,17 @@ const Shimmer = styled('span')({
     left: 0,
     width: '40%',
     height: '100%',
-    background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent)',
-    animation: `${shimmer} 2.8s ease-in-out infinite`,
+    background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent)',
+    animation: `${shimmer} 3s ease-in-out infinite`,
   },
 });
 
 const Label = styled('span')({
   position: 'relative',
   zIndex: 1,
-  fontFamily: "'DM Sans', 'Inter', sans-serif",
   fontSize: '0.9375rem',
   fontWeight: 600,
-  letterSpacing: '0.03em',
+  letterSpacing: '0.02em',
   color: '#ffffff',
   display: 'flex',
   alignItems: 'center',
@@ -91,8 +72,6 @@ const Label = styled('span')({
   gap: 10,
   padding: '0 24px',
 });
-
-// ─── component ────────────────────────────────────────────────────────────────
 
 type LoginButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean;
@@ -105,24 +84,17 @@ const LoginButton: React.FC<LoginButtonProps> = ({
   type,
   onClick,
 }) => {
+  const { t } = useTranslation();
   const isDisabled = disabled || loading;
 
   return (
-    <Root
-      disabled={isDisabled}
-      type={type}
-      onClick={onClick}
-    >
+    <Root disabled={isDisabled} type={type} onClick={onClick}>
       {!isDisabled && <Shimmer aria-hidden="true" />}
       <Label>
         {loading ? (
           <>
-            <CircularProgress
-              size={17}
-              thickness={5}
-              sx={{ color: 'rgba(255,255,255,0.85)' }}
-            />
-            <span>Cargando…</span>
+            <CircularProgress size={17} thickness={5} sx={{ color: 'rgba(255,255,255,0.85)' }} />
+            <span>{t('common.loading')}</span>
           </>
         ) : (
           children

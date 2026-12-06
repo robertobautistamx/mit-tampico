@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { translate } from '../i18n/translate';
 import { Imagen } from '../interfaces/images/image';
 import {
   getImagenesRequest,
@@ -6,42 +7,49 @@ import {
   deleteImagenRequest,
 } from '../services/imagenesService';
 
-export function useImagenes(productoId?: number | null, fetchAll: boolean = false) {
+export function useImagenes(productoId?: number | null, fetchAll = false) {
   const [imagenes, setImagenes] = useState<Imagen[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchImagenes = async () => {
+  const fetchImagenes = useCallback(async () => {
     if (!productoId && !fetchAll) return;
     setLoading(true);
+    setError(null);
     try {
       const data = await getImagenesRequest();
-
-      // Filtramos las imágenes del producto específico en el frontend
-      const filtered = data.filter((img: Imagen) => img.producto_id === productoId);
+      const filtered = fetchAll
+        ? data
+        : data.filter((img: Imagen) => img.producto_id === productoId);
       setImagenes(filtered);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : translate('apiErrors.OPERATION_FAILED');
+      setError(message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [productoId, fetchAll]);
 
   useEffect(() => {
-    fetchImagenes();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productoId]);
+    void fetchImagenes();
+  }, [fetchImagenes]);
 
-  const createImagen = async (imagen: Partial<Imagen>) => {
-    const created = await createImagenRequest(imagen);
-    fetchImagenes();
-    return created;
-  };
+  const createImagen = useCallback(
+    async (imagen: Partial<Imagen>) => {
+      const created = await createImagenRequest(imagen);
+      await fetchImagenes();
+      return created;
+    },
+    [fetchImagenes],
+  );
 
-  const deleteImagen = async (id: number) => {
-    await deleteImagenRequest(id);
-    fetchImagenes();
-  };
+  const deleteImagen = useCallback(
+    async (id: number) => {
+      await deleteImagenRequest(id);
+      await fetchImagenes();
+    },
+    [fetchImagenes],
+  );
 
   return { imagenes, loading, error, createImagen, deleteImagen, fetchImagenes };
 }

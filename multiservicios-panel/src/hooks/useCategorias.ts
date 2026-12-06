@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { translate } from '../i18n/translate';
 import { Categoria } from '../interfaces/category/category';
 import {
   getCategoriasRequest,
@@ -12,42 +13,66 @@ export function useCategorias() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchCategorias = () => {
+  const fetchCategorias = useCallback(async () => {
     setLoading(true);
-    getCategoriasRequest()
-      .then(data => setCategorias(data))
-      .catch(err => setError(err.message))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    fetchCategorias();
+    setError(null);
+    try {
+      const data = await getCategoriasRequest();
+      setCategorias(data);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : translate('apiErrors.OPERATION_FAILED');
+      setError(message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const createCategoria = async (categoria: Partial<Categoria>) => {
-    if (!categoria.nombre || typeof categoria.nombre !== 'string' || categoria.nombre.trim() === '') {
-      throw new Error('Nombre de categoría inválido');
-    }
+  useEffect(() => {
+    void fetchCategorias().catch(() => undefined);
+  }, [fetchCategorias]);
 
-    const created = await createCategoriaRequest(categoria.nombre.trim());
-    await fetchCategorias();
-    return created;
+  const createCategoria = useCallback(
+    async (categoria: Partial<Categoria>) => {
+      const trimmed = typeof categoria.nombre === 'string' ? categoria.nombre.trim() : '';
+      if (!trimmed) {
+        throw new Error(translate('categories.invalidName'));
+      }
+      const created = await createCategoriaRequest(trimmed);
+      await fetchCategorias();
+      return created;
+    },
+    [fetchCategorias],
+  );
+
+  const updateCategoria = useCallback(
+    async (id: number, categoria: Partial<Categoria>) => {
+      const trimmed = typeof categoria.nombre === 'string' ? categoria.nombre.trim() : '';
+      if (!trimmed) {
+        throw new Error(translate('categories.invalidName'));
+      }
+      const updated = await updateCategoriaRequest(id, trimmed);
+      await fetchCategorias();
+      return updated;
+    },
+    [fetchCategorias],
+  );
+
+  const deleteCategoria = useCallback(
+    async (id: number) => {
+      await deleteCategoriaRequest(id);
+      await fetchCategorias();
+    },
+    [fetchCategorias],
+  );
+
+  return {
+    categorias,
+    loading,
+    error,
+    createCategoria,
+    updateCategoria,
+    deleteCategoria,
+    fetchCategorias,
   };
-
-  const updateCategoria = async (id: number, categoria: Partial<Categoria>) => {
-    if (!categoria.nombre || typeof categoria.nombre !== 'string' || categoria.nombre.trim() === '') {
-      throw new Error('Nombre de categoría inválido');
-    }
-
-    const updated = await updateCategoriaRequest(id, categoria.nombre.trim());
-    await fetchCategorias();
-    return updated;
-  };
-
-  const deleteCategoria = async (id: number) => {
-    await deleteCategoriaRequest(id);
-    await fetchCategorias();
-  };
-
-  return { categorias, loading, error, createCategoria, updateCategoria, deleteCategoria, fetchCategorias };
 }

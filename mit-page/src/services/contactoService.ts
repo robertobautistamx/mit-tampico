@@ -1,4 +1,6 @@
 import { getApiBaseUrl } from '../config/api';
+import i18n from '../i18n';
+import { translate } from '../i18n/translate';
 
 export interface ContactoPayload {
   nombre: string;
@@ -7,24 +9,42 @@ export interface ContactoPayload {
   mensaje: string;
 }
 
-export async function enviarContacto(payload: ContactoPayload) {
+interface ContactoApiResponse {
+  success?: boolean;
+  code?: string;
+  message?: string | string[];
+}
+
+function resolveContactoError(code?: string): string {
+  if (code) {
+    const key = `apiErrors.${code}`;
+    if (i18n.exists(key)) {
+      return translate(key);
+    }
+  }
+  return translate('contact.errorFallback');
+}
+
+export async function enviarContacto(payload: ContactoPayload): Promise<ContactoApiResponse> {
   const apiBase = getApiBaseUrl();
-  const response = await fetch(`${apiBase}/contacto`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
+  let response: Response;
 
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(data.message || (Array.isArray(data.message) ? data.message.join(', ') : 'Error al enviar el mensaje'));
+  try {
+    response = await fetch(`${apiBase}/contacto`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error(translate('apiErrors.NETWORK_ERROR'));
   }
 
-  if (!data.success) {
-    throw new Error(data.message || 'Error al enviar el mensaje');
+  const data = (await response.json().catch(() => ({}))) as ContactoApiResponse;
+
+  if (!response.ok || !data.success) {
+    throw new Error(resolveContactoError(data.code));
   }
 
   return data;

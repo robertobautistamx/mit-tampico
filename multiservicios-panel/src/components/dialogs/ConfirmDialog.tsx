@@ -8,9 +8,10 @@ import {
   IconButton,
   DialogActions,
 } from '@mui/material';
-import { keyframes } from '@mui/material/styles';
+import { alpha } from '@mui/material/styles';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
+import { useAppTranslation as useTranslation } from '../../i18n/translate';
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -25,33 +26,19 @@ type ConfirmDialogProps = {
   maxWidth?: 'xs' | 'sm' | 'md';
 };
 
-const dangerPulse = keyframes`
-  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.28); transform: scale(1); }
-  50% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); transform: scale(1.05); }
-  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
-`;
-
-const warningPulse = keyframes`
-  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.28); transform: scale(1); }
-  50% { box-shadow: 0 0 0 16px rgba(245, 158, 11, 0); transform: scale(1.05); }
-  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); transform: scale(1); }
-`;
-
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   open,
   title,
   description,
   onClose,
   onConfirm,
-  confirmLabel = 'Confirmar',
-  cancelLabel = 'Cancelar',
+  confirmLabel,
+  cancelLabel,
   loading = false,
   danger = false,
   maxWidth = 'sm',
 }) => {
-  const accent = danger ? '#dc2626' : '#f59e0b';
-  const softBg = danger ? 'rgba(239, 68, 68, 0.10)' : 'rgba(245, 158, 11, 0.10)';
-  const pulse = danger ? dangerPulse : warningPulse;
+  const { t } = useTranslation();
 
   return (
     <Dialog
@@ -62,14 +49,13 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       role="alertdialog"
       aria-labelledby="confirm-dialog-title"
       aria-describedby="confirm-dialog-description"
-      sx={{
+      sx={(theme) => ({
         '& .MuiDialog-paper': {
-          borderRadius: '24px',
-          border: '1px solid rgba(15, 23, 42, 0.08)',
-          boxShadow: '0 24px 48px -12px rgba(0, 0, 0, 0.18)',
+          borderRadius: 4,
+          border: `1px solid ${theme.palette.divider}`,
           overflow: 'hidden',
         },
-      }}
+      })}
       slotProps={{
         backdrop: {
           sx: {
@@ -87,10 +73,9 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           position: 'absolute',
           top: 14,
           right: 14,
-          color: '#94a3b8',
-          '&:hover': { backgroundColor: '#f1f5f9', color: '#0f172a' },
+          color: 'text.secondary',
         }}
-        aria-label="Cerrar"
+        aria-label={t('common.close')}
       >
         <CloseRoundedIcon fontSize="small" />
       </IconButton>
@@ -98,8 +83,8 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       <DialogContent
         sx={{
           px: { xs: 3, sm: 4 },
-          pt: { xs: 4, sm: 5 },
-          pb: 2,
+          pt: { xs: 4, sm: 4.5 },
+          pb: 2.5,
           display: 'flex',
           flexDirection: 'column',
           gap: 2,
@@ -108,20 +93,22 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         }}
       >
         <Box
-          sx={{
-            width: 72,
-            height: 72,
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            bgcolor: softBg,
-            color: accent,
-            animation: `${pulse} 2s infinite ease-in-out`,
+          sx={(theme) => {
+            const tone = danger ? theme.palette.error.main : theme.palette.warning.main;
+            return {
+              width: 64,
+              height: 64,
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              bgcolor: alpha(tone, 0.12),
+              color: tone,
+            };
           }}
         >
-          <WarningAmberRoundedIcon sx={{ fontSize: 38 }} />
+          <WarningAmberRoundedIcon sx={{ fontSize: 34 }} />
         </Box>
 
         <Box>
@@ -130,10 +117,8 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             variant="h6"
             sx={{
               fontWeight: 800,
-              color: '#0f172a',
+              color: 'text.primary',
               mb: 1,
-              fontFamily: "'DM Sans', 'Inter', sans-serif",
-              lineHeight: 1.15,
             }}
           >
             {title}
@@ -141,11 +126,10 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <Typography
             id="confirm-dialog-description"
             sx={{
-              color: '#64748b',
-              fontSize: '0.96rem',
+              color: 'text.secondary',
+              fontSize: '0.95rem',
               lineHeight: 1.6,
-              fontFamily: "'DM Sans', 'Inter', sans-serif",
-              maxWidth: 360,
+              maxWidth: 380,
               mx: 'auto',
             }}
           >
@@ -155,67 +139,43 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       </DialogContent>
 
       <DialogActions
-        sx={{
+        sx={(theme) => ({
           px: { xs: 3, sm: 4 },
-          py: 3,
+          py: 2.5,
           justifyContent: 'center',
           gap: 1.5,
-          borderTop: '1px solid #e2e8f0',
-          bgcolor: '#f8fafc',
-        }}
+          borderTop: `1px solid ${theme.palette.divider}`,
+          bgcolor: alpha(theme.palette.text.primary, 0.02),
+        })}
       >
         <Button
           onClick={onClose}
           disabled={loading}
           variant="outlined"
+          color="inherit"
           sx={{
-            textTransform: 'none',
-            fontWeight: 600,
-            color: '#dc2626',
-            borderColor: '#fca5a5',
-            borderRadius: '12px',
+            borderRadius: 2.5,
             px: 2.5,
-            minWidth: 120,
-            boxShadow: 'none',
-            '&:hover': {
-              backgroundColor: '#fef2f2',
-              borderColor: '#dc2626',
-              boxShadow: 'none',
-            },
-            '&:disabled': {
-              borderColor: '#e2e8f0',
-              color: '#cbd5e1',
-              backgroundColor: '#f8fafc',
-            },
+            minWidth: 115,
           }}
         >
-          {cancelLabel}
+          {cancelLabel ?? t('common.cancel')}
         </Button>
 
         <Button
           onClick={onConfirm}
           disabled={loading}
           variant="contained"
+          color={danger ? 'error' : 'primary'}
+          disableElevation
           sx={{
-            textTransform: 'none',
-            fontWeight: 700,
-            color: '#fff',
-            bgcolor: danger ? '#dc2626' : '#2563eb',
-            borderRadius: '12px',
+            borderRadius: 2.5,
             px: 2.5,
-            minWidth: 120,
-            boxShadow: 'none',
-            '&:hover': {
-              bgcolor: danger ? '#b91c1c' : '#1d4ed8',
-              boxShadow: 'none',
-            },
-            '&:disabled': {
-              bgcolor: danger ? '#fca5a5' : '#93c5fd',
-              color: '#fff',
-            },
+            minWidth: 115,
+            fontWeight: 700,
           }}
         >
-          {confirmLabel}
+          {confirmLabel ?? t('common.confirm')}
         </Button>
       </DialogActions>
     </Dialog>

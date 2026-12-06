@@ -1,47 +1,36 @@
-import { API_BASE } from '../config/api';
 import { Usuario } from '../interfaces/users/user';
-
-const API_URL = `${API_BASE}/api/v1/usuarios`;
+import { apiRequest } from './httpClient';
 
 export async function getUsuariosRequest(): Promise<Usuario[]> {
-  const response = await fetch(API_URL, { credentials: 'include' });
-  if (!response.ok) throw new Error('Error al cargar los usuarios');
-  return response.json();
+  return apiRequest<Usuario[]>('/api/v1/usuarios', { method: 'GET' });
 }
 
-export async function createUsuarioRequest(usuario: Partial<Usuario>): Promise<void> {
-  const response = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify(usuario),
-  });
-  if (!response.ok) {
-    const errData = await response.json().catch(() => null);
-    throw new Error(errData?.message || 'Error al crear usuario');
-  }
+export async function createUsuarioRequest(usuario: Partial<Usuario>): Promise<Usuario> {
+  return apiRequest<Usuario>(
+    '/api/v1/usuarios',
+    {
+      method: 'POST',
+      body: JSON.stringify(usuario),
+    },
+    'users.saveError',
+  );
 }
 
-export async function updateUsuarioRequest(id: number, usuario: Partial<Usuario>): Promise<void> {
-  const response = await fetch(`${API_URL}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify(usuario),
-  });
-  if (!response.ok) {
-    const errData = await response.json().catch(() => null);
-    throw new Error(errData?.message || 'Error al actualizar usuario');
-  }
+export async function updateUsuarioRequest(id: number, usuario: Partial<Usuario>): Promise<Usuario> {
+  return apiRequest<Usuario>(
+    `/api/v1/usuarios/${id}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(usuario),
+    },
+    'users.saveError',
+  );
 }
 
 export async function deleteUsuarioRequest(id: number): Promise<void> {
-  const response = await fetch(`${API_URL}/${id}`, {
-    method: 'DELETE',
-    credentials: 'include',
-  });
-  if (!response.ok) {
-    const errData = await response.json().catch(() => null);
-    throw new Error(errData?.message || 'Error al eliminar usuario');
-  }
+  await apiRequest<void>(
+    `/api/v1/usuarios/${id}`,
+    { method: 'DELETE' },
+    'users.deleteError',
+  );
 }

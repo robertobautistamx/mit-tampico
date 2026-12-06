@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Box, Card as MuiCard, Typography } from '@mui/material';
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
 
 interface ProjectCardProps {
   title: string;
@@ -6,60 +8,70 @@ interface ProjectCardProps {
   onClick?: () => void;
 }
 
-const PlusIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="12" y1="5" x2="12" y2="19"></line>
-    <line x1="5" y1="12" x2="19" y2="12"></line>
-  </svg>
-);
-
-const ProjectCard: React.FC<ProjectCardProps> = ({ title, img, onClick }) => {
-  const [isHovered, setIsHovered] = useState(false);
-
-  const styles = {
-    card: {
+const ProjectCard: React.FC<ProjectCardProps> = ({ title, img, onClick }) => (
+  <MuiCard
+    elevation={0}
+    onClick={onClick}
+    sx={{
       position: 'relative',
-      borderRadius: '12px',
+      borderRadius: 3,
       overflow: 'hidden',
       aspectRatio: '4 / 3',
-      cursor: 'pointer',
-    } as React.CSSProperties,
-    img: {
-      width: '100%',
-      height: '100%',
-      objectFit: 'cover',
-      transition: 'transform 0.5s ease',
-      transform: isHovered ? 'scale(1.1)' : 'scale(1)',
-    } as React.CSSProperties,
-    overlay: {
-      position: 'absolute',
-      inset: 0,
-      background: 'linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.75) 100%)', // Gradiente negro sutil solo abajo
-      display: 'flex',
-      alignItems: 'flex-end',
-      justifyContent: 'space-between',
-      padding: '1.5rem',
-      opacity: isHovered ? 1 : 0,
-      transition: 'opacity 0.3s ease',
-    } as React.CSSProperties,
-    title: {
-      color: '#FFFFFF',
-      fontSize: '1.25rem',
-      fontWeight: 700,
-      transition: 'transform 0.3s ease',
-      transform: isHovered ? 'translateY(0)' : 'translateY(20px)',
-    } as React.CSSProperties,
-  };
-
-  return (
-    <div style={{ ...styles.card, cursor: onClick ? 'pointer' : 'default' }} onClick={onClick} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
-      <img src={img} alt={title} style={styles.img} />
-      <div style={styles.overlay}>
-        <span style={styles.title}>{title}</span>
-        <PlusIcon />
-      </div>
-    </div>
-  );
-};
+      cursor: onClick ? 'pointer' : 'default',
+      bgcolor: '#0F172A',
+      '&:hover .project-card-img': {
+        transform: 'scale(1.08)',
+      },
+      '&:hover .project-card-overlay': {
+        opacity: 1,
+      },
+      '&:hover .project-card-title': {
+        transform: 'translateY(0)',
+      },
+    }}
+  >
+    <Box
+      component="img"
+      className="project-card-img"
+      src={img}
+      alt={title}
+      loading="lazy"
+      sx={{
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover',
+        transition: 'transform 0.45s ease',
+      }}
+    />
+    <Box
+      className="project-card-overlay"
+      sx={{
+        position: 'absolute',
+        inset: 0,
+        background: 'linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.82) 100%)',
+        display: 'flex',
+        alignItems: 'flex-end',
+        justifyContent: 'space-between',
+        p: 2.5,
+        opacity: { xs: 1, md: 0 },
+        transition: 'opacity 0.3s ease',
+      }}
+    >
+      <Typography
+        className="project-card-title"
+        sx={{
+          color: '#FFFFFF',
+          fontSize: '1.15rem',
+          fontWeight: 700,
+          transform: { xs: 'none', md: 'translateY(14px)' },
+          transition: 'transform 0.3s ease',
+        }}
+      >
+        {title}
+      </Typography>
+      <AddRoundedIcon sx={{ color: '#FFFFFF', fontSize: 26, flexShrink: 0 }} />
+    </Box>
+  </MuiCard>
+);
 
 export default ProjectCard;

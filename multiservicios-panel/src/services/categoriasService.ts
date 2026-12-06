@@ -1,38 +1,36 @@
-import { API_BASE } from '../config/api';
 import { Categoria } from '../interfaces/category/category';
+import { apiRequest } from './httpClient';
 
 export async function getCategoriasRequest(): Promise<Categoria[]> {
-  const res = await fetch(`${API_BASE}/api/v1/categorias`, { credentials: 'include' });
-  if (!res.ok) throw new Error('Error al obtener categorías');
-  return res.json();
+  return apiRequest<Categoria[]>('/api/v1/categorias', { method: 'GET' });
 }
 
 export async function createCategoriaRequest(nombre: string): Promise<Categoria> {
-  const res = await fetch(`${API_BASE}/api/v1/categorias`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify({ nombre }),
-  });
-  if (!res.ok) throw new Error('Error al crear categoría');
-  return res.json();
+  return apiRequest<Categoria>(
+    '/api/v1/categorias',
+    {
+      method: 'POST',
+      body: JSON.stringify({ nombre: nombre.trim() }),
+    },
+    'categories.saveError',
+  );
 }
 
 export async function updateCategoriaRequest(id: number, nombre: string): Promise<Categoria> {
-  const res = await fetch(`${API_BASE}/api/v1/categorias/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify({ nombre }),
-  });
-  if (!res.ok) throw new Error('Error al actualizar categoría');
-  return res.json();
+  return apiRequest<Categoria>(
+    `/api/v1/categorias/${id}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify({ nombre: nombre.trim() }),
+    },
+    'categories.saveError',
+  );
 }
 
 export async function deleteCategoriaRequest(id: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/v1/categorias/${id}`, {
-    method: 'DELETE',
-    credentials: 'include',
-  });
-  if (!res.ok) throw new Error('Error al eliminar categoría');
+  await apiRequest<void>(
+    `/api/v1/categorias/${id}`,
+    { method: 'DELETE' },
+    'categories.deleteError',
+  );
 }

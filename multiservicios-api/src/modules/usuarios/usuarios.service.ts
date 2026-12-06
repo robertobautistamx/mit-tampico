@@ -1,13 +1,18 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from '../../models/usuarios_entity';
 import type { LoginBody, SafeUsuario } from '../../types/usuarios.types';
+import { createBadRequest, mapTypeOrmError } from '../../utils/dbErrorMapper';
 import * as bcrypt from 'bcryptjs';
+
+const VALID_ROLES = new Set(['admin', 'empleado']);
 
 @Injectable()
 export class UsuariosService {
+  private readonly logger = new Logger(UsuariosService.name);
+
   constructor(
     @InjectRepository(Usuario)
     private readonly usuarioRepository: Repository<Usuario>,
@@ -35,9 +40,16 @@ export class UsuariosService {
     return safe as SafeUsuario;
   }
 
+  private throwInvalidCredentials(): never {
+    throw new UnauthorizedException({
+      statusCode: 401,
+      code: 'AUTH_INVALID_CREDENTIALS',
+      message: 'Credenciales inválidas.',
+    });
+  }
+
   async verifyPasswordAndMigrateIfNeeded(user: Usuario, plain: string): Promise<boolean> {
     const stored = String(user.password ?? '');
-
     if (!stored) return false;
 
     if (this.isBcryptHash(stored)) {
@@ -45,10 +57,16 @@ export class UsuariosService {
     }
 
     if (stored !== plain) return false;
+
     try {
       const nextHash = await this.hashPassword(plain);
       await this.usuarioRepository.update(user.id, { password: nextHash });
-    } catch {
+    } catch (err: unknown) {
+      this.logger.warn(
+        `Failed to migrate plaintext password hash for user ${user.id}: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
     }
     return true;
   }
@@ -58,17 +76,17 @@ export class UsuariosService {
     const password = String(body?.password ?? '');
 
     if (!email || !password.trim()) {
-      throw new UnauthorizedException('Credenciales inválidas.');
+      this.throwInvalidCredentials();
     }
 
     const user = await this.findByEmail(email);
     if (!user || !user.activo) {
-      throw new UnauthorizedException('Credenciales inválidas.');
+      this.throwInvalidCredentials();
     }
 
     const ok = await this.verifyPasswordAndMigrateIfNeeded(user, password);
     if (!ok) {
-      throw new UnauthorizedException('Credenciales inválidas.');
+      this.throwInvalidCredentials();
     }
 
     return this.toSafeUsuario(user);
@@ -76,7 +94,7 @@ export class UsuariosService {
 
   async findAll(): Promise<SafeUsuario[]> {
     const users = await this.usuarioRepository.find();
-    return users.map(user => this.toSafeUsuario(user));
+    return users.map((user) => this.toSafeUsuario(user));
   }
 
   async findOne(id: number): Promise<SafeUsuario | null> {
@@ -93,38 +111,98 @@ export class UsuariosService {
   }
 
   async create(usuario: Partial<Usuario>): Promise<SafeUsuario> {
-    const normalizedEmail = usuario.email ? String(usuario.email).trim().toLowerCase() : undefined;
-    const next: Partial<Usuario> = { ...usuario, email: normalizedEmail };
+    const nombre = String(usuario.nombre ?? '').trim();
+    const normalizedEmail = String(usuario.email ?? '').trim().toLowerCase();
+    const rawPassword = typeof usuario.password === 'string' ? usuario.password.trim() : '';
+    const rol = usuario.rol ?? 'empleado';
 
-    if (typeof next.password === 'string' && next.password.trim()) {
-      if (!this.isBcryptHash(next.password)) {
-        next.password = await this.hashPassword(next.password);
-      }
+    if (!nombre || !normalizedEmail || !rawPassword) {
+      throw createBadRequest('USER_FIELDS_REQUIRED', 'Completa todos los campos obligatorios.');
+    }
+    if (!VALID_ROLES.has(rol)) {
+      throw createBadRequest('USER_INVALID_ROLE', 'El rol especificado no es válido.');
     }
 
-    const nuevo = this.usuarioRepository.create(next);
-    const saved = await this.usuarioRepository.save(nuevo);
-    return this.toSafeUsuario(saved);
+    const hashedPassword = this.isBcryptHash(rawPassword)
+      ? rawPassword
+      : await this.hashPassword(rawPassword);
+
+    try {
+      const nuevo = this.usuarioRepository.create({
+        nombre,
+        email: normalizedEmail,
+        password: hashedPassword,
+        rol,
+        activo: usuario.activo ?? true,
+      });
+      const saved = await this.usuarioRepository.save(nuevo);
+      return this.toSafeUsuario(saved);
+    } catch (err: unknown) {
+      throw mapTypeOrmError(err, {
+        duplicateCode: 'USER_EMAIL_EXISTS',
+        duplicateMessage: 'Ya existe un usuario registrado con ese correo electrónico.',
+      });
+    }
   }
 
   async update(id: number, usuario: Partial<Usuario>): Promise<SafeUsuario | null> {
-    const next: Partial<Usuario> = { ...usuario };
+    const next: Partial<Usuario> = {};
 
-    if (typeof next.email === 'string') {
-      next.email = next.email.trim().toLowerCase();
-    }
-
-    if (typeof next.password === 'string' && next.password.trim()) {
-      if (!this.isBcryptHash(next.password)) {
-        next.password = await this.hashPassword(next.password);
+    if (typeof usuario.nombre === 'string') {
+      const trimmed = usuario.nombre.trim();
+      if (!trimmed) {
+        throw createBadRequest('USER_NAME_REQUIRED', 'El nombre del usuario es obligatorio.');
       }
+      next.nombre = trimmed;
     }
 
-    await this.usuarioRepository.update(id, next);
-    return this.findOne(id);
+    if (typeof usuario.email === 'string') {
+      const normalized = usuario.email.trim().toLowerCase();
+      if (!normalized) {
+        throw createBadRequest('USER_EMAIL_REQUIRED', 'El correo electrónico es obligatorio.');
+      }
+      next.email = normalized;
+    }
+
+    if (usuario.rol !== undefined) {
+      if (!VALID_ROLES.has(usuario.rol)) {
+        throw createBadRequest('USER_INVALID_ROLE', 'El rol especificado no es válido.');
+      }
+      next.rol = usuario.rol;
+    }
+
+    if (typeof usuario.activo === 'boolean') {
+      next.activo = usuario.activo;
+    }
+
+    const rawPassword = typeof usuario.password === 'string' ? usuario.password.trim() : '';
+    if (rawPassword) {
+      next.password = this.isBcryptHash(rawPassword)
+        ? rawPassword
+        : await this.hashPassword(rawPassword);
+    }
+
+    try {
+      if (Object.keys(next).length > 0) {
+        await this.usuarioRepository.update(id, next);
+      }
+      return this.findOne(id);
+    } catch (err: unknown) {
+      throw mapTypeOrmError(err, {
+        duplicateCode: 'USER_EMAIL_EXISTS',
+        duplicateMessage: 'Ya existe un usuario registrado con ese correo electrónico.',
+      });
+    }
   }
 
   async remove(id: number): Promise<void> {
-    await this.usuarioRepository.delete(id);
+    try {
+      await this.usuarioRepository.delete(id);
+    } catch (err: unknown) {
+      throw mapTypeOrmError(err, {
+        fkReferencedCode: 'USER_HAS_RELATIONS',
+        fkReferencedMessage: 'No se puede eliminar el usuario porque tiene registros asociados.',
+      });
+    }
   }
 }

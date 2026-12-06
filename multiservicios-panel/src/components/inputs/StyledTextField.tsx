@@ -1,47 +1,26 @@
 import React from 'react';
-import { TextField, TextFieldProps, styled } from '@mui/material';
+import { TextField, TextFieldProps } from '@mui/material';
+import { alpha, styled } from '@mui/material/styles';
 
 const StyledTextField = styled((props: TextFieldProps) => (
   <TextField variant="outlined" fullWidth {...props} />
 ))(({ theme }) => ({
   '& .MuiOutlinedInput-root': {
-    borderRadius: '12px',
-    backgroundColor: '#f8fafc',
-    transition: 'all 0.2s ease',
-    fontFamily: "'DM Sans', 'Inter', sans-serif",
+    borderRadius: 12,
+    backgroundColor: alpha(theme.palette.text.primary, 0.03),
+    transition: 'border-color 0.2s ease, background-color 0.2s ease',
     '& fieldset': {
-      borderColor: 'rgba(15, 23, 42, 0.08)',
-      borderWidth: '1px',
-      transition: 'all 0.2s ease',
+      borderColor: theme.palette.divider,
     },
     '&:hover fieldset': {
-      borderColor: 'rgba(15, 23, 42, 0.15)',
+      borderColor: alpha(theme.palette.text.primary, 0.25),
     },
     '&.Mui-focused fieldset': {
-      borderColor: '#38bdf8',
-      borderWidth: '1px',
+      borderColor: theme.palette.primary.main,
+      borderWidth: 1,
     },
     '&.Mui-focused': {
-      backgroundColor: '#ffffff',
-      boxShadow: '0 0 0 3px rgba(56, 189, 248, 0.15)',
-    },
-  },
-  '& .MuiInputLabel-root': {
-    fontFamily: "'DM Sans', 'Inter', sans-serif",
-    color: '#64748b',
-    fontSize: '0.95rem',
-    '&.Mui-focused': {
-      color: '#38bdf8',
-      fontWeight: 600,
-    },
-  },
-  '& .MuiOutlinedInput-input': {
-    padding: '12px 16px',
-    color: '#0f172a',
-    fontSize: '0.95rem',
-    '&::placeholder': {
-      color: '#94a3b8',
-      opacity: 1,
+      backgroundColor: theme.palette.background.paper,
     },
   },
 }));

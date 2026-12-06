@@ -1,153 +1,223 @@
 import React from 'react';
+import { Box, Container, Grid, IconButton, Link, Tooltip, Typography } from '@mui/material';
+import { useAppTranslation } from '../../i18n/translate';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../icons/SocialIcons';
+import { navigateToSection } from '../../utils/navigation';
 
 const Footer: React.FC = () => {
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    const isAboutPage = window.location.hash === '#acerca';
+  const { t } = useAppTranslation();
 
-    if (isAboutPage) {
-      // Si estamos en la página Acerca de completa, permitimos que el hash cambie naturalmente
-      if (id === 'inicio') {
-        window.location.hash = '#inicio';
-      } else {
-        window.location.hash = '#' + id;
-      }
-    } else {
-      e.preventDefault();
-      window.location.hash = '#' + id; // Sincroniza el hash
-      if (id === 'inicio') {
-        window.scrollTo({ top: 0, behavior: 'smooth' }); // Sube hasta el tope
-      } else {
-        const element = document.getElementById(id);
-        if (element) {
-          const headerOffset = 90; // Distancia para compensar el header flotante
-          const elementPosition = element.getBoundingClientRect().top;
-          const offsetPosition = elementPosition + window.scrollY - headerOffset;
-          window.scrollTo({
-            top: offsetPosition,
-            behavior: 'smooth'
-          });
-        }
-      }
-    }
+  const footerLinkSx = {
+    color: '#94A3B8',
+    textDecoration: 'none',
+    display: 'block',
+    mb: 1,
+    fontSize: '0.92rem',
+    transition: 'color 0.2s, transform 0.2s',
+    '&:hover': {
+      color: '#3B82F6',
+      transform: 'translateX(3px)',
+    },
   };
 
-  const styles = {
-    footer: {
-      backgroundColor: '#0B0F19',
-      color: '#94A3B8',
-      padding: '4rem 2rem 2.5rem',
-      borderTop: '1px solid rgba(255, 255, 255, 0.03)',
-    } as React.CSSProperties,
-    footerContainer: {
-      maxWidth: '1200px',
-      margin: '0 auto',
-    } as React.CSSProperties,
-    footerGrid: {
-      display: 'grid',
-      gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-      gap: '3rem',
-      marginBottom: '3rem',
-    } as React.CSSProperties,
-    footerTitle: {
-      color: '#F8FAFC',
-      fontSize: '1.08rem',
-      fontWeight: 700,
-      marginBottom: '1.25rem',
-      textTransform: 'uppercase' as const,
-      letterSpacing: '0.05em',
-    } as React.CSSProperties,
-    footerText: {
-      lineHeight: 1.75,
-      fontSize: '0.92rem',
-      marginBottom: '0.85rem',
-    } as React.CSSProperties,
-    socialContainer: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '0.85rem',
-      marginTop: '1.25rem',
-    } as React.CSSProperties,
-    socialIcon: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: '40px',
-      height: '40px',
-      borderRadius: '50%',
-      backgroundColor: 'rgba(255, 255, 255, 0.04)',
-      color: '#94A3B8',
-      textDecoration: 'none',
-      transition: 'all 0.3s ease',
-    } as React.CSSProperties,
-    bottomBar: {
-      borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-      paddingTop: '2rem',
-      display: 'flex',
-      flexWrap: 'wrap',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      gap: '1rem',
-      fontSize: '0.85rem',
-      color: '#64748B',
-    } as React.CSSProperties,
+  const socialBtnSx = {
+    width: 40,
+    height: 40,
+    bgcolor: 'rgba(255, 255, 255, 0.05)',
+    color: '#94A3B8',
+    transition: 'all 0.25s ease',
+    '&:hover': {
+      bgcolor: '#2563EB',
+      color: '#FFFFFF',
+      transform: 'translateY(-3px)',
+    },
   };
 
   return (
-    <footer style={styles.footer}>
-      <style>
-        {`
-          .footer-link { color: #94A3B8; text-decoration: none; display: block; margin-bottom: 0.65rem; transition: color 0.2s, transform 0.2s; font-size: 0.92rem; }
-          .footer-link:hover { color: #3B82F6 !important; transform: translateX(2px); }
-          .footer-social-icon:hover { background-color: #3B82F6 !important; color: #FFFFFF !important; transform: translateY(-3px); }
-        `}
-      </style>
-      <div style={styles.footerContainer}>
-        <div style={styles.footerGrid}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '1.25rem' }}>
-              <img src="/Logo-Transparente-Illustrator.png" alt="Logo Multiservicios" style={{ height: '48px', width: 'auto', objectFit: 'contain' }} />
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#FFF', letterSpacing: '-0.01em', lineHeight: 1.2 }}>Multiservicios Integrales</h3>
-                <p style={{ margin: 0, color: '#3B82F6', fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.02em', textTransform: 'uppercase' }}>Tampico</p>
-              </div>
-            </div>
-            <p style={{ ...styles.footerText, color: '#60A5FA', fontWeight: 600 }}>Climatización · Electricidad · Informática</p>
-            <p style={styles.footerText}>
-              <strong>Horario de atención:</strong><br />
-              Lun - Vie: 08:00 - 18:00 | Sáb: 08:00 - 13:00
-            </p>
-            <div style={styles.socialContainer}>
-              <a href="https://www.facebook.com/share/1DmuNRLLpr/" target="_blank" rel="noopener noreferrer" className="footer-social-icon" style={styles.socialIcon} aria-label="Facebook"><FacebookIcon /></a>
-              <a href="#instagram" onClick={(e) => e.preventDefault()} className="footer-social-icon" style={styles.socialIcon} aria-label="Instagram (Próximamente)" title="Próximamente"><InstagramIcon /></a>
-              <a href="https://wa.me/528331474478" target="_blank" rel="noopener noreferrer" className="footer-social-icon" style={styles.socialIcon} aria-label="WhatsApp"><WhatsAppIcon /></a>
-            </div>
-          </div>
-          <div>
-            <h3 style={styles.footerTitle}>Contacto</h3>
-            <p style={styles.footerText}><strong>Dirección:</strong> Tampico, Madero, Altamira y alrededores (Tamaulipas), Villahermosa (Tabasco)</p>
-            <p style={styles.footerText}><strong>Email:</strong> serv.integralestampico@outlook.com</p>
-            <p style={styles.footerText}><strong>Tel:</strong> +52 833 147 4478<br /><strong>Tel:</strong> +52 833 382 1860</p>
-          </div>
-          <div>
-            <h3 style={styles.footerTitle}>Enlaces</h3>
-            <a href="#inicio" className="footer-link" onClick={(e) => handleNavClick(e, 'inicio')}>Inicio</a>
-            <a href="#acerca" className="footer-link" onClick={(e) => handleNavClick(e, 'acerca')}>Acerca de</a>
-            <a href="#servicios" className="footer-link" onClick={(e) => handleNavClick(e, 'servicios')}>Servicios</a>
-            <a href="#proyectos" className="footer-link" onClick={(e) => handleNavClick(e, 'proyectos')}>Proyectos</a>
-            <a href="#contacto" className="footer-link" onClick={(e) => handleNavClick(e, 'contacto')}>Contacto</a>
-          </div>
-        </div>
-        <div style={styles.bottomBar}>
-          <div>© {new Date().getFullYear()} Multiservicios Integrales Tampico</div>
-          <div>
-            <a href="#privacidad" className="footer-link" style={{ display: 'inline', marginRight: '1rem', fontSize: '0.8rem' }}>Privacidad</a>
+    <Box
+      component="footer"
+      sx={{
+        bgcolor: '#0B0F19',
+        color: '#94A3B8',
+        pt: 8,
+        pb: 5,
+        px: 2,
+        borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+      }}
+    >
+      <Container maxWidth="lg">
+        <Grid container spacing={5} sx={{ mb: 6 }}>
+          <Grid size={{ xs: 12, md: 5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+              <Box
+                component="img"
+                src="/Logo-Transparente-Illustrator.png"
+                alt={t('header.logoAlt')}
+                sx={{ height: 48, width: 'auto', objectFit: 'contain' }}
+              />
+              <Box>
+                <Typography sx={{ fontSize: '1.2rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}>
+                  {t('footer.companyName')}
+                </Typography>
+                <Typography
+                  sx={{
+                    color: '#3B82F6',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {t('footer.companyCity')}
+                </Typography>
+              </Box>
+            </Box>
+
+            <Typography sx={{ color: '#60A5FA', fontWeight: 600, fontSize: '0.92rem', mb: 1.5 }}>
+              {t('footer.tagline')}
+            </Typography>
+
+            <Typography sx={{ fontSize: '0.92rem', lineHeight: 1.75, mb: 2 }}>
+              <Box component="strong" sx={{ color: '#E2E8F0' }}>
+                {t('footer.scheduleLabel')}
+              </Box>
+              <br />
+              {t('footer.scheduleValue')}
+            </Typography>
+
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+              <IconButton
+                component="a"
+                href="https://www.facebook.com/share/1DmuNRLLpr/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                sx={socialBtnSx}
+              >
+                <FacebookIcon />
+              </IconButton>
+              <Tooltip title={t('footer.comingSoon')}>
+                <IconButton
+                  onClick={(e) => e.preventDefault()}
+                  aria-label="Instagram"
+                  sx={socialBtnSx}
+                >
+                  <InstagramIcon />
+                </IconButton>
+              </Tooltip>
+              <IconButton
+                component="a"
+                href="https://wa.me/528331474478"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                sx={socialBtnSx}
+              >
+                <WhatsAppIcon />
+              </IconButton>
+            </Box>
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 7, md: 4 }}>
+            <Typography
+              sx={{
+                color: '#F8FAFC',
+                fontSize: '1.02rem',
+                fontWeight: 700,
+                mb: 2,
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+              }}
+            >
+              {t('footer.contactHeading')}
+            </Typography>
+            <Typography sx={{ fontSize: '0.92rem', lineHeight: 1.75, mb: 1.25 }}>
+              <Box component="strong" sx={{ color: '#E2E8F0' }}>
+                {t('footer.addressLabel')}
+              </Box>{' '}
+              {t('footer.addressValue')}
+            </Typography>
+            <Typography sx={{ fontSize: '0.92rem', lineHeight: 1.75, mb: 1.25 }}>
+              <Box component="strong" sx={{ color: '#E2E8F0' }}>
+                {t('footer.emailLabel')}
+              </Box>{' '}
+              serv.integralestampico@outlook.com
+            </Typography>
+            <Typography sx={{ fontSize: '0.92rem', lineHeight: 1.75 }}>
+              <Box component="strong" sx={{ color: '#E2E8F0' }}>
+                {t('footer.phoneLabel')}
+              </Box>{' '}
+              +52 833 147 4478
+              <br />
+              <Box component="strong" sx={{ color: '#E2E8F0' }}>
+                {t('footer.phoneLabel')}
+              </Box>{' '}
+              +52 833 382 1860
+            </Typography>
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 5, md: 3 }}>
+            <Typography
+              sx={{
+                color: '#F8FAFC',
+                fontSize: '1.02rem',
+                fontWeight: 700,
+                mb: 2,
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+              }}
+            >
+              {t('footer.linksHeading')}
+            </Typography>
+            {[
+              { id: 'inicio', label: t('footer.linkHome') },
+              { id: 'acerca', label: t('footer.linkAbout') },
+              { id: 'servicios', label: t('footer.linkServices') },
+              { id: 'proyectos', label: t('footer.linkProjects') },
+              { id: 'contacto', label: t('footer.linkContact') },
+            ].map((lnk) => (
+              <Link
+                key={lnk.id}
+                href={`#${lnk.id}`}
+                onClick={(e) => navigateToSection(e, lnk.id)}
+                sx={footerLinkSx}
+              >
+                {lnk.label}
+              </Link>
+            ))}
+          </Grid>
+        </Grid>
+
+        <Box
+          sx={{
+            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+            pt: 3,
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 2,
+            fontSize: '0.85rem',
+            color: '#64748B',
+          }}
+        >
+          <Typography sx={{ fontSize: '0.85rem', color: '#64748B' }}>
+            © {new Date().getFullYear()} {t('footer.rights')}
+          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Link
+              href="#privacidad"
+              onClick={(e) => navigateToSection(e, 'privacidad')}
+              sx={{ color: '#94A3B8', textDecoration: 'none', fontSize: '0.82rem', '&:hover': { color: '#3B82F6' } }}
+            >
+              {t('footer.privacy')}
+            </Link>
             <span>·</span>
-            <span style={{ marginLeft: '1rem' }}>Design by robertobautistamx</span>
-          </div>
-        </div>
-      </div>
-    </footer>
+            <span>Design by robertobautistamx</span>
+          </Box>
+        </Box>
+      </Container>
+    </Box>
   );
 };
 

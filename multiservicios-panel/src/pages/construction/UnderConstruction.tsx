@@ -1,18 +1,11 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import { keyframes } from '@mui/material/styles';
 import BuildIcon from '@mui/icons-material/Build';
+import { useAppTranslation as useTranslation } from '../../i18n/translate';
 
+const UnderConstruction: React.FC<{ title?: string }> = ({ title }) => {
+  const { t } = useTranslation();
 
-const float = keyframes`
-  0%, 100% { transform: translateY(0px); }
-  50%      { transform: translateY(-10px); }
-`;
-
-
-const UnderConstruction: React.FC<{ title?: string }> = ({ 
-  title = 'Sección en construcción' 
-}) => {
   return (
     <Box
       sx={{
@@ -25,41 +18,36 @@ const UnderConstruction: React.FC<{ title?: string }> = ({
         textAlign: 'center',
       }}
     >
-      {/* Icon animado */}
       <BuildIcon
         sx={{
-          fontSize: 64,
+          fontSize: 56,
           color: 'primary.main',
           mb: 2,
-          animation: `${float} 2s ease-in-out infinite`,
         }}
       />
-      
-      {/* Título */}
-      <Typography 
-        variant="h5" 
-        sx={{ 
+
+      <Typography
+        variant="h5"
+        sx={{
           mb: 1,
-          fontWeight: 600,
+          fontWeight: 700,
           color: 'text.primary',
         }}
       >
-        {title}
+        {title ?? t('construction.defaultTitle')}
       </Typography>
-      
-      {/* Mensaje */}
-      <Typography 
+
+      <Typography
         color="text.secondary"
-        sx={{ 
-          fontSize: '1rem',
-          maxWidth: 400,
+        sx={{
+          fontSize: '0.98rem',
+          maxWidth: 420,
         }}
       >
-        Esta sección aún no está implementada. Vuelve más tarde.
+        {t('construction.message')}
       </Typography>
     </Box>
   );
 };
-
 
 export default UnderConstruction;

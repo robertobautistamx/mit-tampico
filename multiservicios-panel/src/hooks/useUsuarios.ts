@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { translate } from '../i18n/translate';
 import { Usuario } from '../interfaces/users/user';
 import {
   getUsuariosRequest,
@@ -13,36 +14,55 @@ export const useUsuarios = () => {
   const [error, setError] = useState<string | null>(null);
 
   const fetchUsuarios = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
       const data = await getUsuariosRequest();
       setUsuarios(data);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : translate('apiErrors.OPERATION_FAILED');
+      setError(message);
+      throw err;
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchUsuarios();
+    void fetchUsuarios().catch(() => undefined);
   }, [fetchUsuarios]);
 
-  const createUsuario = async (usuario: Partial<Usuario>) => {
-    await createUsuarioRequest(usuario);
-    await fetchUsuarios();
-  };
+  const createUsuario = useCallback(
+    async (usuario: Partial<Usuario>) => {
+      await createUsuarioRequest(usuario);
+      await fetchUsuarios();
+    },
+    [fetchUsuarios],
+  );
 
-  const updateUsuario = async (id: number, usuario: Partial<Usuario>) => {
-    await updateUsuarioRequest(id, usuario);
-    await fetchUsuarios();
-  };
+  const updateUsuario = useCallback(
+    async (id: number, usuario: Partial<Usuario>) => {
+      await updateUsuarioRequest(id, usuario);
+      await fetchUsuarios();
+    },
+    [fetchUsuarios],
+  );
 
-  const deleteUsuario = async (id: number) => {
-    await deleteUsuarioRequest(id);
-    await fetchUsuarios();
-  };
+  const deleteUsuario = useCallback(
+    async (id: number) => {
+      await deleteUsuarioRequest(id);
+      await fetchUsuarios();
+    },
+    [fetchUsuarios],
+  );
 
-  return { usuarios, loading, error, createUsuario, updateUsuario, deleteUsuario, fetchUsuarios };
+  return {
+    usuarios,
+    loading,
+    error,
+    createUsuario,
+    updateUsuario,
+    deleteUsuario,
+    fetchUsuarios,
+  };
 };

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { translate } from '../i18n/translate';
 import { DashboardSummary } from '../interfaces/dashboard/dashboard';
 import { getDashboardSummaryRequest } from '../services/dashboardService';
 
@@ -7,14 +8,23 @@ export function useDashboardSummary() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const fetchSummary = useCallback(async () => {
     setLoading(true);
     setError(null);
-    getDashboardSummaryRequest()
-      .then(summary => setData(summary))
-      .catch(err => setError(err.message))
-      .finally(() => setLoading(false));
+    try {
+      const summary = await getDashboardSummaryRequest();
+      setData(summary);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : translate('apiErrors.OPERATION_FAILED');
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return { data, loading, error };
+  useEffect(() => {
+    void fetchSummary();
+  }, [fetchSummary]);
+
+  return { data, loading, error, fetchSummary };
 }
