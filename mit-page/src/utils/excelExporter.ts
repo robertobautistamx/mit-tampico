@@ -1,25 +1,12 @@
-import ExcelJS from 'exceljs';
+import type { Borders } from 'exceljs';
 import { numeroALetras } from './numberToWords';
+import type { CotizacionItem, CotizacionData } from '../interfaces/cotizador/cotizacion';
 
-export interface CotizacionItem {
-  clave: string;
-  concepto: string;
-  unidad: string;
-  cantidad: number;
-  precioUnitario: number;
-}
-
-export interface CotizacionData {
-  cliente: string;
-  obra: string;
-  ubicacion: string;
-  descripcionTrabajos: string;
-  consecutivo: string;
-  fecha: string;
-  items: CotizacionItem[];
-}
+export type { CotizacionItem, CotizacionData };
 
 export async function exportCotizacionExcel(data: CotizacionData): Promise<void> {
+  const ExcelJSModule = await import('exceljs');
+  const ExcelJS = ExcelJSModule.default ?? ExcelJSModule;
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'Multiservicios Integrales Tampico';
   workbook.created = new Date();
@@ -39,7 +26,7 @@ export async function exportCotizacionExcel(data: CotizacionData): Promise<void>
     { key: 'importe', width: 18 },
   ];
 
-  const thinBorder: Partial<ExcelJS.Borders> = {
+  const thinBorder: Partial<Borders> = {
     top: { style: 'thin', color: { argb: 'FF000000' } },
     left: { style: 'thin', color: { argb: 'FF000000' } },
     bottom: { style: 'thin', color: { argb: 'FF000000' } },

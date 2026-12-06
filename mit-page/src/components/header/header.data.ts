@@ -1,14 +1,44 @@
-export const navItems = [
-  { id: 'inicio', label: 'INICIO' },
-  { id: 'acerca', label: 'ACERCA DE' },
-  { 
-    id: 'servicios', 
-    label: 'SERVICIOS', 
+import { DivisionKey } from '../../theme/tokens';
+
+export interface NavSubItem {
+  id: string;
+  labelKey: string;
+  descKey: string;
+  division: DivisionKey;
+}
+
+export interface NavItem {
+  id: string;
+  labelKey: string;
+  subItems?: NavSubItem[];
+}
+
+export const navItems: NavItem[] = [
+  { id: 'inicio', labelKey: 'header.inicio' },
+  { id: 'acerca', labelKey: 'header.acerca' },
+  {
+    id: 'servicios',
+    labelKey: 'header.servicios',
     subItems: [
-      { id: 'refrigeracion', hash: 'servicio-refrigeracion', label: 'Refrigeración' },
-      { id: 'sistemas-informaticos', hash: 'servicio-sistemas', label: 'Sistemas Informáticos' },
-      { id: 'electricidad', hash: 'servicio-electricidad', label: 'Electricidad' }
-    ]
+      {
+        id: 'refrigeracion',
+        labelKey: 'header.refrigeracion',
+        descKey: 'header.refrigeracionShort',
+        division: 'refrigeracion',
+      },
+      {
+        id: 'electricidad',
+        labelKey: 'header.electricidad',
+        descKey: 'header.electricidadShort',
+        division: 'electricidad',
+      },
+      {
+        id: 'sistemas-informaticos',
+        labelKey: 'header.sistemas',
+        descKey: 'header.sistemasShort',
+        division: 'sistemas',
+      },
+    ],
   },
-  { id: 'proyectos', label: 'PROYECTOS' },
+  { id: 'proyectos', labelKey: 'header.proyectos' },
 ];

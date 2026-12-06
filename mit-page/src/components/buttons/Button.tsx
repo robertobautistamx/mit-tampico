@@ -1,90 +1,160 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Button as MuiButton, SxProps, Theme } from '@mui/material';
+import { MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
 
-interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'outline';
+export interface AppButtonProps {
+  variant?: 'primary' | 'secondary' | 'outline' | 'outlineDark';
   href?: string;
   type?: 'submit' | 'button' | 'reset';
   disabled?: boolean;
+  startIcon?: React.ReactNode;
+  endIcon?: React.ReactNode;
   children: React.ReactNode;
-  customStyles?: React.CSSProperties;
-  onClick?: (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void;
+  sx?: SxProps<Theme>;
+  onClick?: (e: React.MouseEvent<HTMLElement>) => void;
 }
 
-const Button: React.FC<ButtonProps> = ({ variant = 'primary', href, type, disabled, children, customStyles, onClick }) => {
-  const [isHovered, setIsHovered] = useState(false);
-
-  const baseStyles: React.CSSProperties = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '1rem 2.5rem',
-    textDecoration: 'none',
-    fontWeight: 600,
-    borderRadius: '8px', // Bordes más modernos y premium
-    transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    border: '1px solid transparent',
-    fontFamily: 'inherit',
-    fontSize: '1rem',
-    letterSpacing: '0.02em',
-    transform: isHovered && !disabled ? 'translateY(-2px)' : 'none',
-    opacity: disabled ? 0.6 : 1,
-  };
-
-  const variants: Record<string, React.CSSProperties> = {
-    primary: {
-      background: isHovered && !disabled 
-        ? 'linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%)' 
-        : 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
-      color: '#FFF',
-      boxShadow: isHovered && !disabled 
-        ? '0 10px 25px -5px rgba(37, 99, 235, 0.45)' 
-        : '0 4px 12px -1px rgba(37, 99, 235, 0.25)',
+const variantSxMap: Record<NonNullable<AppButtonProps['variant']>, SxProps<Theme>> = {
+  primary: {
+    bgcolor: MIT_COLORS.cobalt,
+    color: MIT_COLORS.white,
+    border: `1px solid ${MIT_COLORS.cobalt}`,
+    '&::before': {
+      bgcolor: MIT_COLORS.cobaltDark,
     },
-    secondary: {
-      background: isHovered && !disabled 
-        ? 'linear-gradient(135deg, #C2410C 0%, #9A3412 100%)' 
-        : 'linear-gradient(135deg, #EA580C 0%, #C2410C 100%)',
-      color: '#FFF',
-      boxShadow: isHovered && !disabled 
-        ? '0 10px 25px -5px rgba(234, 88, 12, 0.45)' 
-        : '0 4px 12px -1px rgba(234, 88, 12, 0.25)',
+    '&:hover': {
+      borderColor: MIT_COLORS.cobaltDark,
+      boxShadow: '0 10px 24px -8px rgba(0, 87, 184, 0.5)',
     },
-    outline: {
-      background: isHovered && !disabled ? '#FFFFFF' : 'transparent',
-      color: isHovered && !disabled ? '#0F172A' : '#F8FAFC',
-      border: '1px solid #FFFFFF',
-      boxShadow: isHovered && !disabled ? '0 10px 25px -5px rgba(255, 255, 255, 0.15)' : 'none',
-    }
-  };
+  },
+  secondary: {
+    bgcolor: MIT_COLORS.crimson,
+    color: MIT_COLORS.white,
+    border: `1px solid ${MIT_COLORS.crimson}`,
+    '&::before': {
+      bgcolor: MIT_COLORS.crimsonDark,
+    },
+    '&:hover': {
+      borderColor: MIT_COLORS.crimsonDark,
+      boxShadow: '0 10px 24px -8px rgba(200, 16, 46, 0.45)',
+    },
+  },
+  outline: {
+    bgcolor: 'transparent',
+    color: MIT_COLORS.textOnDark,
+    border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+    '&::before': {
+      bgcolor: MIT_COLORS.white,
+    },
+    '&:hover': {
+      color: MIT_COLORS.navy,
+      borderColor: MIT_COLORS.white,
+    },
+  },
+  outlineDark: {
+    bgcolor: 'transparent',
+    color: MIT_COLORS.navy,
+    border: `1px solid ${MIT_COLORS.navy}`,
+    '&::before': {
+      bgcolor: MIT_COLORS.navy,
+    },
+    '&:hover': {
+      color: MIT_COLORS.white,
+      borderColor: MIT_COLORS.navy,
+    },
+  },
+};
 
-  const combinedStyles = { ...baseStyles, ...variants[variant], ...customStyles };
+const baseSx: SxProps<Theme> = {
+  position: 'relative',
+  overflow: 'hidden',
+  zIndex: 0,
+  px: 3.25,
+  py: 1.35,
+  fontFamily: MIT_FONTS.display,
+  fontWeight: 600,
+  borderRadius: '4px',
+  fontSize: '0.95rem',
+  letterSpacing: '0.01em',
+  lineHeight: 1.3,
+  transition: `color ${MIT_MOTION.base} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.base} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}, box-shadow ${MIT_MOTION.base} ${MIT_MOTION.ease}`,
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    inset: 0,
+    zIndex: -1,
+    transform: 'scaleX(0)',
+    transformOrigin: 'left center',
+    transition: `transform 320ms ${MIT_MOTION.ease}`,
+  },
+  '& .MuiButton-endIcon': {
+    transition: `transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+  },
+  '&:hover': {
+    transform: 'translateY(-1.5px)',
+    '&::before': {
+      transform: 'scaleX(1)',
+    },
+    '& .MuiButton-endIcon': {
+      transform: 'translateX(4px)',
+    },
+  },
+  '&:active': {
+    transform: 'translateY(0) scale(0.985)',
+  },
+  '&.Mui-disabled': {
+    opacity: 0.55,
+    color: MIT_COLORS.white,
+    bgcolor: MIT_COLORS.slate,
+    borderColor: MIT_COLORS.slate,
+    '&::before': { display: 'none' },
+  },
+};
+
+const Button: React.FC<AppButtonProps> = ({
+  variant = 'primary',
+  href,
+  type = 'button',
+  disabled = false,
+  startIcon,
+  endIcon,
+  children,
+  sx,
+  onClick,
+}) => {
+  const mergedSx = [
+    baseSx,
+    variantSxMap[variant],
+    ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+  ];
 
   if (href) {
     return (
-      <a
+      <MuiButton
+        component="a"
         href={href}
-        style={combinedStyles}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        onClick={onClick as any}
+        disabled={disabled}
+        startIcon={startIcon}
+        endIcon={endIcon}
+        onClick={onClick}
+        sx={mergedSx}
       >
         {children}
-      </a>
+      </MuiButton>
     );
   }
 
   return (
-    <button
+    <MuiButton
       type={type}
       disabled={disabled}
-      style={combinedStyles}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onClick={onClick as any}
+      startIcon={startIcon}
+      endIcon={endIcon}
+      onClick={onClick}
+      sx={mergedSx}
     >
       {children}
-    </button>
+    </MuiButton>
   );
 };
 

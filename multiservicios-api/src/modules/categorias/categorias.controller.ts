@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, ParseIntPipe } from '@nestjs/common';
 import { CategoriasService } from './categorias.service';
 import { Categoria } from '../../models/categorias_entity';
 
@@ -12,8 +12,8 @@ export class CategoriasController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<Categoria | null> {
-    return this.categoriasService.findOne(Number(id));
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<Categoria | null> {
+    return this.categoriasService.findOne(id);
   }
 
   @Post()
@@ -22,12 +22,15 @@ export class CategoriasController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() categoria: Partial<Categoria>): Promise<Categoria | null> {
-    return this.categoriasService.update(Number(id), categoria);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() categoria: Partial<Categoria>,
+  ): Promise<Categoria | null> {
+    return this.categoriasService.update(id, categoria);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string): Promise<void> {
-    return this.categoriasService.remove(Number(id));
+  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.categoriasService.remove(id);
   }
 }

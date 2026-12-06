@@ -1,5 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
-import { OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, OneToMany } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Bitacora } from './bitacora_entity';
 
 @Entity('usuarios')
@@ -13,7 +13,7 @@ export class Usuario {
 	@Column({ length: 150, unique: true })
 	email!: string;
 
-	@Column({ length: 255 })
+	@Column({ length: 255, select: false })
 	password!: string;
 
 	@Column({ type: 'enum', enum: ['admin', 'empleado'], default: 'empleado' })
@@ -26,5 +26,5 @@ export class Usuario {
 	created_at!: Date;
 
 	@OneToMany(() => Bitacora, bitacora => bitacora.usuario)
-	bitacoras!: Bitacora[];
+	bitacoras!: Relation<Bitacora[]>;
 }

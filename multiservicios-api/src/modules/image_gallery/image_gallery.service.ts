@@ -1,34 +1,96 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { QueryFailedError, Repository } from "typeorm";
-import { ImageGallery } from "../../models/image_gallery";
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { ImageGallery } from '../../models/image_gallery_entity';
+import { createBadRequest, mapTypeOrmError } from '../../utils/dbErrorMapper';
 
 @Injectable()
 export class ImageGalleryService {
-    constructor(
-        @InjectRepository(ImageGallery)
-        private readonly imageGalleryRepository: Repository<ImageGallery>,
-    ) { }
+  constructor(
+    @InjectRepository(ImageGallery)
+    private readonly imageGalleryRepository: Repository<ImageGallery>,
+  ) {}
 
-    async findAll(): Promise<ImageGallery[]> {
-        return await this.imageGalleryRepository.find({ relations: ['categoria'] });
+  findAll(): Promise<ImageGallery[]> {
+    return this.imageGalleryRepository.find({ relations: ['categoria'] });
+  }
+
+  findOne(id: number): Promise<ImageGallery | null> {
+    return this.imageGalleryRepository.findOne({ where: { id }, relations: ['categoria'] });
+  }
+
+  async create(imageGallery: Partial<ImageGallery>): Promise<ImageGallery> {
+    const titulo = String(imageGallery.titulo ?? '').trim();
+    const imageUrl = String(imageGallery.image_url ?? '').trim();
+
+    if (!titulo || !imageUrl || !imageGallery.categoria_id) {
+      throw createBadRequest(
+        'GALLERY_FIELDS_REQUIRED',
+        'El título, la imagen y la categoría son obligatorios.',
+      );
     }
 
-    async findOne(id: number): Promise<ImageGallery | null> {
-        return await this.imageGalleryRepository.findOne({ where: { id }, relations: ['categoria'] });
+    try {
+      const nuevo = this.imageGalleryRepository.create({
+        titulo,
+        descripcion: imageGallery.descripcion ?? '',
+        image_url: imageUrl,
+        categoria_id: Number(imageGallery.categoria_id),
+      });
+      return await this.imageGalleryRepository.save(nuevo);
+    } catch (err: unknown) {
+      throw mapTypeOrmError(err, {
+        fkNotFoundCode: 'GALLERY_CATEGORY_NOT_FOUND',
+        fkNotFoundMessage: 'La categoría indicada no existe.',
+      });
+    }
+  }
+
+  async update(id: number, imageGallery: Partial<ImageGallery>): Promise<ImageGallery | null> {
+    const next: Partial<ImageGallery> = {};
+
+    if (typeof imageGallery.titulo === 'string') {
+      const titulo = imageGallery.titulo.trim();
+      if (!titulo) {
+        throw createBadRequest('GALLERY_TITLE_REQUIRED', 'El título es obligatorio.');
+      }
+      next.titulo = titulo;
     }
 
-    async create(imageGallery: Partial<ImageGallery>): Promise<ImageGallery> {
-        const nuevo = this.imageGalleryRepository.create(imageGallery);
-        return await this.imageGalleryRepository.save(nuevo);
+    if (imageGallery.descripcion !== undefined) {
+      next.descripcion = String(imageGallery.descripcion);
     }
 
-    async update(id: number, imageGallery: Partial<ImageGallery>): Promise<ImageGallery | null> {
-        await this.imageGalleryRepository.update(id, imageGallery);
-        return this.findOne(id);
+    if (typeof imageGallery.image_url === 'string') {
+      const imageUrl = imageGallery.image_url.trim();
+      if (!imageUrl) {
+        throw createBadRequest('GALLERY_URL_REQUIRED', 'La URL de la imagen es obligatoria.');
+      }
+      next.image_url = imageUrl;
     }
 
-    async remove(id: number): Promise<void> {
-        await this.imageGalleryRepository.delete(id);
+    if (imageGallery.categoria_id !== undefined) {
+      next.categoria_id = Number(imageGallery.categoria_id);
     }
+
+    try {
+      if (Object.keys(next).length > 0) {
+        await this.imageGalleryRepository.update(id, next);
+      }
+      return this.findOne(id);
+    } catch (err: unknown) {
+      throw mapTypeOrmError(err, {
+        fkNotFoundCode: 'GALLERY_CATEGORY_NOT_FOUND',
+        fkNotFoundMessage: 'La categoría indicada no existe.',
+      });
+    }
+  }
+
+  async remove(id: number): Promise<void> {
+    try {
+      await this.imageGalleryRepository.delete(id);
+    } catch (err: unknown) {
+      throw mapTypeOrmError(err);
+    }
+  }
 }

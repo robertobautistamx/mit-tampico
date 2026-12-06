@@ -1,101 +1,62 @@
 import React, { useState } from 'react';
-import { exportCotizacionExcel, CotizacionItem, CotizacionData } from '../../utils/excelExporter';
+import {
+  Alert,
+  Box,
+  Button as MuiButton,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  Grid,
+  IconButton,
+  MenuItem,
+  Paper,
+  Snackbar,
+  TextField,
+  Typography,
+} from '@mui/material';
+import BoltRoundedIcon from '@mui/icons-material/BoltRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
+import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded';
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import { useAppTranslation } from '../../i18n/translate';
+import { exportCotizacionExcel } from '../../utils/excelExporter';
+import type { CotizacionItem, CotizacionData } from '../../interfaces/cotizador/cotizacion';
+import { PRESET_CATALOGO } from '../../constants/cotizadorCatalogo';
 import { numeroALetras } from '../../utils/numberToWords';
+import { MIT_COLORS, MIT_FONTS } from '../../theme/tokens';
 
 interface CotizadorModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const PRESET_CATALOGO = [
-  {
-    clave: '101',
-    concepto: 'INSTALACION DE ACOMETIDA DE 110V INCLUYE MATERIAL ELECTRICO, TUBERIA 1 1/4, CABLE C.8, MUFA, BASE DE MEDICION, VARILLA DE TIERRA, TUBO DE 1/2 CON CONECTOR, CENTRO DE CARGA 2 POLOS, 1 NEUTRO CAPACIDAD DE 60 AMP NOMINAL CON TENSION DE CABLE CALIBRE 10 AWG.',
-    unidad: 'LOTE',
-    precioUnitario: 2846.62,
-  },
-  {
-    clave: '407',
-    concepto: 'MANO DE OBRA EN INSTALACION DE ACOMETIDA, CENTRO DE CARGA Y CABLEADO BASICO DE LINEA DE CALIBRE 10 AWG DEL POSTE A CENTRO DEL DOMICILIO A NO MAYOR DE 12 MTRS DE DISTANCIA.',
-    unidad: 'SERVICO',
-    precioUnitario: 1350.00,
-  },
-  {
-    clave: '102',
-    concepto: 'INSTALACION DE ACOMETIDA DE 220V BIFÁSICA INCLUYE BASE DE MEDICION 220V, CENTRO DE CARGA, INTERRUPTORES TERMOMAGNÉTICOS, VARILLA DE TIERRA Y CABLEADO.',
-    unidad: 'LOTE',
-    precioUnitario: 3950.00,
-  },
-  {
-    clave: '103',
-    concepto: 'CAMBIO Y ACTUALIZACIÓN DE TABLERO ELÉCTRICO RESIDENCIAL DE 4 A 8 CIRCUITOS CON PASTILLAS TERMOMAGNÉTICAS.',
-    unidad: 'SERVICIO',
-    precioUnitario: 2200.00,
-  },
-  {
-    clave: '104',
-    concepto: 'INSTALACIÓN DE CENTRO DE CARGA DE 2 A 4 PASTILLAS TERMOMAGNÉTICAS CON PASTILLAS INCLUIDAS.',
-    unidad: 'PZA',
-    precioUnitario: 1500.00,
-  },
-  {
-    clave: '105',
-    concepto: 'INSTALACIÓN Y CABLEADO DE CONTACTOS DUPLICES Y APAGADORES SENCILLOS EN PUNTOS EXISTENTES.',
-    unidad: 'PZA',
-    precioUnitario: 250.00,
-  },
-  {
-    clave: '106',
-    concepto: 'LOCALIZACIÓN Y REPARACIÓN DE FALLA / CORTOCIRCUITO EN CIRCUITO ELÉCTRICO RESIDENCIAL O COMERCIAL.',
-    unidad: 'SERVICIO',
-    precioUnitario: 850.00,
-  },
-];
-
 const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useAppTranslation();
+
   const [cliente, setCliente] = useState('');
   const [obra, setObra] = useState('');
   const [ubicacion, setUbicacion] = useState('');
   const [descripcionTrabajos, setDescripcionTrabajos] = useState('');
   const [consecutivo, setConsecutivo] = useState('');
-  const [fecha, setFecha] = useState(new Date().toISOString().split('T')[0]);
-
+  const [fecha] = useState(() => new Date().toISOString().split('T')[0]);
   const [items, setItems] = useState<CotizacionItem[]>([
     {
-      clave: '',
+      clave: '101',
       concepto: '',
       unidad: 'SERVICIO',
       cantidad: 1,
       precioUnitario: 0,
     },
   ]);
-
-  const handleClearAll = () => {
-    setCliente('');
-    setObra('');
-    setUbicacion('');
-    setDescripcionTrabajos('');
-    setConsecutivo('');
-    setItems([
-      {
-        clave: '',
-        concepto: '',
-        unidad: 'SERVICIO',
-        cantidad: 1,
-        precioUnitario: 0,
-      },
-    ]);
-  };
-
   const [isExporting, setIsExporting] = useState(false);
-
-  if (!isOpen) return null;
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const handleAddItem = (presetIndex?: number) => {
     if (presetIndex !== undefined && PRESET_CATALOGO[presetIndex]) {
       const p = PRESET_CATALOGO[presetIndex];
-      setItems([
-        ...items,
+      setItems((prev) => [
+        ...prev,
         {
           clave: p.clave,
           concepto: p.concepto,
@@ -104,40 +65,49 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
           precioUnitario: p.precioUnitario,
         },
       ]);
-    } else {
-      setItems([
-        ...items,
-        {
-          clave: `${100 + items.length + 1}`,
-          concepto: '',
-          unidad: 'SERVICIO',
-          cantidad: 1,
-          precioUnitario: 0,
-        },
-      ]);
+      return;
     }
+
+    setItems((prev) => [
+      ...prev,
+      {
+        clave: `${100 + prev.length + 1}`,
+        concepto: '',
+        unidad: t('cotizador.defaultUnit'),
+        cantidad: 1,
+        precioUnitario: 0,
+      },
+    ]);
   };
 
   const handleRemoveItem = (index: number) => {
     if (items.length <= 1) return;
-    const newItems = items.filter((_, i) => i !== index);
-    setItems(newItems);
+    setItems((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleItemChange = (index: number, field: keyof CotizacionItem, value: any) => {
-    const updated = [...items];
-    updated[index] = { ...updated[index], [field]: value };
-    setItems(updated);
+  const handleItemChange = <K extends keyof CotizacionItem>(
+    index: number,
+    field: K,
+    value: CotizacionItem[K],
+  ) => {
+    setItems((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], [field]: value };
+      return next;
+    });
   };
 
-  // Cálculos
-  const subtotal = items.reduce((acc, item) => acc + (Number(item.cantidad) || 0) * (Number(item.precioUnitario) || 0), 0);
+  const subtotal = items.reduce(
+    (acc, item) => acc + (Number(item.cantidad) || 0) * (Number(item.precioUnitario) || 0),
+    0,
+  );
   const iva = subtotal * 0.16;
   const granTotal = subtotal + iva;
 
   const handleExportExcel = async () => {
     try {
       setIsExporting(true);
+      setExportError(null);
       const data: CotizacionData = {
         cliente,
         obra,
@@ -148,483 +118,469 @@ const CotizadorElectricidadModal: React.FC<CotizadorModalProps> = ({ isOpen, onC
         items,
       };
       await exportCotizacionExcel(data);
-    } catch (err) {
-      console.error('Error al generar Excel:', err);
-      alert('Hubo un problema al generar el archivo de Excel.');
+    } catch {
+      setExportError(t('cotizador.exportError'));
     } finally {
       setIsExporting(false);
     }
   };
 
-  const handleSendWhatsApp = () => {
-    let msg = `*COTIZACIÓN ELÉCTRICA - MIT TAMPICO*\n`;
-    msg += `📋 *Cliente:* ${cliente}\n`;
-    msg += `🏗️ *Obra:* ${obra}\n`;
-    msg += `📍 *Ubicación:* ${ubicacion}\n`;
-    msg += `📝 *Trabajos:* ${descripcionTrabajos}\n\n`;
-    msg += `*CONCEPTOS:*\n`;
-    items.forEach((item, idx) => {
-      const imp = (item.cantidad || 0) * (item.precioUnitario || 0);
-      msg += `${idx + 1}. [${item.clave}] ${item.concepto.substring(0, 50)}...\n   Cant: ${item.cantidad} ${item.unidad} | P.U: $${item.precioUnitario.toLocaleString()} | Imp: $${imp.toLocaleString()}\n`;
-    });
-    msg += `\n*Subtotal:* $${subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2 })}\n`;
-    msg += `*IVA (16%):* $${iva.toLocaleString('es-MX', { minimumFractionDigits: 2 })}\n`;
-    msg += `*GRAN TOTAL:* $${granTotal.toLocaleString('es-MX', { minimumFractionDigits: 2 })}\n`;
-    msg += `\n${numeroALetras(granTotal)}`;
-
-    const url = `https://wa.me/528331474478?text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank');
-  };
-
   return (
-    <div style={styles.overlay}>
-      <div style={styles.modal}>
-        {/* Header Modal */}
-        <div style={styles.header}>
-          <div>
-            <span style={styles.badge}>GENERA TU COTIZACIÓN OFICIAL</span>
-            <h2 style={{ ...styles.title, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-              Cotizador de Electricidad (Excel)
-            </h2>
-          </div>
-          <button onClick={onClose} style={styles.closeBtn} aria-label="Cerrar modal">✕</button>
-        </div>
+    <>
+      <Dialog
+        open={isOpen}
+        onClose={isExporting ? undefined : onClose}
+        maxWidth="md"
+        fullWidth
+        sx={{
+          '& .MuiBackdrop-root': {
+            bgcolor: 'rgba(4, 20, 39, 0.78)',
+            backdropFilter: 'blur(4px)',
+          },
+          '& .MuiDialog-paper': {
+            borderRadius: '4px',
+            overflow: 'hidden',
+            border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+          },
+        }}
+      >
+        <Box aria-hidden="true" sx={{ height: 3, bgcolor: MIT_COLORS.crimson }} />
+        <Box
+          sx={{
+            px: { xs: 2.5, sm: 3.5 },
+            py: 2.25,
+            bgcolor: MIT_COLORS.navy,
+            color: MIT_COLORS.white,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 2,
+          }}
+        >
+          <Box>
+            <Typography
+              sx={{
+                fontSize: '0.74rem',
+                fontWeight: 600,
+                color: MIT_COLORS.crimsonBright,
+                letterSpacing: '0.04em',
+              }}
+            >
+              {t('cotizador.badge')}
+            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.35 }}>
+              <BoltRoundedIcon sx={{ color: MIT_COLORS.crimsonBright, fontSize: 22 }} aria-hidden="true" />
+              <Typography
+                variant="h6"
+                sx={{ fontFamily: MIT_FONTS.display, fontWeight: 700, color: MIT_COLORS.white }}
+              >
+                {t('cotizador.title')}
+              </Typography>
+            </Box>
+          </Box>
+          <IconButton
+            onClick={onClose}
+            aria-label={t('cotizador.closeAria')}
+            sx={{
+              color: MIT_COLORS.white,
+              border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+              borderRadius: '4px',
+              width: 38,
+              height: 38,
+              '&:hover': { bgcolor: MIT_COLORS.crimson, borderColor: MIT_COLORS.crimson },
+            }}
+          >
+            <CloseRoundedIcon fontSize="small" />
+          </IconButton>
+        </Box>
 
-        {/* Content */}
-        <div style={styles.body}>
-          {/* Fila 1: Datos Generales */}
-          <div style={styles.sectionCard}>
-            <h3 style={styles.sectionTitle}>1. Datos de la Obra y Cliente</h3>
-            <div style={styles.grid2}>
-              <div>
-                <label style={styles.label}>Cliente / Empresa:</label>
-                <input
-                  type="text"
+        <DialogContent
+          sx={{
+            p: { xs: 2, sm: 3 },
+            bgcolor: MIT_COLORS.mineral,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2.5,
+          }}
+        >
+          <Paper
+            elevation={0}
+            sx={{
+              p: 2.5,
+              bgcolor: MIT_COLORS.white,
+              border: `1px solid ${MIT_COLORS.border}`,
+              borderRadius: '4px',
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: MIT_FONTS.display,
+                fontWeight: 700,
+                color: MIT_COLORS.ink,
+                mb: 2,
+              }}
+            >
+              {t('cotizador.section1Title')}
+            </Typography>
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  label={t('cotizador.clientLabel')}
+                  placeholder={t('cotizador.clientPlaceholder')}
                   value={cliente}
                   onChange={(e) => setCliente(e.target.value)}
-                  style={styles.input}
-                  placeholder="Nombre del cliente"
                 />
-              </div>
-              <div>
-                <label style={styles.label}>Obra / Tipo de Trabajo:</label>
-                <input
-                  type="text"
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  label={t('cotizador.workLabel')}
+                  placeholder={t('cotizador.workPlaceholder')}
                   value={obra}
                   onChange={(e) => setObra(e.target.value)}
-                  style={styles.input}
-                  placeholder="Ej. Instalación eléctrica"
                 />
-              </div>
-              <div>
-                <label style={styles.label}>Ubicación:</label>
-                <input
-                  type="text"
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  label={t('cotizador.locationLabel')}
+                  placeholder={t('cotizador.locationPlaceholder')}
                   value={ubicacion}
                   onChange={(e) => setUbicacion(e.target.value)}
-                  style={styles.input}
-                  placeholder="Ej. Tampico, Tamaulipas"
                 />
-              </div>
-              <div>
-                <label style={styles.label}>No. Consecutivo / Folio:</label>
-                <input
-                  type="text"
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  label={t('cotizador.folioLabel')}
+                  placeholder={t('cotizador.folioPlaceholder')}
                   value={consecutivo}
                   onChange={(e) => setConsecutivo(e.target.value)}
-                  style={styles.input}
                 />
-              </div>
-              <div style={{ gridColumn: 'span 2' }}>
-                <label style={styles.label}>Descripción General de los Trabajos:</label>
-                <input
-                  type="text"
+              </Grid>
+              <Grid size={{ xs: 12 }}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  label={t('cotizador.generalDescLabel')}
+                  placeholder={t('cotizador.generalDescPlaceholder')}
                   value={descripcionTrabajos}
                   onChange={(e) => setDescripcionTrabajos(e.target.value)}
-                  style={styles.input}
-                  placeholder="Ej. INSTALACION DE ACOMETIDA 110 V"
                 />
-              </div>
-            </div>
-          </div>
+              </Grid>
+            </Grid>
+          </Paper>
 
-          {/* Fila 2: Conceptos */}
-          <div style={styles.sectionCard}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <h3 style={styles.sectionTitle}>2. Conceptos y Mano de Obra</h3>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <select
+          <Paper
+            elevation={0}
+            sx={{
+              p: 2.5,
+              bgcolor: MIT_COLORS.white,
+              border: `1px solid ${MIT_COLORS.border}`,
+              borderRadius: '4px',
+            }}
+          >
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 1.5,
+                mb: 2,
+              }}
+            >
+              <Typography sx={{ fontFamily: MIT_FONTS.display, fontWeight: 700, color: MIT_COLORS.ink }}>
+                {t('cotizador.section2Title')}
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', width: { xs: '100%', sm: 'auto' } }}>
+                <TextField
+                  select
+                  size="small"
+                  value=""
+                  aria-label={t('cotizador.addPresetPlaceholder')}
                   onChange={(e) => {
                     if (e.target.value !== '') {
                       handleAddItem(Number(e.target.value));
-                      e.target.value = '';
                     }
                   }}
-                  style={styles.selectPreset}
+                  slotProps={{
+                    select: { displayEmpty: true },
+                  }}
+                  sx={{ width: { xs: '100%', sm: 240 }, maxWidth: '100%' }}
                 >
-                  <option value="">+ Agregar concepto predefinido...</option>
-                  {PRESET_CATALOGO.map((cat, i) => (
-                    <option key={i} value={i}>
-                      [{cat.clave}] {cat.concepto.substring(0, 45)}... (${cat.precioUnitario})
-                    </option>
+                  <MenuItem value="" disabled>
+                    {t('cotizador.addPresetPlaceholder')}
+                  </MenuItem>
+                  {PRESET_CATALOGO.map((cat, idx) => (
+                    <MenuItem key={cat.clave} value={idx}>
+                      [{cat.clave}] {cat.concepto.substring(0, 42)}… (${cat.precioUnitario})
+                    </MenuItem>
                   ))}
-                </select>
+                </TextField>
 
-                <button onClick={() => handleAddItem()} style={styles.btnSec}>
-                  + Fila en Blanco
-                </button>
-              </div>
-            </div>
+                <MuiButton
+                  size="small"
+                  variant="outlined"
+                  startIcon={<AddRoundedIcon aria-hidden="true" />}
+                  onClick={() => handleAddItem()}
+                  sx={{
+                    borderColor: MIT_COLORS.navy,
+                    color: MIT_COLORS.navy,
+                    fontWeight: 600,
+                    '&:hover': { bgcolor: MIT_COLORS.navy, color: MIT_COLORS.white },
+                  }}
+                >
+                  {t('cotizador.addBlankRow')}
+                </MuiButton>
+              </Box>
+            </Box>
 
-            {/* Lista de Items */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {items.map((item, idx) => {
-                const itemImporte = (Number(item.cantidad) || 0) * (Number(item.precioUnitario) || 0);
+                const itemImporte =
+                  (Number(item.cantidad) || 0) * (Number(item.precioUnitario) || 0);
+
                 return (
-                  <div key={idx} style={styles.itemRow}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr 100px 90px 110px 120px 40px', gap: '0.5rem', alignItems: 'center' }}>
-                      <div>
-                        <label style={styles.miniLabel}>Clave</label>
-                        <input
-                          type="text"
+                  <Box
+                    key={idx}
+                    sx={{
+                      p: 1.5,
+                      bgcolor: MIT_COLORS.mineral,
+                      border: `1px solid ${MIT_COLORS.border}`,
+                      borderRadius: '4px',
+                    }}
+                  >
+                    <Grid container spacing={1.25} sx={{ alignItems: 'center' }}>
+                      <Grid size={{ xs: 4, sm: 1.5 }}>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          label={t('cotizador.colCode')}
                           value={item.clave}
                           onChange={(e) => handleItemChange(idx, 'clave', e.target.value)}
-                          style={styles.inputSmall}
                         />
-                      </div>
-                      <div>
-                        <label style={styles.miniLabel}>Concepto de Trabajo</label>
-                        <input
-                          type="text"
+                      </Grid>
+                      <Grid size={{ xs: 8, sm: 4 }}>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          label={t('cotizador.colConcept')}
                           value={item.concepto}
                           onChange={(e) => handleItemChange(idx, 'concepto', e.target.value)}
-                          style={styles.inputSmall}
                         />
-                      </div>
-                      <div>
-                        <label style={styles.miniLabel}>Unidad</label>
-                        <input
-                          type="text"
+                      </Grid>
+                      <Grid size={{ xs: 4, sm: 1.5 }}>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          label={t('cotizador.colUnit')}
                           value={item.unidad}
                           onChange={(e) => handleItemChange(idx, 'unidad', e.target.value)}
-                          style={styles.inputSmall}
                         />
-                      </div>
-                      <div>
-                        <label style={styles.miniLabel}>Cantidad</label>
-                        <input
+                      </Grid>
+                      <Grid size={{ xs: 4, sm: 1.3 }}>
+                        <TextField
+                          size="small"
+                          fullWidth
                           type="number"
-                          min="1"
+                          label={t('cotizador.colQty')}
                           value={item.cantidad}
-                          onChange={(e) => handleItemChange(idx, 'cantidad', parseFloat(e.target.value) || 0)}
-                          style={styles.inputSmall}
+                          onChange={(e) =>
+                            handleItemChange(idx, 'cantidad', parseFloat(e.target.value) || 0)
+                          }
                         />
-                      </div>
-                      <div>
-                        <label style={styles.miniLabel}>P. Unitario ($)</label>
-                        <input
+                      </Grid>
+                      <Grid size={{ xs: 4, sm: 1.7 }}>
+                        <TextField
+                          size="small"
+                          fullWidth
                           type="number"
-                          step="0.01"
+                          label={t('cotizador.colUnitPrice')}
                           value={item.precioUnitario}
-                          onChange={(e) => handleItemChange(idx, 'precioUnitario', parseFloat(e.target.value) || 0)}
-                          style={styles.inputSmall}
+                          onChange={(e) =>
+                            handleItemChange(idx, 'precioUnitario', parseFloat(e.target.value) || 0)
+                          }
                         />
-                      </div>
-                      <div>
-                        <label style={styles.miniLabel}>Importe</label>
-                        <div style={styles.importeBox}>
-                          ${itemImporte.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
-                        </div>
-                      </div>
-                      <div style={{ textAlign: 'center' }}>
-                        <label style={styles.miniLabel}>&nbsp;</label>
-                        <button
+                      </Grid>
+                      <Grid size={{ xs: 9, sm: 1.4 }}>
+                        <Box
+                          sx={{
+                            px: 1,
+                            py: 1,
+                            bgcolor: MIT_COLORS.white,
+                            border: `1px solid ${MIT_COLORS.border}`,
+                            borderRadius: '4px',
+                            textAlign: 'right',
+                            fontWeight: 700,
+                            fontSize: '0.84rem',
+                            color: MIT_COLORS.ink,
+                            fontVariantNumeric: 'tabular-nums',
+                          }}
+                        >
+                          $
+                          {itemImporte.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                        </Box>
+                      </Grid>
+                      <Grid size={{ xs: 3, sm: 0.6 }} sx={{ textAlign: 'center' }}>
+                        <IconButton
+                          size="small"
                           onClick={() => handleRemoveItem(idx)}
                           disabled={items.length <= 1}
-                          style={styles.removeBtn}
-                          title="Eliminar fila"
+                          aria-label={t('cotizador.removeRowTitle')}
+                          title={t('cotizador.removeRowTitle')}
+                          sx={{
+                            color: MIT_COLORS.crimson,
+                            '&.Mui-disabled': { opacity: 0.35 },
+                          }}
                         >
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="3 6 5 6 21 6"></polyline>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                          <DeleteOutlineRoundedIcon fontSize="small" />
+                        </IconButton>
+                      </Grid>
+                    </Grid>
+                  </Box>
                 );
               })}
-            </div>
-          </div>
+            </Box>
+          </Paper>
 
-          {/* Fila 3: Resumen de Totales */}
-          <div style={styles.totalsCard}>
-            <div style={{ flex: 1 }}>
-              <span style={{ fontSize: '0.8rem', color: '#64748B', fontWeight: 700 }}>MONTO EN LETRAS:</span>
-              <p style={{ margin: '0.2rem 0 0', fontSize: '0.9rem', color: '#1E293B', fontWeight: 600 }}>
+          <Paper
+            elevation={0}
+            sx={{
+              p: 2.5,
+              bgcolor: MIT_COLORS.navy,
+              color: MIT_COLORS.textOnDark,
+              borderRadius: '4px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 2.5,
+            }}
+          >
+            <Box sx={{ flex: 1, minWidth: { xs: '100%', sm: 220 } }}>
+              <Typography sx={{ fontSize: '0.76rem', color: MIT_COLORS.textOnDarkMuted, fontWeight: 600 }}>
+                {t('cotizador.amountInWords')}
+              </Typography>
+              <Typography sx={{ mt: 0.5, fontSize: '0.92rem', color: MIT_COLORS.white, fontWeight: 600 }}>
                 {numeroALetras(granTotal)}
-              </p>
-            </div>
+              </Typography>
+            </Box>
 
-            <div style={styles.totalsColumn}>
-              <div style={styles.totalRow}>
-                <span>Subtotal:</span>
-                <strong>${subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
-              </div>
-              <div style={styles.totalRow}>
-                <span>IVA (16%):</span>
-                <strong>${iva.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
-              </div>
-              <div style={styles.granTotalRow}>
-                <span>GRAN TOTAL:</span>
-                <span>${granTotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-              </div>
-            </div>
-          </div>
-        </div>
+            <Box
+              sx={{
+                width: { xs: '100%', sm: 'auto' },
+                minWidth: { xs: '100%', sm: 240 },
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 0.6,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: MIT_COLORS.textOnDarkMuted }}>
+                <span>{t('cotizador.subtotal')}</span>
+                <strong>
+                  $
+                  {subtotal.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </strong>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: MIT_COLORS.textOnDarkMuted }}>
+                <span>{t('cotizador.vat')}</span>
+                <strong>
+                  $
+                  {iva.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </strong>
+              </Box>
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontFamily: MIT_FONTS.display,
+                  fontSize: '1.12rem',
+                  fontWeight: 700,
+                  color: MIT_COLORS.white,
+                  borderTop: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+                  pt: 1,
+                  mt: 0.5,
+                }}
+              >
+                <span>{t('cotizador.grandTotal')}</span>
+                <span>
+                  $
+                  {granTotal.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </span>
+              </Box>
+            </Box>
+          </Paper>
+        </DialogContent>
 
-        {/* Footer Actions */}
-        <div style={styles.footerActions}>
-          <button onClick={onClose} style={styles.btnCancel}>
-            Cerrar
-          </button>
-          <button onClick={handleExportExcel} disabled={isExporting} style={{ ...styles.btnExcel, display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="8" y1="13" x2="16" y2="13"></line>
-              <line x1="8" y1="17" x2="16" y2="17"></line>
-              <polyline points="10 9 9 9 8 9"></polyline>
-            </svg>
-            {isExporting ? 'Generando Excel...' : 'Descargar Cotización en Excel (.xlsx)'}
-          </button>
-        </div>
-      </div>
-    </div>
+        <DialogActions
+          sx={{
+            px: { xs: 2.5, sm: 3.5 },
+            py: 2,
+            bgcolor: MIT_COLORS.white,
+            borderTop: `1px solid ${MIT_COLORS.border}`,
+            gap: 1.25,
+          }}
+        >
+          <MuiButton
+            variant="outlined"
+            onClick={onClose}
+            disabled={isExporting}
+            sx={{
+              borderColor: MIT_COLORS.borderStrong,
+              color: MIT_COLORS.ink,
+              '&:hover': { borderColor: MIT_COLORS.navy, bgcolor: MIT_COLORS.mineral },
+            }}
+          >
+            {t('common.close')}
+          </MuiButton>
+          <MuiButton
+            variant="contained"
+            startIcon={<DescriptionRoundedIcon aria-hidden="true" />}
+            onClick={() => void handleExportExcel()}
+            disabled={isExporting}
+            sx={{
+              bgcolor: MIT_COLORS.cobalt,
+              color: MIT_COLORS.white,
+              fontWeight: 600,
+              px: 2.5,
+              '&:hover': { bgcolor: MIT_COLORS.cobaltDark },
+            }}
+          >
+            {isExporting ? t('cotizador.exporting') : t('cotizador.downloadBtn')}
+          </MuiButton>
+        </DialogActions>
+      </Dialog>
+
+      <Snackbar
+        open={Boolean(exportError)}
+        autoHideDuration={4000}
+        onClose={() => setExportError(null)}
+      >
+        <Alert severity="error" variant="filled" onClose={() => setExportError(null)}>
+          {exportError}
+        </Alert>
+      </Snackbar>
+    </>
   );
-};
-
-const styles = {
-  overlay: {
-    position: 'fixed',
-    top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
-    backdropFilter: 'blur(5px)',
-    zIndex: 9999,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '1rem',
-  } as React.CSSProperties,
-  modal: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '20px',
-    width: '100%',
-    maxWidth: '900px',
-    maxHeight: '90vh',
-    display: 'flex',
-    flexDirection: 'column',
-    boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
-    overflow: 'hidden',
-  } as React.CSSProperties,
-  header: {
-    padding: '1.5rem 2rem',
-    borderBottom: '1px solid #E2E8F0',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
-  } as React.CSSProperties,
-  badge: {
-    fontSize: '0.75rem',
-    fontWeight: 700,
-    color: '#2563EB',
-    letterSpacing: '0.08em',
-    textTransform: 'uppercase',
-  } as React.CSSProperties,
-  title: {
-    margin: '0.25rem 0 0',
-    fontSize: '1.4rem',
-    fontWeight: 800,
-    color: '#0F172A',
-  } as React.CSSProperties,
-  closeBtn: {
-    background: 'none',
-    border: 'none',
-    fontSize: '1.5rem',
-    color: '#64748B',
-    cursor: 'pointer',
-    padding: '0.25rem 0.5rem',
-    borderRadius: '8px',
-  } as React.CSSProperties,
-  body: {
-    padding: '1.5rem 2rem',
-    overflowY: 'auto',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '1.25rem',
-  } as React.CSSProperties,
-  sectionCard: {
-    backgroundColor: '#F8FAFC',
-    border: '1px solid #E2E8F0',
-    borderRadius: '12px',
-    padding: '1.25rem',
-  } as React.CSSProperties,
-  sectionTitle: {
-    margin: '0 0 0.85rem',
-    fontSize: '1rem',
-    fontWeight: 700,
-    color: '#1E293B',
-  } as React.CSSProperties,
-  grid2: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-    gap: '0.85rem',
-  } as React.CSSProperties,
-  label: {
-    display: 'block',
-    fontSize: '0.78rem',
-    fontWeight: 600,
-    color: '#475569',
-    marginBottom: '0.25rem',
-  } as React.CSSProperties,
-  miniLabel: {
-    display: 'block',
-    fontSize: '0.7rem',
-    fontWeight: 600,
-    color: '#64748B',
-    marginBottom: '0.2rem',
-  } as React.CSSProperties,
-  input: {
-    width: '100%',
-    padding: '0.5rem 0.75rem',
-    borderRadius: '8px',
-    border: '1px solid #CBD5E1',
-    fontSize: '0.88rem',
-    outline: 'none',
-    boxSizing: 'border-box',
-  } as React.CSSProperties,
-  inputSmall: {
-    width: '100%',
-    padding: '0.4rem 0.5rem',
-    borderRadius: '6px',
-    border: '1px solid #CBD5E1',
-    fontSize: '0.82rem',
-    boxSizing: 'border-box',
-  } as React.CSSProperties,
-  importeBox: {
-    padding: '0.4rem 0.5rem',
-    backgroundColor: '#E2E8F0',
-    borderRadius: '6px',
-    fontSize: '0.82rem',
-    fontWeight: 700,
-    color: '#0F172A',
-    textAlign: 'right',
-  } as React.CSSProperties,
-  selectPreset: {
-    padding: '0.4rem 0.75rem',
-    borderRadius: '8px',
-    border: '1px solid #94A3B8',
-    fontSize: '0.82rem',
-    backgroundColor: '#FFFFFF',
-    cursor: 'pointer',
-    maxWidth: '280px',
-  } as React.CSSProperties,
-  btnSec: {
-    padding: '0.4rem 0.85rem',
-    borderRadius: '8px',
-    border: '1px solid #2563EB',
-    backgroundColor: '#EFF6FF',
-    color: '#2563EB',
-    fontSize: '0.82rem',
-    fontWeight: 600,
-    cursor: 'pointer',
-  } as React.CSSProperties,
-  itemRow: {
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #E2E8F0',
-    borderRadius: '10px',
-    padding: '0.75rem',
-  } as React.CSSProperties,
-  removeBtn: {
-    background: 'none',
-    border: 'none',
-    fontSize: '1rem',
-    cursor: 'pointer',
-    opacity: 0.8,
-  } as React.CSSProperties,
-  totalsCard: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: '12px',
-    padding: '1.25rem',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: '1.5rem',
-    flexWrap: 'wrap',
-  } as React.CSSProperties,
-  totalsColumn: {
-    minWidth: '220px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.4rem',
-  } as React.CSSProperties,
-  totalRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    fontSize: '0.9rem',
-    color: '#334155',
-  } as React.CSSProperties,
-  granTotalRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    fontSize: '1.1rem',
-    fontWeight: 800,
-    color: '#1E3A8A',
-    borderTop: '2px solid #CBD5E1',
-    paddingTop: '0.4rem',
-    marginTop: '0.2rem',
-  } as React.CSSProperties,
-  footerActions: {
-    padding: '1.25rem 2rem',
-    borderTop: '1px solid #E2E8F0',
-    display: 'flex',
-    justifyContent: 'flex-end',
-    gap: '0.75rem',
-    backgroundColor: '#F8FAFC',
-    flexWrap: 'wrap',
-  } as React.CSSProperties,
-  btnCancel: {
-    padding: '0.65rem 1.25rem',
-    borderRadius: '8px',
-    border: '1px solid #CBD5E1',
-    backgroundColor: '#FFFFFF',
-    color: '#475569',
-    fontWeight: 600,
-    cursor: 'pointer',
-  } as React.CSSProperties,
-  btnWhatsApp: {
-    padding: '0.65rem 1.25rem',
-    borderRadius: '8px',
-    border: 'none',
-    backgroundColor: '#16A34A',
-    color: '#FFFFFF',
-    fontWeight: 700,
-    cursor: 'pointer',
-  } as React.CSSProperties,
-  btnExcel: {
-    padding: '0.65rem 1.5rem',
-    borderRadius: '8px',
-    border: 'none',
-    backgroundColor: '#1E3A8A',
-    color: '#FFFFFF',
-    fontWeight: 700,
-    cursor: 'pointer',
-    boxShadow: '0 4px 12px rgba(30, 58, 138, 0.25)',
-  } as React.CSSProperties,
 };
 
 export default CotizadorElectricidadModal;

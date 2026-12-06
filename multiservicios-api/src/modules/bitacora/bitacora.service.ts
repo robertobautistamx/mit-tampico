@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Bitacora } from '../../models/bitacora_entity';
+import { createBadRequest, mapTypeOrmError } from '../../utils/dbErrorMapper';
 
 @Injectable()
 export class BitacoraService {
@@ -11,24 +12,36 @@ export class BitacoraService {
   ) {}
 
   findAll(): Promise<Bitacora[]> {
-    return this.bitacoraRepository.find();
+    return this.bitacoraRepository.find({
+      relations: { usuario: true },
+      order: { fecha: 'DESC' },
+    });
   }
 
   findOne(id: number): Promise<Bitacora | null> {
-    return this.bitacoraRepository.findOneBy({ id });
+    return this.bitacoraRepository.findOne({
+      where: { id },
+      relations: { usuario: true },
+    });
   }
 
-  create(bitacora: Partial<Bitacora>): Promise<Bitacora> {
-    const nuevo = this.bitacoraRepository.create(bitacora);
-    return this.bitacoraRepository.save(nuevo);
-  }
+  async create(bitacora: Partial<Bitacora>): Promise<Bitacora> {
+    const accion = String(bitacora.accion ?? '').trim();
+    if (!accion) {
+      throw createBadRequest('BITACORA_ACTION_REQUIRED', 'La acción de bitácora es obligatoria.');
+    }
 
-  async update(id: number, bitacora: Partial<Bitacora>): Promise<Bitacora | null> {
-    await this.bitacoraRepository.update(id, bitacora);
-    return this.findOne(id);
-  }
-
-  async remove(id: number): Promise<void> {
-    await this.bitacoraRepository.delete(id);
+    try {
+      const nuevo = this.bitacoraRepository.create({
+        usuario_id: bitacora.usuario_id ?? undefined,
+        accion,
+        descripcion: bitacora.descripcion ?? undefined,
+        tabla_afectada: bitacora.tabla_afectada ?? undefined,
+        registro_id: bitacora.registro_id ?? undefined,
+      });
+      return await this.bitacoraRepository.save(nuevo);
+    } catch (err: unknown) {
+      throw mapTypeOrmError(err);
+    }
   }
 }

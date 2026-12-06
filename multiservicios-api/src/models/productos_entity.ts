@@ -1,7 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Categoria } from './categorias_entity';
 import { Imagen } from './imagenes_entity';
-import { OneToMany } from 'typeorm';
 
 @Entity('productos')
 export class Producto {
@@ -28,10 +28,10 @@ export class Producto {
 
     @ManyToOne(() => Categoria, categoria => categoria.productos, { nullable: true, onDelete: 'SET NULL' })
     @JoinColumn({ name: 'categoria_id' })
-    categoria!: Categoria;
+    categoria!: Relation<Categoria>;
 
     @OneToMany(() => Imagen, imagen => imagen.producto)
-    imagenes!: Imagen[];
+    imagenes!: Relation<Imagen[]>;
 
     @CreateDateColumn({ name: 'created_at' })
     created_at!: Date;

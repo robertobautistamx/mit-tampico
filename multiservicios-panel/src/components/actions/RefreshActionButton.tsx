@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button, ButtonProps } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import { useAppTranslation as useTranslation } from '../../i18n/translate';
 
 interface RefreshActionButtonProps extends Omit<ButtonProps, 'onClick'> {
   onClick: () => void;
@@ -12,13 +13,19 @@ interface RefreshActionButtonProps extends Omit<ButtonProps, 'onClick'> {
 const RefreshActionButton: React.FC<RefreshActionButtonProps> = ({
   onClick,
   loading = false,
-  label = 'Actualizar',
-  loadingLabel = 'Actualizando...',
+  label,
+  loadingLabel,
   ...props
 }) => {
+  const { t } = useTranslation();
+  const resolvedLabel = label ?? t('common.refresh');
+  const resolvedLoading = loadingLabel ?? t('common.refreshing');
+
   return (
     <Button
       variant="contained"
+      color="success"
+      disableElevation
       startIcon={
         <RefreshIcon
           sx={{
@@ -26,7 +33,7 @@ const RefreshActionButton: React.FC<RefreshActionButtonProps> = ({
             '@keyframes spin': {
               '0%': { transform: 'rotate(0deg)' },
               '100%': { transform: 'rotate(360deg)' },
-            }
+            },
           }}
         />
       }
@@ -34,20 +41,15 @@ const RefreshActionButton: React.FC<RefreshActionButtonProps> = ({
       disabled={loading}
       {...props}
       sx={{
-        textTransform: 'none',
         fontWeight: 700,
         borderRadius: 2,
-        boxShadow: 'none',
         px: 3,
         py: 1,
-        bgcolor: '#10b981', // Verde Esmeralda
-        color: '#fff',
-        '&:hover': { bgcolor: '#059669', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.2)' },
-        '&:disabled': { bgcolor: '#6ee7b7', color: '#ffffff' },
+        color: '#ffffff',
         ...props.sx,
       }}
     >
-      {loading ? loadingLabel : label}
+      {loading ? resolvedLoading : resolvedLabel}
     </Button>
   );
 };

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, ParseIntPipe } from '@nestjs/common';
 import { ProductosService } from './productos.service';
 import { Producto } from '../../models/productos_entity';
 
@@ -12,8 +12,8 @@ export class ProductosController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<Producto | null> {
-    return this.productosService.findOne(Number(id));
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<Producto | null> {
+    return this.productosService.findOne(id);
   }
 
   @Post()
@@ -22,12 +22,15 @@ export class ProductosController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() producto: Partial<Producto>): Promise<Producto | null> {
-    return this.productosService.update(Number(id), producto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() producto: Partial<Producto>,
+  ): Promise<Producto | null> {
+    return this.productosService.update(id, producto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string): Promise<void> {
-    return this.productosService.remove(Number(id));
+  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.productosService.remove(id);
   }
 }
