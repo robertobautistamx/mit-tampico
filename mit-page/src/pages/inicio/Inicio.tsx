@@ -146,41 +146,6 @@ const Inicio: React.FC = () => {
         <Grid container spacing={{ xs: 4.5, lg: 6 }} sx={{ alignItems: 'center' }}>
           {/* Editorial Left Column */}
           <Grid size={{ xs: 12, lg: 6.8 }}>
-            <Box
-              component={motion.div}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: MIT_EASE }}
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 1.5,
-                mb: 2.75,
-                px: 1.75,
-                py: 0.7,
-                borderRadius: '4px',
-                border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                bgcolor: 'rgba(255, 255, 255, 0.03)',
-              }}
-            >
-              <Box
-                aria-hidden="true"
-                sx={{ width: 8, height: 8, borderRadius: '1px', bgcolor: MIT_COLORS.crimsonBright }}
-              />
-              <Typography
-                component="span"
-                sx={{
-                  fontFamily: MIT_FONTS.body,
-                  fontSize: { xs: '0.78rem', sm: '0.84rem' },
-                  fontWeight: 600,
-                  color: MIT_COLORS.textOnDark,
-                  letterSpacing: '0.02em',
-                }}
-              >
-                {t('hero.badge')} · {t('hero.coverageNote')}
-              </Typography>
-            </Box>
-
             <Typography
               component="h1"
               sx={{
