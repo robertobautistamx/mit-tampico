@@ -23,7 +23,7 @@ import NavigateNextRoundedIcon from '@mui/icons-material/NavigateNextRounded';
 import { useAppTranslation } from '../../i18n/translate';
 import Button from '../../components/buttons/Button';
 import { navigateToSection } from '../../utils/navigation';
-import { CONTACT_INFO, MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
+import { CONTACT_INFO, MIT_COLORS, MIT_FONTS, MIT_MOTION, MIT_RADII } from '../../theme/tokens';
 
 const SECTION_IDS = [
   'introduccion',
@@ -123,19 +123,19 @@ const PoliticaPrivacidad: React.FC = () => {
   };
 
   return (
-    <Box sx={{ bgcolor: MIT_COLORS.white, minHeight: '100vh', pb: 10 }}>
+    <Box sx={{ bgcolor: MIT_COLORS.white, flex: 1, pb: 10 }}>
       {/* Clean Architectural Dark Header (No blurred stock image) */}
       <Box
         sx={{
-          bgcolor: MIT_COLORS.navy,
+          bgcolor: MIT_COLORS.navyDeep,
           color: MIT_COLORS.textOnDark,
-          pt: { xs: 13, md: 15 },
-          pb: { xs: 5, md: 7 },
-          borderBottom: `1px solid ${MIT_COLORS.borderDark}`,
-          backgroundImage: 'linear-gradient(160deg, #061E38 0%, #041427 100%)',
+          pt: { xs: 10.5, md: 12.5 },
+          pb: { xs: 4, md: 5.5 },
+          backgroundImage:
+            'radial-gradient(ellipse 65% 60% at 85% 20%, rgba(0, 87, 184, 0.24) 0%, transparent 65%), linear-gradient(138deg, #041427 0%, #072244 55%, #0C3262 100%)',
         }}
       >
-        <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 4, md: 5 } }}>
+        <Container maxWidth="xl" sx={{ px: { xs: 2.25, sm: 4, md: 5 } }}>
           <Breadcrumbs
             separator={
               <NavigateNextRoundedIcon
@@ -144,17 +144,17 @@ const PoliticaPrivacidad: React.FC = () => {
                 aria-hidden="true"
               />
             }
-            sx={{ mb: 3 }}
+            sx={{ mb: 2 }}
           >
             <Link
               href="#inicio"
               underline="hover"
               onClick={(e) => navigateToSection(e, 'inicio')}
-              sx={{ color: MIT_COLORS.textOnDarkMuted, fontSize: '0.86rem' }}
+              sx={{ color: MIT_COLORS.textOnDarkMuted, fontSize: '0.88rem' }}
             >
               {t('privacy.breadcrumbHome')}
             </Link>
-            <Typography sx={{ color: MIT_COLORS.white, fontWeight: 600, fontSize: '0.86rem' }}>
+            <Typography sx={{ color: MIT_COLORS.white, fontWeight: 600, fontSize: '0.88rem' }}>
               {t('privacy.breadcrumbCurrent')}
             </Typography>
           </Breadcrumbs>
@@ -163,10 +163,11 @@ const PoliticaPrivacidad: React.FC = () => {
             component="h1"
             sx={{
               fontFamily: MIT_FONTS.display,
-              fontSize: { xs: '2rem', md: '3rem' },
-              fontWeight: 700,
+              fontSize: { xs: '1.95rem', sm: '2.55rem', md: '3rem' },
+              fontWeight: 800,
+              letterSpacing: '-0.034em',
               color: MIT_COLORS.white,
-              lineHeight: 1.1,
+              lineHeight: 1.08,
             }}
           >
             {t('privacy.heroPre')}{' '}
@@ -199,9 +200,8 @@ const PoliticaPrivacidad: React.FC = () => {
                   display: 'flex',
                   flexDirection: { xs: 'row', lg: 'column' },
                   overflowX: { xs: 'auto', lg: 'visible' },
-                  gap: { xs: 0.75, lg: 0.25 },
+                  gap: { xs: 0.75, lg: 0.5 },
                   pb: { xs: 1.5, lg: 0 },
-                  borderLeft: { lg: `1px solid ${MIT_COLORS.border}` },
                 }}
               >
                 {sections.map((sec) => {
@@ -213,18 +213,10 @@ const PoliticaPrivacidad: React.FC = () => {
                       href={`#${sec.id}`}
                       onClick={(e) => scrollToInternalSection(e, sec.id)}
                       sx={{
-                        py: 1,
+                        py: 1.05,
                         px: 1.75,
                         flexShrink: 0,
-                        borderLeft: {
-                          xs: 'none',
-                          lg: `2px solid ${isActive ? MIT_COLORS.cobalt : 'transparent'}`,
-                        },
-                        borderBottom: {
-                          xs: `2px solid ${isActive ? MIT_COLORS.cobalt : 'transparent'}`,
-                          lg: 'none',
-                        },
-                        ml: { lg: '-1px' },
+                        borderRadius: MIT_RADII.sm,
                         bgcolor: isActive ? MIT_COLORS.cobaltSoft : 'transparent',
                         color: isActive ? MIT_COLORS.cobalt : MIT_COLORS.slate,
                         transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
@@ -273,7 +265,6 @@ const PoliticaPrivacidad: React.FC = () => {
                   sx={{ pl: 2.5, mb: 2, color: MIT_COLORS.slate, maxWidth: '72ch', '& li': { mb: 0.75, lineHeight: 1.65 } }}
                 >
                   <li>{t('privacy.collectChannel1')}</li>
-                  <li>{t('privacy.collectChannel2')}</li>
                   <li>{t('privacy.collectChannel3')}</li>
                 </Box>
                 <Typography sx={bodyTextSx}>{t('privacy.collectFieldsIntro')}</Typography>
@@ -384,9 +375,8 @@ const PoliticaPrivacidad: React.FC = () => {
                   sx={{
                     bgcolor: MIT_COLORS.mineral,
                     border: `1px solid ${MIT_COLORS.border}`,
-                    borderLeft: `3px solid ${MIT_COLORS.cobalt}`,
-                    borderRadius: '4px',
-                    p: 3,
+                    borderRadius: MIT_RADII.sm,
+                    p: 3.5,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 0.75,

@@ -17,7 +17,6 @@
     "@types/node": "^16.18.126",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "exceljs": "^4.4.0",
     "i18next": "^26.7.2",
     "motion": "^15.0.1",
     "react": "^19.2.7",
@@ -28,7 +27,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "node -e \"process.env.GENERATE_SOURCEMAP='false'; process.env.INLINE_RUNTIME_CHUNK='false'; require('react-scripts/scripts/build')\"",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "predeploy": "npm run build",

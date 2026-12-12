@@ -20,13 +20,279 @@ import { AnimatePresence, motion } from 'motion/react';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
+import AcUnitRoundedIcon from '@mui/icons-material/AcUnitRounded';
+import BoltRoundedIcon from '@mui/icons-material/BoltRounded';
+import ComputerRoundedIcon from '@mui/icons-material/ComputerRounded';
 import { useAppTranslation } from '../../i18n/translate';
 import { navItems, NavItem } from './header.data';
 import { isFullPageHash, navigateToSection } from '../../utils/navigation';
 import { MIT_EASE, ScrollProgressBar } from '../motion/Reveal';
-import { CONTACT_INFO, DIVISION_THEMES, MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
+import {
+  CONTACT_INFO,
+  DIVISION_THEMES,
+  DivisionKey,
+  MIT_COLORS,
+  MIT_FONTS,
+  MIT_MOTION,
+  MIT_RADII,
+  MIT_SHADOWS,
+} from '../../theme/tokens';
+
+const DIVISION_MENU_ICONS: Record<DivisionKey, React.ReactNode> = {
+  refrigeracion: <AcUnitRoundedIcon sx={{ fontSize: 18 }} aria-hidden="true" />,
+  electricidad: <BoltRoundedIcon sx={{ fontSize: 18 }} aria-hidden="true" />,
+  sistemas: <ComputerRoundedIcon sx={{ fontSize: 18 }} aria-hidden="true" />,
+};
+
+const FlagIcon: React.FC<{
+  country: 'mx' | 'us';
+  compact?: boolean;
+  surface?: 'dark' | 'light';
+}> = ({ country, compact = false, surface = 'dark' }) => (
+  <Box
+    component="span"
+    aria-hidden="true"
+    sx={{
+      display: 'inline-flex',
+      width: compact ? 16 : 18,
+      height: compact ? 11 : 12,
+      borderRadius: '2px',
+      overflow: 'hidden',
+      flexShrink: 0,
+      boxShadow:
+        surface === 'light'
+          ? '0 0 0 0.5px rgba(6, 30, 56, 0.18)'
+          : '0 0 0 0.5px rgba(255, 255, 255, 0.28)',
+    }}
+  >
+    {country === 'mx' ? (
+      <svg viewBox="0 0 24 16" width="100%" height="100%" style={{ display: 'block' }}>
+        <rect x="0" y="0" width="8" height="16" fill="#006847" />
+        <rect x="8" y="0" width="8" height="16" fill="#FFFFFF" />
+        <rect x="16" y="0" width="8" height="16" fill="#CE1126" />
+        <circle cx="12" cy="7.6" r="1.8" fill="#8C5A2B" />
+        <path
+          d="M10.2,9.2 C11,10.3 13,10.3 13.8,9.2"
+          fill="none"
+          stroke="#006847"
+          strokeWidth="0.9"
+          strokeLinecap="round"
+        />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 24 16" width="100%" height="100%" style={{ display: 'block' }}>
+        <rect x="0" y="0" width="24" height="16" fill="#FFFFFF" />
+        <rect x="0" y="0" width="24" height="1.23" fill="#B22234" />
+        <rect x="0" y="2.46" width="24" height="1.23" fill="#B22234" />
+        <rect x="0" y="4.92" width="24" height="1.23" fill="#B22234" />
+        <rect x="0" y="7.38" width="24" height="1.23" fill="#B22234" />
+        <rect x="0" y="9.85" width="24" height="1.23" fill="#B22234" />
+        <rect x="0" y="12.31" width="24" height="1.23" fill="#B22234" />
+        <rect x="0" y="14.77" width="24" height="1.23" fill="#B22234" />
+        <rect x="0" y="0" width="10.6" height="8.62" fill="#3C3B6E" />
+        <g fill="#FFFFFF">
+          <circle cx="2.1" cy="1.8" r="0.6" />
+          <circle cx="4.6" cy="1.8" r="0.6" />
+          <circle cx="7.1" cy="1.8" r="0.6" />
+          <circle cx="9.2" cy="1.8" r="0.55" />
+          <circle cx="3.3" cy="3.6" r="0.6" />
+          <circle cx="5.8" cy="3.6" r="0.6" />
+          <circle cx="8.2" cy="3.6" r="0.6" />
+          <circle cx="2.1" cy="5.4" r="0.6" />
+          <circle cx="4.6" cy="5.4" r="0.6" />
+          <circle cx="7.1" cy="5.4" r="0.6" />
+          <circle cx="9.2" cy="5.4" r="0.55" />
+          <circle cx="3.3" cy="7.1" r="0.6" />
+          <circle cx="5.8" cy="7.1" r="0.6" />
+          <circle cx="8.2" cy="7.1" r="0.6" />
+        </g>
+      </svg>
+    )}
+  </Box>
+);
+
+const LANGUAGE_OPTIONS = [
+  { code: 'es' as const, country: 'mx' as const, nativeName: 'Español', region: 'MX' },
+  { code: 'en' as const, country: 'us' as const, nativeName: 'English', region: 'US' },
+];
+
+interface LanguageSelectProps {
+  currentLang: 'es' | 'en';
+  groupLabel: string;
+  onSelect: (code: 'es' | 'en') => void;
+  compact?: boolean;
+}
+
+const LanguageSelect: React.FC<LanguageSelectProps> = ({
+  currentLang,
+  groupLabel,
+  onSelect,
+  compact = false,
+}) => {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
+
+  const activeOption =
+    LANGUAGE_OPTIONS.find((opt) => opt.code === currentLang) ?? LANGUAGE_OPTIONS[0];
+
+  return (
+    <Box ref={containerRef} sx={{ position: 'relative' }}>
+      <MuiButton
+        type="button"
+        size="small"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={groupLabel}
+        onClick={() => setOpen((prev) => !prev)}
+        sx={{
+          minWidth: 0,
+          px: compact ? 0.9 : 1.15,
+          py: compact ? 0.65 : 0.72,
+          gap: 0.7,
+          borderRadius: MIT_RADII.xs,
+          bgcolor: open ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+          border: `1px solid ${open ? 'rgba(255, 255, 255, 0.2)' : 'transparent'}`,
+          color: MIT_COLORS.white,
+          fontSize: compact ? '0.78rem' : '0.82rem',
+          fontWeight: 700,
+          lineHeight: 1,
+          transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+          '&:hover': {
+            bgcolor: 'rgba(255, 255, 255, 0.08)',
+          },
+        }}
+      >
+        <FlagIcon country={activeOption.country} compact={compact} />
+        <span>{activeOption.code.toUpperCase()}</span>
+        <KeyboardArrowDownRoundedIcon
+          aria-hidden="true"
+          sx={{
+            fontSize: 16,
+            ml: -0.25,
+            color: MIT_COLORS.textOnDarkMuted,
+            transform: open ? 'rotate(180deg)' : 'none',
+            transition: `transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+          }}
+        />
+      </MuiButton>
+
+      <AnimatePresence>
+        {open && (
+          <Box
+            component={motion.div}
+            role="listbox"
+            aria-label={groupLabel}
+            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: MIT_EASE }}
+            sx={{
+              position: 'absolute',
+              top: '100%',
+              right: 0,
+              pt: 1,
+              zIndex: 1450,
+            }}
+          >
+            <Box
+              sx={{
+                minWidth: 168,
+                p: 0.65,
+                bgcolor: MIT_COLORS.white,
+                border: `1px solid ${MIT_COLORS.border}`,
+                borderRadius: MIT_RADII.sm,
+                boxShadow: MIT_SHADOWS.elevated,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 0.35,
+              }}
+            >
+              {LANGUAGE_OPTIONS.map((option) => {
+                const isSelected = option.code === currentLang;
+                return (
+                  <Box
+                    key={option.code}
+                    component="button"
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      onSelect(option.code);
+                      setOpen(false);
+                    }}
+                    sx={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 1.25,
+                      px: 1.25,
+                      py: 0.95,
+                      border: 0,
+                      borderRadius: MIT_RADII.xs,
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      bgcolor: isSelected ? MIT_COLORS.cobaltSoft : 'transparent',
+                      color: isSelected ? MIT_COLORS.navy : MIT_COLORS.ink,
+                      fontFamily: MIT_FONTS.display,
+                      fontSize: '0.86rem',
+                      fontWeight: isSelected ? 700 : 600,
+                      transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+                      '&:hover': {
+                        bgcolor: isSelected ? MIT_COLORS.cobaltSoft : MIT_COLORS.mineral,
+                      },
+                    }}
+                  >
+                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+                      <FlagIcon country={option.country} surface="light" />
+                      <span>{option.nativeName}</span>
+                    </Box>
+                    {isSelected ? (
+                      <CheckRoundedIcon
+                        aria-hidden="true"
+                        sx={{ fontSize: 16, color: MIT_COLORS.cobalt }}
+                      />
+                    ) : (
+                      <Typography
+                        component="span"
+                        sx={{ fontSize: '0.72rem', fontWeight: 600, color: MIT_COLORS.slate }}
+                      >
+                        {option.region}
+                      </Typography>
+                    )}
+                  </Box>
+                );
+              })}
+            </Box>
+          </Box>
+        )}
+      </AnimatePresence>
+    </Box>
+  );
+};
 
 const Header: React.FC = () => {
   const { t, i18n } = useAppTranslation();
@@ -51,13 +317,13 @@ const Header: React.FC = () => {
 
       if (isFullPageHash(hash)) {
         if (hash === '#acerca') setActiveItem('acerca');
-        else if (hash === '#privacidad') setActiveItem('');
+        else if (hash === '#privacidad' || hash === '#terminos') setActiveItem('');
         else setActiveItem('servicios');
         ticking = false;
         return;
       }
 
-      const sectionIds = ['inicio', 'acerca', 'servicios', 'proyectos', 'contacto'];
+      const sectionIds = ['inicio', 'acerca', 'servicios', 'proyectos', 'preguntas', 'contacto'];
       for (const secId of sectionIds) {
         const el = document.getElementById(secId);
         if (el) {
@@ -128,17 +394,17 @@ const Header: React.FC = () => {
         position="fixed"
         elevation={0}
         sx={{
-          bgcolor: isScrolled ? 'rgba(4, 20, 39, 0.94)' : 'rgba(6, 30, 56, 0.72)',
-          backdropFilter: 'blur(14px)',
-          borderBottom: `1px solid ${isScrolled ? MIT_COLORS.borderDarkStrong : MIT_COLORS.borderDark}`,
+          bgcolor: isScrolled ? 'rgba(4, 20, 39, 0.94)' : 'rgba(6, 30, 56, 0.5)',
+          backdropFilter: 'blur(12px)',
+          borderBottom: `1px solid ${isScrolled ? MIT_COLORS.borderDarkStrong : 'rgba(214, 223, 232, 0.08)'}`,
           transition: `background-color ${MIT_MOTION.base} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.base} ${MIT_MOTION.ease}`,
         }}
       >
-        <Container maxWidth="xl" sx={{ px: { xs: 1.5, sm: 3, md: 5 } }}>
+        <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 3, md: 5 } }}>
           <Toolbar
             disableGutters
             sx={{
-              minHeight: { xs: 64, md: isScrolled ? 68 : 76 },
+              minHeight: { xs: 64, md: isScrolled ? 66 : 78 },
               justifyContent: 'space-between',
               gap: { xs: 1, sm: 2 },
               transition: `min-height ${MIT_MOTION.base} ${MIT_MOTION.ease}`,
@@ -151,26 +417,26 @@ const Header: React.FC = () => {
               sx={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: { xs: 1, sm: 1.5 },
+                gap: { xs: 1, sm: 1.4 },
                 textDecoration: 'none',
                 flexShrink: 0,
               }}
             >
               <Box
                 component="img"
-                src="/Logo-Transparente-Illustrator.png"
+                src={`${process.env.PUBLIC_URL}/Logo.png`}
                 alt={t('header.logoAlt')}
-                width={38}
-                height={42}
-                sx={{ height: { xs: 32, sm: 36, md: 40 }, width: 'auto', objectFit: 'contain' }}
+                width={46}
+                height={46}
+                sx={{ height: { xs: 38, sm: 42, md: 44 }, width: 'auto', objectFit: 'contain' }}
               />
               <Typography
                 component="span"
                 sx={{
                   fontFamily: MIT_FONTS.display,
-                  fontSize: { xs: '0.9rem', sm: '1.04rem', md: '1.12rem' },
-                  fontWeight: 700,
-                  letterSpacing: '0.02em',
+                  fontSize: { xs: '0.94rem', sm: '1.05rem', md: '1.12rem' },
+                  fontWeight: 800,
+                  letterSpacing: '-0.02em',
                   color: MIT_COLORS.white,
                   whiteSpace: 'nowrap',
                 }}
@@ -227,7 +493,7 @@ const Header: React.FC = () => {
                             fontSize: '0.92rem',
                             px: 2,
                             py: 1,
-                            borderRadius: '4px',
+                            borderRadius: MIT_RADII.xs,
                             position: 'relative',
                             '&:hover': {
                               color: MIT_COLORS.white,
@@ -239,15 +505,17 @@ const Header: React.FC = () => {
                           {isActive && (
                             <Box
                               component={motion.span}
-                              layoutId="mit-nav-active-indicator"
+                              layoutId="mit-nav-active-line"
                               transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                              aria-hidden="true"
                               sx={{
                                 position: 'absolute',
                                 bottom: 2,
                                 left: 16,
                                 right: 16,
                                 height: 2,
-                                bgcolor: MIT_COLORS.crimsonBright,
+                                borderRadius: '2px',
+                                bgcolor: MIT_COLORS.cobaltBright,
                               }}
                             />
                           )}
@@ -258,29 +526,32 @@ const Header: React.FC = () => {
                             <Box
                               component={motion.div}
                               role="menu"
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: 8 }}
+                              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, y: 6, scale: 0.98 }}
                               transition={{ duration: 0.2, ease: MIT_EASE }}
                               sx={{
                                 position: 'absolute',
                                 top: '100%',
-                                left: 0,
-                                pt: 1.25,
+                                left: -8,
+                                pt: 1.5,
                                 zIndex: 1400,
                               }}
                             >
                               <Box
                                 sx={{
-                                  minWidth: 315,
+                                  minWidth: 335,
+                                  p: 1,
                                   bgcolor: MIT_COLORS.white,
                                   border: `1px solid ${MIT_COLORS.border}`,
-                                  borderRadius: '4px',
-                                  boxShadow: '0 24px 52px rgba(4, 20, 39, 0.34)',
-                                  overflow: 'hidden',
+                                  borderRadius: MIT_RADII.md,
+                                  boxShadow: MIT_SHADOWS.elevated,
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: 0.5,
                                 }}
                               >
-                                {item.subItems.map((sub, idx) => {
+                                {item.subItems.map((sub) => {
                                   const divTheme = DIVISION_THEMES[sub.division];
                                   return (
                                     <ListItemButton
@@ -290,21 +561,18 @@ const Header: React.FC = () => {
                                       href={`#${sub.id}`}
                                       onClick={(e) => handleLinkClick(e, sub.id)}
                                       sx={{
-                                        py: 1.6,
-                                        px: 2.25,
+                                        py: 1.5,
+                                        px: 1.6,
+                                        borderRadius: MIT_RADII.sm,
                                         display: 'flex',
-                                        alignItems: 'flex-start',
-                                        gap: 1.5,
-                                        borderBottom:
-                                          idx < item.subItems!.length - 1
-                                            ? `1px solid ${MIT_COLORS.border}`
-                                            : 'none',
+                                        alignItems: 'center',
+                                        gap: 1.75,
                                         transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
                                         '&:hover': {
                                           bgcolor: MIT_COLORS.mineral,
                                           '& .sub-arrow': {
                                             opacity: 1,
-                                            transform: 'translate(3px, -3px)',
+                                            transform: 'translate(2px, -2px)',
                                           },
                                         },
                                       }}
@@ -312,13 +580,19 @@ const Header: React.FC = () => {
                                       <Box
                                         aria-hidden="true"
                                         sx={{
-                                          width: 4,
-                                          height: 36,
-                                          bgcolor: divTheme.accent,
+                                          width: 38,
+                                          height: 38,
+                                          borderRadius: MIT_RADII.xs,
+                                          bgcolor: divTheme.softBg,
+                                          color: divTheme.accent,
+                                          display: 'inline-flex',
+                                          alignItems: 'center',
+                                          justifyContent: 'center',
                                           flexShrink: 0,
-                                          mt: 0.25,
                                         }}
-                                      />
+                                      >
+                                        {DIVISION_MENU_ICONS[sub.division]}
+                                      </Box>
                                       <Box sx={{ flex: 1, minWidth: 0 }}>
                                         <Typography
                                           sx={{
@@ -333,9 +607,9 @@ const Header: React.FC = () => {
                                         </Typography>
                                         <Typography
                                           sx={{
-                                            fontSize: '0.78rem',
+                                            fontSize: '0.8rem',
                                             color: MIT_COLORS.slate,
-                                            mt: 0.25,
+                                            mt: 0.2,
                                             lineHeight: 1.4,
                                           }}
                                         >
@@ -349,7 +623,6 @@ const Header: React.FC = () => {
                                           fontSize: 16,
                                           color: divTheme.accent,
                                           opacity: 0.45,
-                                          mt: 0.35,
                                           transition: `opacity ${MIT_MOTION.fast} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
                                         }}
                                       />
@@ -366,46 +639,11 @@ const Header: React.FC = () => {
                 </Box>
 
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <Box
-                    role="group"
-                    aria-label={t('header.languageGroup')}
-                    sx={{
-                      display: 'inline-flex',
-                      border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                      borderRadius: '4px',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {(['es', 'en'] as const).map((lng) => {
-                      const active = currentLang === lng;
-                      return (
-                        <MuiButton
-                          key={lng}
-                          size="small"
-                          aria-pressed={active}
-                          onClick={() => void i18n.changeLanguage(lng)}
-                          sx={{
-                            minWidth: 38,
-                            px: 1.1,
-                            py: 0.55,
-                            borderRadius: 0,
-                            fontSize: '0.74rem',
-                            fontWeight: 700,
-                            color: active ? MIT_COLORS.white : MIT_COLORS.textOnDarkMuted,
-                            bgcolor: active ? MIT_COLORS.cobalt : 'transparent',
-                            '&:hover': {
-                              bgcolor: active
-                                ? MIT_COLORS.cobaltDark
-                                : 'rgba(255, 255, 255, 0.08)',
-                              color: MIT_COLORS.white,
-                            },
-                          }}
-                        >
-                          {lng.toUpperCase()}
-                        </MuiButton>
-                      );
-                    })}
-                  </Box>
+                  <LanguageSelect
+                    currentLang={currentLang}
+                    groupLabel={t('header.languageGroup')}
+                    onSelect={(code) => void i18n.changeLanguage(code)}
+                  />
 
                   <MuiButton
                     component="a"
@@ -415,31 +653,28 @@ const Header: React.FC = () => {
                       position: 'relative',
                       overflow: 'hidden',
                       zIndex: 0,
-                      px: 2.5,
-                      py: 0.9,
-                      borderRadius: '4px',
-                      fontWeight: 600,
+                      px: 2.6,
+                      py: 0.95,
+                      borderRadius: MIT_RADII.sm,
+                      fontWeight: 700,
                       fontSize: '0.9rem',
                       color: MIT_COLORS.white,
                       bgcolor: activeItem === 'contacto' ? MIT_COLORS.crimson : MIT_COLORS.cobalt,
-                      border: `1px solid ${
-                        activeItem === 'contacto' ? MIT_COLORS.crimson : MIT_COLORS.cobalt
-                      }`,
                       '&::before': {
                         content: '""',
                         position: 'absolute',
                         inset: 0,
                         zIndex: -1,
+                        borderRadius: MIT_RADII.sm,
                         bgcolor:
                           activeItem === 'contacto'
                             ? MIT_COLORS.crimsonDark
                             : MIT_COLORS.cobaltDark,
                         transform: 'scaleX(0)',
                         transformOrigin: 'left center',
-                        transition: `transform 280ms ${MIT_MOTION.ease}`,
+                        transition: `transform 300ms ${MIT_MOTION.ease}`,
                       },
                       '&:hover': {
-                        transform: 'translateY(-1px)',
                         '&::before': { transform: 'scaleX(1)' },
                       },
                     }}
@@ -450,40 +685,12 @@ const Header: React.FC = () => {
               </>
             ) : (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box
-                  role="group"
-                  aria-label={t('header.languageGroup')}
-                  sx={{
-                    display: 'inline-flex',
-                    border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                    borderRadius: '4px',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {(['es', 'en'] as const).map((lng) => {
-                    const active = currentLang === lng;
-                    return (
-                      <MuiButton
-                        key={lng}
-                        size="small"
-                        aria-pressed={active}
-                        onClick={() => void i18n.changeLanguage(lng)}
-                        sx={{
-                          minWidth: 34,
-                          px: 0.85,
-                          py: 0.45,
-                          borderRadius: 0,
-                          fontSize: '0.72rem',
-                          fontWeight: 700,
-                          color: active ? MIT_COLORS.white : MIT_COLORS.textOnDarkMuted,
-                          bgcolor: active ? MIT_COLORS.cobalt : 'transparent',
-                        }}
-                      >
-                        {lng.toUpperCase()}
-                      </MuiButton>
-                    );
-                  })}
-                </Box>
+                <LanguageSelect
+                  currentLang={currentLang}
+                  groupLabel={t('header.languageGroup')}
+                  onSelect={(code) => void i18n.changeLanguage(code)}
+                  compact
+                />
 
                 <IconButton
                   onClick={() => setDrawerOpen((prev) => !prev)}
@@ -491,10 +698,14 @@ const Header: React.FC = () => {
                   aria-expanded={drawerOpen}
                   sx={{
                     color: MIT_COLORS.white,
-                    border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                    borderRadius: '4px',
+                    bgcolor: drawerOpen ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+                    borderRadius: MIT_RADII.sm,
                     width: 44,
                     height: 44,
+                    transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+                    '&:hover': {
+                      bgcolor: 'rgba(255, 255, 255, 0.08)',
+                    },
                   }}
                 >
                   {drawerOpen ? <CloseRoundedIcon /> : <MenuRoundedIcon />}
@@ -512,7 +723,7 @@ const Header: React.FC = () => {
         onClose={() => setDrawerOpen(false)}
         sx={{
           '& .MuiDrawer-paper': {
-            width: { xs: '100%', sm: 360 },
+            width: { xs: '100%', sm: 370 },
             maxWidth: '100vw',
             bgcolor: MIT_COLORS.navyDeep,
             color: MIT_COLORS.textOnDark,
@@ -528,23 +739,24 @@ const Header: React.FC = () => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            pb: 2,
+            pb: 2.25,
             borderBottom: `1px solid ${MIT_COLORS.borderDark}`,
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
             <Box
               component="img"
-              src="/Logo-Transparente-Illustrator.png"
+              src={`${process.env.PUBLIC_URL}/Logo.png`}
               alt={t('header.logoAlt')}
-              width={32}
-              height={36}
-              sx={{ height: 34, width: 'auto' }}
+              width={40}
+              height={40}
+              sx={{ height: 40, width: 'auto', objectFit: 'contain' }}
             />
             <Typography
               sx={{
                 fontFamily: MIT_FONTS.display,
-                fontWeight: 700,
+                fontWeight: 800,
+                letterSpacing: '-0.02em',
                 color: MIT_COLORS.white,
                 fontSize: '1.05rem',
               }}
@@ -558,7 +770,7 @@ const Header: React.FC = () => {
             sx={{
               color: MIT_COLORS.textOnDark,
               border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-              borderRadius: '4px',
+              borderRadius: MIT_RADII.sm,
               width: 44,
               height: 44,
             }}
@@ -583,8 +795,12 @@ const Header: React.FC = () => {
                 }}
                 sx={{
                   py: 1.5,
-                  px: 1,
-                  borderBottom: `1px solid ${MIT_COLORS.borderDark}`,
+                  px: 1.5,
+                  borderRadius: MIT_RADII.sm,
+                  mb: 0.5,
+                  color: activeItem === item.id ? MIT_COLORS.white : MIT_COLORS.textOnDarkMuted,
+                  bgcolor:
+                    activeItem === item.id ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
                 }}
               >
                 <ListItemText
@@ -594,8 +810,7 @@ const Header: React.FC = () => {
                       sx: {
                         fontFamily: MIT_FONTS.display,
                         fontWeight: 700,
-                        fontSize: '1.15rem',
-                        color: activeItem === item.id ? MIT_COLORS.cobaltBright : MIT_COLORS.white,
+                        fontSize: '1.08rem',
                       },
                     },
                   }}
@@ -604,7 +819,6 @@ const Header: React.FC = () => {
                   <KeyboardArrowDownRoundedIcon
                     aria-hidden="true"
                     sx={{
-                      color: MIT_COLORS.textOnDarkMuted,
                       transform: mobileServicesOpen ? 'rotate(180deg)' : 'none',
                       transition: `transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
                     }}
@@ -614,15 +828,7 @@ const Header: React.FC = () => {
 
               {item.subItems && (
                 <Collapse in={mobileServicesOpen} timeout="auto" unmountOnExit>
-                  <List
-                    disablePadding
-                    sx={{
-                      pl: 1.5,
-                      py: 0.75,
-                      borderBottom: `1px solid ${MIT_COLORS.borderDark}`,
-                      bgcolor: 'rgba(255,255,255,0.02)',
-                    }}
-                  >
+                  <List disablePadding sx={{ pl: 2, pb: 1.5 }}>
                     {item.subItems.map((sub) => {
                       const divTheme = DIVISION_THEMES[sub.division];
                       return (
@@ -631,11 +837,22 @@ const Header: React.FC = () => {
                           component="a"
                           href={`#${sub.id}`}
                           onClick={(e) => handleLinkClick(e, sub.id)}
-                          sx={{ py: 1.15, px: 1.25, gap: 1.25 }}
+                          sx={{
+                            py: 1.15,
+                            px: 1.5,
+                            borderRadius: MIT_RADII.xs,
+                            gap: 1.5,
+                          }}
                         >
                           <Box
                             aria-hidden="true"
-                            sx={{ width: 3, height: 22, bgcolor: divTheme.accentOnDark, flexShrink: 0 }}
+                            sx={{
+                              width: 7,
+                              height: 7,
+                              borderRadius: '50%',
+                              bgcolor: divTheme.accentOnDark,
+                              flexShrink: 0,
+                            }}
                           />
                           <ListItemText
                             primary={t(sub.labelKey)}
@@ -644,14 +861,14 @@ const Header: React.FC = () => {
                               primary: {
                                 sx: {
                                   fontFamily: MIT_FONTS.display,
-                                  fontSize: '0.96rem',
                                   fontWeight: 600,
-                                  color: MIT_COLORS.textOnDark,
+                                  fontSize: '0.96rem',
+                                  color: MIT_COLORS.white,
                                 },
                               },
                               secondary: {
                                 sx: {
-                                  fontSize: '0.78rem',
+                                  fontSize: '0.8rem',
                                   color: MIT_COLORS.textOnDarkMuted,
                                 },
                               },
@@ -667,53 +884,69 @@ const Header: React.FC = () => {
           ))}
         </List>
 
-        <Box sx={{ pt: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-          <Box
-            sx={{
-              p: 1.75,
-              border: `1px solid ${MIT_COLORS.borderDark}`,
-              borderRadius: '4px',
-              bgcolor: MIT_COLORS.navy,
-            }}
-          >
-            <Typography sx={{ fontSize: '0.76rem', color: MIT_COLORS.textOnDarkMuted, mb: 0.75 }}>
-              {t('header.directLine')}
-            </Typography>
-            <Link
-              href={CONTACT_INFO.phone1Href}
-              underline="none"
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 1,
-                color: MIT_COLORS.white,
-                fontFamily: MIT_FONTS.display,
-                fontWeight: 600,
-                fontSize: '0.98rem',
-              }}
-            >
-              <PhoneOutlinedIcon sx={{ fontSize: 18, color: MIT_COLORS.cobaltBright }} aria-hidden="true" />
-              {CONTACT_INFO.phone1Display}
-            </Link>
-          </Box>
-
+        <Box sx={{ pt: 2.5, borderTop: `1px solid ${MIT_COLORS.borderDark}` }}>
           <MuiButton
-            fullWidth
-            variant="contained"
             component="a"
             href="#contacto"
+            fullWidth
             onClick={(e) => handleLinkClick(e, 'contacto')}
             sx={{
               py: 1.4,
+              borderRadius: MIT_RADII.sm,
               bgcolor: MIT_COLORS.cobalt,
               color: MIT_COLORS.white,
               fontWeight: 700,
-              fontSize: '0.98rem',
+              fontSize: '0.95rem',
+              mb: 2.25,
               '&:hover': { bgcolor: MIT_COLORS.cobaltDark },
             }}
           >
             {t('header.contactCta')}
           </MuiButton>
+
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.85 }}>
+            <Typography
+              sx={{
+                fontSize: '0.76rem',
+                color: MIT_COLORS.textOnDarkMuted,
+                fontWeight: 600,
+              }}
+            >
+              {t('header.directLine')}
+            </Typography>
+            <Link
+              href={CONTACT_INFO.phone1Href}
+              underline="hover"
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 1,
+                color: MIT_COLORS.white,
+                fontSize: '0.92rem',
+                fontWeight: 600,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              <PhoneOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
+              {CONTACT_INFO.phone1Display}
+            </Link>
+            <Link
+              href={CONTACT_INFO.phone2Href}
+              underline="hover"
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 1,
+                color: MIT_COLORS.textOnDarkMuted,
+                fontSize: '0.9rem',
+                fontWeight: 500,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              <PhoneOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
+              {CONTACT_INFO.phone2Display}
+            </Link>
+          </Box>
         </Box>
       </Drawer>
     </>

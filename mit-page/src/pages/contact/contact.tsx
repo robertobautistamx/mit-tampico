@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -10,34 +10,79 @@ import {
   Paper,
   Typography,
 } from '@mui/material';
-import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
-import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
-import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
-import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
 import { useAppTranslation } from '../../i18n/translate';
 import Button from '../../components/buttons/Button';
 import FormTextField from '../../components/form/FormTextField';
+import GeometricAccent from '../../components/visuals/GeometricAccent';
+import SectionTransition from '../../components/visuals/SectionTransition';
 import Reveal, { TextMaskReveal } from '../../components/motion/Reveal';
 import { WhatsAppIcon } from '../../components/icons/SocialIcons';
-import { enviarContacto } from '../../services/contactoService';
+import { CONTACT_LIMITS, enviarContacto } from '../../services/contactoService';
 import { navigateToSection } from '../../utils/navigation';
-import { CONTACT_INFO, MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
+import {
+  CONTACT_INFO,
+  MIT_COLORS,
+  MIT_FONTS,
+  MIT_MOTION,
+  MIT_RADII,
+  MIT_SHADOWS,
+} from '../../theme/tokens';
+
+type ServiceOptionValue = '' | 'refrigeracion' | 'electricidad' | 'sistemas';
 
 const Contact: React.FC = () => {
   const { t } = useAppTranslation();
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    nombre: string;
+    email: string;
+    telefono: string;
+    servicio: ServiceOptionValue;
+    mensaje: string;
+    aceptado: boolean;
+    botcheck: boolean;
+  }>({
     nombre: '',
     email: '',
     telefono: '',
+    servicio: '',
     mensaje: '',
     aceptado: false,
+    botcheck: false,
   });
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const serviceOptions: { value: Exclude<ServiceOptionValue, ''>; label: string }[] = [
+    { value: 'refrigeracion', label: t('header.refrigeracion') },
+    { value: 'electricidad', label: t('header.electricidad') },
+    { value: 'sistemas', label: t('header.sistemas') },
+  ];
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formData.nombre.trim() || !formData.email.trim() || !formData.telefono.trim()) {
+    const trimmedName = formData.nombre.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedPhone = formData.telefono.trim();
+    const trimmedMessage = formData.mensaje.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedPhone) {
+      return;
+    }
+    if (!formData.servicio) {
+      setErrorMessage(t('contact.serviceRequiredError'));
+      setStatus('error');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMessage(t('apiErrors.CONTACT_EMAIL_INVALID'));
+      setStatus('error');
       return;
     }
     if (!formData.aceptado) {
@@ -46,26 +91,43 @@ const Contact: React.FC = () => {
       return;
     }
 
+    const selectedServiceLabel =
+      serviceOptions.find((opt) => opt.value === formData.servicio)?.label ?? formData.servicio;
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setStatus('submitting');
     setErrorMessage('');
 
     try {
-      await enviarContacto({
-        nombre: formData.nombre,
-        email: formData.email,
-        telefono: formData.telefono,
-        mensaje: formData.mensaje,
-      });
+      await enviarContacto(
+        {
+          nombre: trimmedName,
+          email: trimmedEmail,
+          telefono: trimmedPhone,
+          servicio: selectedServiceLabel,
+          mensaje: trimmedMessage.slice(0, CONTACT_LIMITS.mensaje),
+          botcheck: formData.botcheck,
+        },
+        controller.signal,
+      );
 
       setStatus('success');
       setFormData({
         nombre: '',
         email: '',
         telefono: '',
+        servicio: '',
         mensaje: '',
         aceptado: false,
+        botcheck: false,
       });
     } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
       const message = err instanceof Error ? err.message : t('contact.errorFallback');
       setErrorMessage(message);
       setStatus('error');
@@ -77,231 +139,110 @@ const Contact: React.FC = () => {
       component="section"
       id="contacto"
       sx={{
-        py: { xs: 10, md: 14 },
-        background: 'linear-gradient(180deg, #FFFFFF 0%, #EEF3F9 100%)',
+        position: 'relative',
+        overflow: 'hidden',
+        pt: { xs: 6.5, md: 13 },
+        pb: { xs: 9.5, md: 15.5 },
+        bgcolor: MIT_COLORS.mineral,
+        backgroundImage: 'linear-gradient(155deg, #F4F7FB 0%, #EAF1F9 100%)',
         borderTop: `1px solid ${MIT_COLORS.border}`,
         color: MIT_COLORS.ink,
         scrollMarginTop: '76px',
       }}
     >
-      <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 4, md: 5 } }}>
-        <Reveal>
-          <Grid container spacing={{ xs: 5, lg: 7 }} sx={{ alignItems: 'flex-start' }}>
-            {/* Direct Institutional Channels Column */}
-            <Grid size={{ xs: 12, lg: 5.5 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                <Box aria-hidden="true" sx={{ width: 24, height: 2, bgcolor: MIT_COLORS.crimson }} />
-                <Typography
-                  component="span"
-                  sx={{ fontSize: '0.84rem', fontWeight: 600, color: MIT_COLORS.cobalt }}
-                >
-                  {t('contact.badge')}
-                </Typography>
-              </Box>
-
+      <GeometricAccent
+        variant="orbital"
+        strokeColor="rgba(0, 87, 184, 0.08)"
+        accentColor="rgba(0, 87, 184, 0.24)"
+        sx={{ bottom: -120, left: -120, display: { xs: 'none', md: 'block' } }}
+      />
+      <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 1, px: { xs: 2.25, sm: 4, md: 5 } }}>
+        <Grid container spacing={{ xs: 3.5, lg: 8 }} sx={{ alignItems: 'center' }}>
+          {/* Clean Editorial Invitation + Direct WhatsApp CTA (Full Directory Lives in Footer) */}
+          <Grid size={{ xs: 12, lg: 5.2 }}>
+            <Reveal offsetY={22}>
               <Typography
                 component="h2"
                 sx={{
                   fontFamily: MIT_FONTS.display,
-                  fontSize: { xs: '2rem', md: '2.9rem' },
-                  fontWeight: 700,
-                  lineHeight: 1.06,
-                  letterSpacing: '-0.03em',
-                  color: MIT_COLORS.ink,
-                  mb: 4,
+                  fontSize: { xs: '1.95rem', sm: '2.65rem', md: '3.2rem' },
+                  fontWeight: 800,
+                  lineHeight: 1.07,
+                  letterSpacing: '-0.035em',
+                  color: MIT_COLORS.navy,
+                  maxWidth: '17ch',
+                  mb: { xs: 1.75, md: 2.5 },
                   textWrap: 'balance',
                 }}
               >
                 <TextMaskReveal>{t('contact.title')}</TextMaskReveal>
               </Typography>
 
-              <Box
+              <Typography
                 sx={{
-                  borderTop: `1px solid ${MIT_COLORS.borderStrong}`,
-                  display: 'flex',
-                  flexDirection: 'column',
+                  color: MIT_COLORS.slate,
+                  fontSize: { xs: '0.98rem', md: '1.08rem' },
+                  lineHeight: 1.7,
+                  maxWidth: '44ch',
+                  textWrap: 'pretty',
+                  mb: { xs: 2.75, md: 4.25 },
                 }}
               >
-                <Box
-                  sx={{
-                    py: 2.25,
-                    borderBottom: `1px solid ${MIT_COLORS.border}`,
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 2,
-                  }}
-                >
-                  <PhoneOutlinedIcon
-                    aria-hidden="true"
-                    sx={{ color: MIT_COLORS.cobalt, fontSize: 22, mt: 0.25, flexShrink: 0 }}
-                  />
-                  <Box>
-                    <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: MIT_COLORS.slate, mb: 0.5 }}>
-                      {t('footer.phoneLabel')}
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: 1, sm: 2.5 } }}>
-                      <Link
-                        href={CONTACT_INFO.phone1Href}
-                        underline="hover"
-                        sx={{
-                          fontFamily: MIT_FONTS.display,
-                          fontWeight: 600,
-                          fontSize: '1.02rem',
-                          color: MIT_COLORS.ink,
-                          fontVariantNumeric: 'tabular-nums',
-                        }}
-                      >
-                        {CONTACT_INFO.phone1Display}
-                      </Link>
-                      <Link
-                        href={CONTACT_INFO.phone2Href}
-                        underline="hover"
-                        sx={{
-                          fontFamily: MIT_FONTS.display,
-                          fontWeight: 600,
-                          fontSize: '1.02rem',
-                          color: MIT_COLORS.ink,
-                          fontVariantNumeric: 'tabular-nums',
-                        }}
-                      >
-                        {CONTACT_INFO.phone2Display}
-                      </Link>
-                    </Box>
-                  </Box>
-                </Box>
+                {t('contact.badge')}
+              </Typography>
 
-                <Box
-                  sx={{
-                    py: 2.25,
-                    borderBottom: `1px solid ${MIT_COLORS.border}`,
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 2,
-                  }}
-                >
-                  <MailOutlineRoundedIcon
-                    aria-hidden="true"
-                    sx={{ color: MIT_COLORS.cobalt, fontSize: 22, mt: 0.25, flexShrink: 0 }}
-                  />
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: MIT_COLORS.slate, mb: 0.5 }}>
-                      {t('footer.emailLabel')}
-                    </Typography>
-                    <Link
-                      href={`mailto:${CONTACT_INFO.email}`}
-                      underline="hover"
-                      sx={{
-                        fontFamily: MIT_FONTS.body,
-                        fontWeight: 600,
-                        fontSize: '0.98rem',
-                        color: MIT_COLORS.ink,
-                        wordBreak: 'break-word',
-                      }}
-                    >
-                      {CONTACT_INFO.email}
-                    </Link>
-                  </Box>
-                </Box>
+              <Link
+                href={CONTACT_INFO.phone1Wa}
+                target="_blank"
+                rel="noopener noreferrer"
+                underline="none"
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 1.25,
+                  px: 3,
+                  py: { xs: 1.25, md: 1.4 },
+                  borderRadius: MIT_RADII.sm,
+                  bgcolor: MIT_COLORS.navy,
+                  color: MIT_COLORS.white,
+                  fontFamily: MIT_FONTS.display,
+                  fontWeight: 600,
+                  fontSize: '0.94rem',
+                  transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, box-shadow ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+                  '&:hover': {
+                    bgcolor: MIT_COLORS.whatsapp,
+                    boxShadow: MIT_SHADOWS.buttonHover,
+                  },
+                }}
+              >
+                <WhatsAppIcon />
+                <span>{t('contact.whatsAppBtn')}</span>
+              </Link>
+            </Reveal>
+          </Grid>
 
-                <Box
-                  sx={{
-                    py: 2.25,
-                    borderBottom: `1px solid ${MIT_COLORS.border}`,
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 2,
-                  }}
-                >
-                  <ScheduleOutlinedIcon
-                    aria-hidden="true"
-                    sx={{ color: MIT_COLORS.cobalt, fontSize: 22, mt: 0.25, flexShrink: 0 }}
-                  />
-                  <Box>
-                    <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: MIT_COLORS.slate, mb: 0.5 }}>
-                      {t('footer.scheduleLabel')}
-                    </Typography>
-                    <Typography sx={{ fontSize: '0.96rem', color: MIT_COLORS.ink, fontWeight: 500 }}>
-                      {t('footer.scheduleValue')}
-                    </Typography>
-                  </Box>
-                </Box>
-
-                <Box
-                  sx={{
-                    py: 2.25,
-                    borderBottom: `1px solid ${MIT_COLORS.border}`,
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 2,
-                  }}
-                >
-                  <PlaceOutlinedIcon
-                    aria-hidden="true"
-                    sx={{ color: MIT_COLORS.crimson, fontSize: 22, mt: 0.25, flexShrink: 0 }}
-                  />
-                  <Box>
-                    <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: MIT_COLORS.slate, mb: 0.5 }}>
-                      {t('footer.addressLabel')}
-                    </Typography>
-                    <Typography sx={{ fontSize: '0.96rem', color: MIT_COLORS.ink, fontWeight: 500 }}>
-                      {t('footer.addressValue')}
-                    </Typography>
-                  </Box>
-                </Box>
-              </Box>
-
-              <Box sx={{ mt: 3.5 }}>
-                <Link
-                  href={CONTACT_INFO.phone1Wa}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  underline="none"
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 1.25,
-                    px: 2.5,
-                    py: 1.25,
-                    borderRadius: '4px',
-                    bgcolor: MIT_COLORS.navy,
-                    color: MIT_COLORS.white,
-                    fontFamily: MIT_FONTS.display,
-                    fontWeight: 600,
-                    fontSize: '0.92rem',
-                    transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
-                    '&:hover': {
-                      bgcolor: MIT_COLORS.whatsapp,
-                      transform: 'translateY(-1px)',
-                    },
-                  }}
-                >
-                  <WhatsAppIcon />
-                  <span>{t('contact.whatsAppBtn')}</span>
-                </Link>
-              </Box>
-            </Grid>
-
-            {/* Clean Architectural Form Panel */}
-            <Grid size={{ xs: 12, lg: 6.5 }}>
+          {/* Clean White Form Panel */}
+          <Grid size={{ xs: 12, lg: 6.8 }}>
+            <Reveal delayMs={120} offsetY={26}>
               <Paper
                 elevation={0}
                 sx={{
                   bgcolor: MIT_COLORS.white,
                   border: `1px solid ${MIT_COLORS.border}`,
-                  borderTop: `3px solid ${MIT_COLORS.navy}`,
-                  borderRadius: '4px',
-                  p: { xs: 3, sm: 4.5 },
-                  boxShadow: '0 24px 54px -22px rgba(6, 30, 56, 0.16)',
+                  borderRadius: MIT_RADII.md,
+                  p: { xs: 2.5, sm: 4.5, md: 5 },
+                  boxShadow: MIT_SHADOWS.surface,
                 }}
               >
                 <Typography
                   component="h3"
                   sx={{
                     fontFamily: MIT_FONTS.display,
-                    fontSize: '1.3rem',
-                    fontWeight: 700,
-                    color: MIT_COLORS.ink,
-                    mb: 3,
+                    fontSize: { xs: '1.25rem', sm: '1.48rem' },
+                    fontWeight: 800,
+                    letterSpacing: '-0.025em',
+                    color: MIT_COLORS.navy,
+                    mb: { xs: 2.5, md: 3.25 },
                   }}
                 >
                   {t('contact.formHeading')}
@@ -310,16 +251,37 @@ const Contact: React.FC = () => {
                 <Box
                   component="form"
                   onSubmit={handleSubmit}
-                  sx={{ display: 'flex', flexDirection: 'column', gap: 2.25 }}
+                  sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.85, sm: 2.25 } }}
                 >
+                  {/* Anti-spam honeypot field (invisible to real users & screen readers) */}
+                  <Box
+                    component="input"
+                    type="checkbox"
+                    name="botcheck"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    checked={formData.botcheck}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      setFormData({ ...formData, botcheck: e.target.checked })
+                    }
+                    sx={{
+                      position: 'absolute',
+                      left: '-9999px',
+                      width: 1,
+                      height: 1,
+                      opacity: 0,
+                      pointerEvents: 'none',
+                    }}
+                  />
                   <Box aria-live="polite">
                     {status === 'success' && (
-                      <Alert severity="success" sx={{ borderRadius: '4px' }}>
+                      <Alert severity="success" sx={{ borderRadius: MIT_RADII.sm }}>
                         {t('contact.successAlert')}
                       </Alert>
                     )}
                     {status === 'error' && (
-                      <Alert severity="error" sx={{ borderRadius: '4px' }}>
+                      <Alert severity="error" sx={{ borderRadius: MIT_RADII.sm }}>
                         {errorMessage || t('contact.errorFallback')}
                       </Alert>
                     )}
@@ -332,12 +294,13 @@ const Contact: React.FC = () => {
                     placeholder={t('contact.namePlaceholder')}
                     type="text"
                     required
+                    slotProps={{ htmlInput: { maxLength: CONTACT_LIMITS.nombre } }}
                     value={formData.nombre}
                     disabled={status === 'submitting'}
                     onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
                   />
 
-                  <Grid container spacing={2.25}>
+                  <Grid container spacing={{ xs: 1.85, sm: 2.25 }}>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <FormTextField
                         name="email"
@@ -346,7 +309,13 @@ const Contact: React.FC = () => {
                         placeholder={t('contact.emailPlaceholder')}
                         type="email"
                         required
-                        slotProps={{ htmlInput: { spellCheck: false, inputMode: 'email' } }}
+                        slotProps={{
+                          htmlInput: {
+                            spellCheck: false,
+                            inputMode: 'email',
+                            maxLength: CONTACT_LIMITS.email,
+                          },
+                        }}
                         value={formData.email}
                         disabled={status === 'submitting'}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -360,7 +329,12 @@ const Contact: React.FC = () => {
                         placeholder={t('contact.phonePlaceholder')}
                         type="tel"
                         required
-                        slotProps={{ htmlInput: { inputMode: 'tel' } }}
+                        slotProps={{
+                          htmlInput: {
+                            inputMode: 'tel',
+                            maxLength: CONTACT_LIMITS.telefono,
+                          },
+                        }}
                         value={formData.telefono}
                         disabled={status === 'submitting'}
                         onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
@@ -369,12 +343,52 @@ const Contact: React.FC = () => {
                   </Grid>
 
                   <FormTextField
+                    select
+                    name="servicio"
+                    label={t('contact.serviceLabel')}
+                    required
+                    value={formData.servicio}
+                    disabled={status === 'submitting'}
+                    onChange={(e) =>
+                      setFormData({ ...formData, servicio: e.target.value as ServiceOptionValue })
+                    }
+                    slotProps={{
+                      select: {
+                        native: true,
+                      },
+                      inputLabel: {
+                        shrink: true,
+                      },
+                    }}
+                    sx={{
+                      '& select': {
+                        color: formData.servicio ? MIT_COLORS.ink : MIT_COLORS.slateLight,
+                        cursor: 'pointer',
+                      },
+                      '& option': {
+                        color: MIT_COLORS.ink,
+                        backgroundColor: MIT_COLORS.white,
+                      },
+                    }}
+                  >
+                    <option value="" disabled>
+                      {t('contact.servicePlaceholder')}
+                    </option>
+                    {serviceOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </FormTextField>
+
+                  <FormTextField
                     name="mensaje"
                     autoComplete="off"
                     label={t('contact.messageLabel')}
                     placeholder={t('contact.messagePlaceholder')}
                     multiline
-                    minRows={4}
+                    minRows={3}
+                    slotProps={{ htmlInput: { maxLength: CONTACT_LIMITS.mensaje - 60 } }}
                     value={formData.mensaje}
                     disabled={status === 'submitting'}
                     onChange={(e) => setFormData({ ...formData, mensaje: e.target.value })}
@@ -409,6 +423,14 @@ const Contact: React.FC = () => {
                         >
                           {t('contact.privacyLink')}
                         </Link>{' '}
+                        {t('contact.termsConnector')}{' '}
+                        <Link
+                          href="#terminos"
+                          onClick={(e) => navigateToSection(e, 'terminos')}
+                          sx={{ color: MIT_COLORS.cobalt, fontWeight: 600 }}
+                        >
+                          {t('contact.termsLink')}
+                        </Link>{' '}
                         *
                       </Typography>
                     }
@@ -418,16 +440,23 @@ const Contact: React.FC = () => {
                     variant="primary"
                     type="submit"
                     disabled={status === 'submitting'}
-                    sx={{ width: '100%', py: 1.5, mt: 0.5 }}
+                    sx={{ width: '100%', py: { xs: 1.4, sm: 1.55 }, mt: 0.25 }}
                   >
                     {status === 'submitting' ? t('contact.sending') : t('contact.submit')}
                   </Button>
                 </Box>
               </Paper>
-            </Grid>
+            </Reveal>
           </Grid>
-        </Reveal>
+        </Grid>
       </Container>
+      <SectionTransition
+        variant="footerCrown"
+        position="bottom"
+        fill={MIT_COLORS.navyDeep}
+        accentFill="rgba(0, 87, 184, 0.1)"
+        strokeColor="rgba(59, 147, 255, 0.32)"
+      />
     </Box>
   );
 };

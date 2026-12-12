@@ -8,6 +8,7 @@ export const FULL_PAGE_HASHES = new Set([
   '#servicio-electricidad',
   '#electricidad',
   '#privacidad',
+  '#terminos',
 ]);
 
 export function isFullPageHash(hash: string): boolean {

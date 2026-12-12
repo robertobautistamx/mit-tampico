@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button as MuiButton, SxProps, Theme } from '@mui/material';
-import { MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
+import { MIT_COLORS, MIT_FONTS, MIT_MOTION, MIT_RADII, MIT_SHADOWS } from '../../theme/tokens';
 
 export interface AppButtonProps {
   variant?: 'primary' | 'secondary' | 'outline' | 'outlineDark';
@@ -24,7 +24,7 @@ const variantSxMap: Record<NonNullable<AppButtonProps['variant']>, SxProps<Theme
     },
     '&:hover': {
       borderColor: MIT_COLORS.cobaltDark,
-      boxShadow: '0 10px 24px -8px rgba(0, 87, 184, 0.5)',
+      boxShadow: MIT_SHADOWS.buttonHover,
     },
   },
   secondary: {
@@ -36,7 +36,7 @@ const variantSxMap: Record<NonNullable<AppButtonProps['variant']>, SxProps<Theme
     },
     '&:hover': {
       borderColor: MIT_COLORS.crimsonDark,
-      boxShadow: '0 10px 24px -8px rgba(200, 16, 46, 0.45)',
+      boxShadow: MIT_SHADOWS.buttonHover,
     },
   },
   outline: {
@@ -70,28 +70,28 @@ const baseSx: SxProps<Theme> = {
   overflow: 'hidden',
   zIndex: 0,
   px: 3.25,
-  py: 1.35,
+  py: 1.4,
   fontFamily: MIT_FONTS.display,
   fontWeight: 600,
-  borderRadius: '4px',
+  borderRadius: MIT_RADII.sm,
   fontSize: '0.95rem',
-  letterSpacing: '0.01em',
+  letterSpacing: '-0.005em',
   lineHeight: 1.3,
-  transition: `color ${MIT_MOTION.base} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.base} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}, box-shadow ${MIT_MOTION.base} ${MIT_MOTION.ease}`,
+  transition: `color ${MIT_MOTION.base} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.base} ${MIT_MOTION.ease}, box-shadow ${MIT_MOTION.base} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
   '&::before': {
     content: '""',
     position: 'absolute',
     inset: 0,
     zIndex: -1,
+    borderRadius: MIT_RADII.sm,
     transform: 'scaleX(0)',
     transformOrigin: 'left center',
-    transition: `transform 320ms ${MIT_MOTION.ease}`,
+    transition: `transform 340ms ${MIT_MOTION.ease}`,
   },
   '& .MuiButton-endIcon': {
     transition: `transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
   },
   '&:hover': {
-    transform: 'translateY(-1.5px)',
     '&::before': {
       transform: 'scaleX(1)',
     },
@@ -100,7 +100,7 @@ const baseSx: SxProps<Theme> = {
     },
   },
   '&:active': {
-    transform: 'translateY(0) scale(0.985)',
+    transform: 'scale(0.985)',
   },
   '&.Mui-disabled': {
     opacity: 0.55,

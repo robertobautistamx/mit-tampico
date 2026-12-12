@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Container, Grid, IconButton, Typography } from '@mui/material';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined';
 import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined';
 import EngineeringOutlinedIcon from '@mui/icons-material/EngineeringOutlined';
@@ -8,8 +8,9 @@ import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
 import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import { useAppTranslation } from '../../i18n/translate';
-import Reveal, { MIT_EASE, TextMaskReveal } from '../../components/motion/Reveal';
-import { MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
+import GeometricAccent from '../../components/visuals/GeometricAccent';
+import Reveal, { TextMaskReveal } from '../../components/motion/Reveal';
+import { MIT_COLORS, MIT_FONTS, MIT_MOTION, MIT_RADII } from '../../theme/tokens';
 
 const STEP_DURATION_MS = 4800;
 
@@ -20,32 +21,36 @@ const WhyChooseUs: React.FC = () => {
 
   const features = [
     {
-      num: '01',
+      id: 'garantia',
       title: t('whyChooseUs.f1Title'),
       description: t('whyChooseUs.f1Desc'),
-      icon: <VerifiedOutlinedIcon sx={{ fontSize: 26 }} aria-hidden="true" />,
+      icon: <VerifiedOutlinedIcon sx={{ fontSize: 22 }} aria-hidden="true" />,
       accent: MIT_COLORS.cobalt,
+      softBg: MIT_COLORS.cobaltSoft,
     },
     {
-      num: '02',
+      id: 'respuesta',
       title: t('whyChooseUs.f2Title'),
       description: t('whyChooseUs.f2Desc'),
-      icon: <BoltOutlinedIcon sx={{ fontSize: 26 }} aria-hidden="true" />,
+      icon: <BoltOutlinedIcon sx={{ fontSize: 22 }} aria-hidden="true" />,
       accent: MIT_COLORS.crimson,
+      softBg: MIT_COLORS.crimsonSoft,
     },
     {
-      num: '03',
+      id: 'equipo',
       title: t('whyChooseUs.f3Title'),
       description: t('whyChooseUs.f3Desc'),
-      icon: <EngineeringOutlinedIcon sx={{ fontSize: 26 }} aria-hidden="true" />,
+      icon: <EngineeringOutlinedIcon sx={{ fontSize: 22 }} aria-hidden="true" />,
       accent: MIT_COLORS.navy,
+      softBg: MIT_COLORS.navySoft,
     },
     {
-      num: '04',
+      id: 'soporte',
       title: t('whyChooseUs.f4Title'),
       description: t('whyChooseUs.f4Desc'),
-      icon: <SupportAgentOutlinedIcon sx={{ fontSize: 26 }} aria-hidden="true" />,
+      icon: <SupportAgentOutlinedIcon sx={{ fontSize: 22 }} aria-hidden="true" />,
       accent: MIT_COLORS.cobalt,
+      softBg: MIT_COLORS.cobaltSoft,
     },
   ];
 
@@ -57,46 +62,50 @@ const WhyChooseUs: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [isPaused, features.length, activeStep]);
 
-  const current = features[activeStep];
-
   return (
     <Box
       component="section"
       id="por-que-elegirnos"
       sx={{
-        background: 'linear-gradient(180deg, #F5F7FA 0%, #EBF1F8 100%)',
-        py: { xs: 10, md: 14 },
+        position: 'relative',
+        overflow: 'hidden',
+        bgcolor: MIT_COLORS.mineral,
+        backgroundImage: 'linear-gradient(160deg, #F5F8FC 0%, #EDF3FA 100%)',
         borderTop: `1px solid ${MIT_COLORS.border}`,
         borderBottom: `1px solid ${MIT_COLORS.border}`,
+        py: { xs: 6.5, md: 14 },
         color: MIT_COLORS.ink,
       }}
     >
-      <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 4, md: 5 } }}>
+      <GeometricAccent
+        variant="gridNodes"
+        strokeColor="rgba(0, 87, 184, 0.1)"
+        accentColor="rgba(0, 87, 184, 0.28)"
+        sx={{ top: -20, right: -20, display: { xs: 'none', md: 'block' } }}
+      />
+      <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 1, px: { xs: 2.25, sm: 4, md: 5 } }}>
         <Reveal>
-          <Grid
-            container
-            spacing={{ xs: 3, md: 4 }}
-            sx={{ alignItems: 'flex-end', mb: { xs: 5, md: 7 } }}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 2.25,
+              mb: { xs: 4, md: 8.5 },
+            }}
           >
-            <Grid size={{ xs: 12, md: 7 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                <Box aria-hidden="true" sx={{ width: 24, height: 2, bgcolor: MIT_COLORS.crimson }} />
-                <Typography
-                  component="span"
-                  sx={{ fontSize: '0.84rem', fontWeight: 600, color: MIT_COLORS.slate }}
-                >
-                  {t('whyChooseUs.badge')}
-                </Typography>
-              </Box>
+            <Box sx={{ maxWidth: '58ch' }}>
               <Typography
                 component="h2"
                 sx={{
                   fontFamily: MIT_FONTS.display,
-                  fontSize: { xs: '2.15rem', md: '3.25rem' },
-                  fontWeight: 700,
-                  color: MIT_COLORS.ink,
+                  fontSize: { xs: '2.35rem', sm: '3rem', md: '3.6rem' },
+                  fontWeight: 800,
+                  color: MIT_COLORS.navy,
                   lineHeight: 1.04,
-                  letterSpacing: '-0.035em',
+                  letterSpacing: '-0.036em',
+                  mb: 1.75,
                 }}
               >
                 <TextMaskReveal>
@@ -108,114 +117,90 @@ const WhyChooseUs: React.FC = () => {
                   </span>
                 </TextMaskReveal>
               </Typography>
-            </Grid>
-            <Grid size={{ xs: 12, md: 5 }}>
-              <Box
+
+              <Typography
                 sx={{
-                  display: 'flex',
-                  alignItems: 'flex-end',
-                  justifyContent: { md: 'flex-end' },
-                  gap: 2,
+                  color: MIT_COLORS.slate,
+                  fontSize: '1.05rem',
+                  lineHeight: 1.7,
+                  maxWidth: '52ch',
+                  textWrap: 'pretty',
                 }}
               >
-                <Typography
-                  sx={{
-                    color: MIT_COLORS.slate,
-                    fontSize: '1rem',
-                    lineHeight: 1.68,
-                    maxWidth: 420,
-                  }}
-                >
-                  {t('whyChooseUs.subtitle')}
-                </Typography>
-                <IconButton
-                  size="small"
-                  onClick={() => setIsPaused((prev) => !prev)}
-                  aria-label={isPaused ? t('common.playSlideshow') : t('common.pauseSlideshow')}
-                  sx={{
-                    width: 36,
-                    height: 36,
-                    flexShrink: 0,
-                    borderRadius: '4px',
-                    border: `1px solid ${MIT_COLORS.borderStrong}`,
-                    bgcolor: MIT_COLORS.white,
-                    color: MIT_COLORS.ink,
-                    '&:hover': { bgcolor: MIT_COLORS.navy, color: MIT_COLORS.white },
-                  }}
-                >
-                  {isPaused ? (
-                    <PlayArrowRoundedIcon fontSize="small" />
-                  ) : (
-                    <PauseRoundedIcon fontSize="small" />
-                  )}
-                </IconButton>
-              </Box>
-            </Grid>
-          </Grid>
-        </Reveal>
+                {t('whyChooseUs.subtitle')}
+              </Typography>
+            </Box>
 
-        {/* Interactive Living 4-Pillar Architectural Stage */}
-        <Reveal delayMs={80}>
-          <Box
-            sx={{
-              bgcolor: MIT_COLORS.white,
-              border: `1px solid ${MIT_COLORS.border}`,
-              borderRadius: '4px',
-              overflow: 'hidden',
-              boxShadow: '0 20px 50px -24px rgba(6, 30, 56, 0.14)',
-            }}
-          >
-            {/* Top 4-Node Precision Progress Rail */}
-            <Box
-              role="tablist"
-              aria-label={t('whyChooseUs.badge')}
+            <IconButton
+              size="small"
+              onClick={() => setIsPaused((prev) => !prev)}
+              aria-label={isPaused ? t('common.playSlideshow') : t('common.pauseSlideshow')}
               sx={{
-                display: 'grid',
-                gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-                borderBottom: `1px solid ${MIT_COLORS.border}`,
+                width: 38,
+                height: 38,
+                flexShrink: 0,
+                borderRadius: MIT_RADII.xs,
+                border: `1px solid ${MIT_COLORS.borderStrong}`,
+                bgcolor: MIT_COLORS.white,
+                color: MIT_COLORS.navy,
+                transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+                '&:hover': {
+                  bgcolor: MIT_COLORS.navy,
+                  borderColor: MIT_COLORS.navy,
+                  color: MIT_COLORS.white,
+                },
               }}
             >
-              {features.map((item, idx) => {
-                const isActive = idx === activeStep;
-                return (
+              {isPaused ? (
+                <PlayArrowRoundedIcon fontSize="small" />
+              ) : (
+                <PauseRoundedIcon fontSize="small" />
+              )}
+            </IconButton>
+          </Box>
+        </Reveal>
+
+        {/* Open 4-Column Unboxed Editorial Row with Staggered Entrance */}
+        <Grid container spacing={{ xs: 2.75, sm: 4, lg: 5 }}>
+          {features.map((item, idx) => {
+            const isActive = idx === activeStep;
+            return (
+              <Grid key={item.id} size={{ xs: 12, sm: 6, lg: 3 }}>
+                <Reveal delayMs={idx * 90} offsetY={22}>
                   <Box
-                    key={item.num}
                     component="button"
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
+                    aria-pressed={isActive}
                     onClick={() => setActiveStep(idx)}
+                    onMouseEnter={() => setActiveStep(idx)}
                     sx={{
+                      width: '100%',
                       position: 'relative',
-                      p: { xs: 2, md: 2.75 },
                       textAlign: 'left',
                       border: 0,
+                      p: 0,
+                      pt: { xs: 2.25, md: 3.5 },
                       cursor: 'pointer',
-                      bgcolor: isActive ? MIT_COLORS.mineral : MIT_COLORS.white,
-                      borderRight: {
-                        xs: idx % 2 === 0 ? `1px solid ${MIT_COLORS.border}` : 'none',
-                        md: idx < features.length - 1 ? `1px solid ${MIT_COLORS.border}` : 'none',
-                      },
-                      borderBottom: {
-                        xs: idx < 2 ? `1px solid ${MIT_COLORS.border}` : 'none',
-                        md: 'none',
-                      },
-                      transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+                      bgcolor: 'transparent',
+                      borderTop: `1px solid ${MIT_COLORS.borderStrong}`,
+                      opacity: isActive ? 1 : 0.72,
+                      transition: `opacity ${MIT_MOTION.base} ${MIT_MOTION.ease}, transform ${MIT_MOTION.base} ${MIT_MOTION.ease}`,
                       '&:hover': {
-                        bgcolor: MIT_COLORS.mineral,
+                        opacity: 1,
+                        transform: 'translateY(-3px)',
                       },
                     }}
                   >
-                    {/* Animated live progress bar on active tab */}
+                    {/* Live precision progress bar along the top rule */}
                     {isActive && (
                       <Box
                         aria-hidden="true"
                         sx={{
                           position: 'absolute',
-                          top: 0,
+                          top: -1,
                           left: 0,
                           right: 0,
-                          height: 3,
+                          height: 2.5,
                           bgcolor: MIT_COLORS.border,
                           overflow: 'hidden',
                         }}
@@ -238,143 +223,55 @@ const WhyChooseUs: React.FC = () => {
                       </Box>
                     )}
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.25 }}>
-                      <Typography
-                        component="span"
-                        sx={{
-                          fontFamily: MIT_FONTS.display,
-                          fontSize: '0.82rem',
-                          fontWeight: 700,
-                          fontVariantNumeric: 'tabular-nums',
-                          color: isActive ? item.accent : MIT_COLORS.slateLight,
-                        }}
-                      >
-                        {item.num}
-                      </Typography>
-                      <Box
-                        sx={{
-                          color: isActive ? item.accent : MIT_COLORS.slateLight,
-                          display: 'inline-flex',
-                          transition: `color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
-                        }}
-                      >
-                        {item.icon}
-                      </Box>
-                    </Box>
-
-                    <Typography
+                    <Box
                       sx={{
-                        fontFamily: MIT_FONTS.display,
-                        fontSize: { xs: '0.92rem', md: '1rem' },
-                        fontWeight: 700,
-                        color: isActive ? MIT_COLORS.ink : MIT_COLORS.slate,
-                        lineHeight: 1.3,
+                        width: { xs: 38, md: 44 },
+                        height: { xs: 38, md: 44 },
+                        borderRadius: MIT_RADII.sm,
+                        mb: { xs: 1.5, md: 2.75 },
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        bgcolor: isActive ? item.accent : MIT_COLORS.white,
+                        color: isActive ? MIT_COLORS.white : item.accent,
+                        border: `1px solid ${isActive ? item.accent : MIT_COLORS.border}`,
+                        transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
                       }}
                     >
-                      {item.title}
-                    </Typography>
-                  </Box>
-                );
-              })}
-            </Box>
-
-            {/* Active Pillar Spotlight Panel */}
-            <Box
-              sx={{
-                p: { xs: 3, sm: 4.5, md: 5.5 },
-                minHeight: { xs: 190, md: 210 },
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <AnimatePresence mode="wait">
-                <Grid
-                  key={current.num}
-                  component={motion.div}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.32, ease: MIT_EASE }}
-                  container
-                  spacing={{ xs: 3, md: 5 }}
-                  sx={{ alignItems: 'center', width: '100%' }}
-                >
-                  <Grid size={{ xs: 12, md: 3.5 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.25 }}>
-                      <Box
-                        sx={{
-                          width: 60,
-                          height: 60,
-                          borderRadius: '4px',
-                          bgcolor: current.accent,
-                          color: MIT_COLORS.white,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {current.icon}
-                      </Box>
-                      <Box>
-                        <Typography
-                          sx={{
-                            fontSize: '0.76rem',
-                            fontWeight: 700,
-                            color: current.accent,
-                            letterSpacing: '0.06em',
-                            textTransform: 'uppercase',
-                          }}
-                        >
-                          {t('whyChooseUs.stepLabel')} {current.num} / 04
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontFamily: MIT_FONTS.display,
-                            fontSize: { xs: '2.2rem', md: '2.75rem' },
-                            fontWeight: 700,
-                            lineHeight: 1,
-                            color: MIT_COLORS.navy,
-                            fontVariantNumeric: 'tabular-nums',
-                          }}
-                        >
-                          {current.num}
-                        </Typography>
-                      </Box>
+                      {item.icon}
                     </Box>
-                  </Grid>
 
-                  <Grid size={{ xs: 12, md: 8.5 }}>
                     <Typography
                       component="h3"
                       sx={{
                         fontFamily: MIT_FONTS.display,
-                        fontSize: { xs: '1.5rem', md: '2.1rem' },
+                        fontSize: { xs: '1.26rem', md: '1.36rem' },
                         fontWeight: 700,
-                        color: MIT_COLORS.ink,
-                        letterSpacing: '-0.025em',
-                        lineHeight: 1.15,
-                        mb: 1.5,
+                        color: MIT_COLORS.navy,
+                        letterSpacing: '-0.022em',
+                        lineHeight: 1.24,
+                        mb: 1.2,
                       }}
                     >
-                      {current.title}
+                      {item.title}
                     </Typography>
+
                     <Typography
                       sx={{
-                        fontSize: { xs: '1rem', md: '1.14rem' },
+                        fontSize: '0.98rem',
                         color: MIT_COLORS.slate,
-                        lineHeight: 1.68,
-                        maxWidth: 660,
+                        lineHeight: 1.72,
+                        textWrap: 'pretty',
                       }}
                     >
-                      {current.description}
+                      {item.description}
                     </Typography>
-                  </Grid>
-                </Grid>
-              </AnimatePresence>
-            </Box>
-          </Box>
-        </Reveal>
+                  </Box>
+                </Reveal>
+              </Grid>
+            );
+          })}
+        </Grid>
       </Container>
     </Box>
   );

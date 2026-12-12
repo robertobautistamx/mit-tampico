@@ -17,7 +17,7 @@ const FormTextField: React.FC<TextFieldProps> = ({ sx, ...props }) => (
           },
         },
         '& .MuiOutlinedInput-root': {
-          borderRadius: '4px',
+          borderRadius: '10px',
           backgroundColor: MIT_COLORS.white,
           color: MIT_COLORS.ink,
           '& fieldset': {
@@ -25,6 +25,9 @@ const FormTextField: React.FC<TextFieldProps> = ({ sx, ...props }) => (
           },
           '&:hover fieldset': {
             borderColor: MIT_COLORS.navy,
+          },
+          '&.Mui-focused': {
+            boxShadow: '0 0 0 3px rgba(0, 87, 184, 0.12)',
           },
           '&.Mui-focused fieldset': {
             borderColor: MIT_COLORS.cobalt,

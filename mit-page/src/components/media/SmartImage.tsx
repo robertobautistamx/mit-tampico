@@ -37,10 +37,11 @@ const SmartImage: React.FC<SmartImageProps> = ({
     setUseRawFallback(false);
   }, [src]);
 
+  const safeBaseUrl = getImageUrl(src);
   const optimizedUrl = getImageUrl(src, widthHint ? { width: widthHint } : undefined);
-  const resolvedSrc = useRawFallback ? src : optimizedUrl;
+  const resolvedSrc = useRawFallback ? safeBaseUrl : optimizedUrl;
 
-  if (!src || hasError) {
+  if (!resolvedSrc || hasError) {
     const isDark = surface === 'dark';
     return (
       <Box
@@ -82,7 +83,7 @@ const SmartImage: React.FC<SmartImageProps> = ({
       decoding={priority ? 'sync' : 'async'}
       fetchPriority={priority ? 'high' : 'auto'}
       onError={() => {
-        if (!useRawFallback && optimizedUrl !== src) {
+        if (!useRawFallback && safeBaseUrl && optimizedUrl !== safeBaseUrl) {
           setUseRawFallback(true);
         } else {
           setHasError(true);

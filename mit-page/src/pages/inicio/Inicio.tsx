@@ -11,10 +11,20 @@ import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import { useAppTranslation } from '../../i18n/translate';
 import Button from '../../components/buttons/Button';
 import SmartImage from '../../components/media/SmartImage';
+import GeometricAccent from '../../components/visuals/GeometricAccent';
+import SectionTransition from '../../components/visuals/SectionTransition';
 import { MIT_EASE, TextMaskReveal } from '../../components/motion/Reveal';
 import { navigateToSection } from '../../utils/navigation';
 import { useImageGallery } from '../../hooks/useImageGallery';
-import { DIVISION_THEMES, DivisionKey, MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
+import {
+  DIVISION_THEMES,
+  DivisionKey,
+  MIT_COLORS,
+  MIT_FONTS,
+  MIT_MOTION,
+  MIT_RADII,
+  MIT_SHADOWS,
+} from '../../theme/tokens';
 
 interface HeroDivisionItem {
   key: DivisionKey;
@@ -22,8 +32,8 @@ interface HeroDivisionItem {
   preferredImageId: number;
   hash: string;
   titleKey: string;
+  mobileTitleKey?: string;
   shortKey: string;
-  glowColor: string;
   icon: React.ReactNode;
 }
 
@@ -37,7 +47,6 @@ const HERO_DIVISIONS: HeroDivisionItem[] = [
     hash: 'servicio-refrigeracion',
     titleKey: 'services.refTitle',
     shortKey: 'header.refrigeracionShort',
-    glowColor: 'rgba(0, 87, 184, 0.34)',
     icon: <AcUnitRoundedIcon sx={{ fontSize: 18 }} aria-hidden="true" />,
   },
   {
@@ -47,7 +56,6 @@ const HERO_DIVISIONS: HeroDivisionItem[] = [
     hash: 'servicio-electricidad',
     titleKey: 'services.elecTitle',
     shortKey: 'header.electricidadShort',
-    glowColor: 'rgba(200, 16, 46, 0.28)',
     icon: <BoltRoundedIcon sx={{ fontSize: 18 }} aria-hidden="true" />,
   },
   {
@@ -56,8 +64,8 @@ const HERO_DIVISIONS: HeroDivisionItem[] = [
     preferredImageId: 3,
     hash: 'servicio-sistemas',
     titleKey: 'services.sisTitle',
+    mobileTitleKey: 'services.sisTitleShort',
     shortKey: 'header.sistemasShort',
-    glowColor: 'rgba(59, 147, 255, 0.26)',
     icon: <ComputerRoundedIcon sx={{ fontSize: 18 }} aria-hidden="true" />,
   },
 ];
@@ -74,7 +82,7 @@ const Inicio: React.FC = () => {
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const mediaParallaxY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const mediaParallaxY = useTransform(scrollYProgress, [0, 1], [0, 40]);
 
   const slides = useMemo(() => {
     return HERO_DIVISIONS.map((div) => {
@@ -107,75 +115,68 @@ const Inicio: React.FC = () => {
       id="inicio"
       sx={{
         position: 'relative',
-        minHeight: { xs: 'auto', lg: 'calc(100vh - 54px)' },
+        minHeight: { xs: 'auto', lg: '100vh' },
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         bgcolor: MIT_COLORS.navyDeep,
         color: MIT_COLORS.textOnDark,
-        pt: { xs: 11.5, sm: 13, lg: 13.5 },
+        pt: { xs: 11.5, sm: 13.5, lg: 15 },
         pb: 0,
         overflow: 'hidden',
         backgroundImage:
-          'radial-gradient(ellipse 80% 70% at 80% 35%, rgba(0, 87, 184, 0.16) 0%, transparent 65%), linear-gradient(160deg, #061E38 0%, #041427 65%, #071F3A 100%)',
+          'radial-gradient(ellipse 65% 60% at 80% 18%, rgba(0, 87, 184, 0.28) 0%, transparent 64%), linear-gradient(140deg, #041427 0%, #072244 55%, #0B315E 100%)',
       }}
     >
-      {/* Architectural vertical coordinate lines */}
-      <Box
-        aria-hidden="true"
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-          backgroundImage:
-            'linear-gradient(to right, rgba(214, 223, 232, 0.04) 1px, transparent 1px)',
-          backgroundSize: '25% 100%',
-        }}
+      <GeometricAccent
+        variant="arcs"
+        strokeColor="rgba(126, 184, 247, 0.12)"
+        accentColor="rgba(59, 147, 255, 0.42)"
+        sx={{ top: 0, right: 0, opacity: { xs: 0.45, md: 0.9 } }}
       />
-
       <Container
         maxWidth="xl"
         sx={{
           position: 'relative',
           zIndex: 2,
-          px: { xs: 2.5, sm: 4, md: 5 },
+          px: { xs: 2.25, sm: 4, md: 5 },
           my: 'auto',
-          py: { xs: 4, md: 5.5 },
+          pb: { xs: 3.5, md: 6 },
         }}
       >
-        <Grid container spacing={{ xs: 4.5, lg: 6 }} sx={{ alignItems: 'center' }}>
-          {/* Editorial Left Column */}
-          <Grid size={{ xs: 12, lg: 6.8 }}>
+        <Grid container spacing={{ xs: 3.5, md: 5, lg: 7 }} sx={{ alignItems: 'center' }}>
+          {/* Editorial Asymmetric Left Column */}
+          <Grid size={{ xs: 12, lg: 6.6 }}>
             <Typography
               component="h1"
               sx={{
                 fontFamily: MIT_FONTS.display,
                 fontSize: {
-                  xs: 'clamp(2rem, 8.2vw, 2.65rem)',
-                  sm: '3.35rem',
-                  md: '4.1rem',
-                  xl: '4.6rem',
+                  xs: 'clamp(1.95rem, 8.2vw, 2.7rem)',
+                  sm: '3.45rem',
+                  md: '4.35rem',
+                  xl: '5rem',
                 },
-                fontWeight: 700,
-                lineHeight: 1.02,
-                letterSpacing: '-0.038em',
+                fontWeight: 800,
+                lineHeight: 1.04,
+                letterSpacing: '-0.036em',
                 color: MIT_COLORS.white,
                 textWrap: 'balance',
-                maxWidth: '15ch',
-                mb: 3,
+                maxWidth: '14ch',
+                mb: { xs: 2, md: 3 },
               }}
             >
-              <TextMaskReveal immediate delayMs={60}>
+              <TextMaskReveal immediate delayMs={40}>
                 <span>{t('hero.titleMain')}</span>
               </TextMaskReveal>
-              <TextMaskReveal immediate delayMs={160}>
+              <TextMaskReveal immediate delayMs={130}>
                 <Box
                   component="span"
                   sx={{
-                    color: MIT_COLORS.textOnDarkMuted,
-                    fontWeight: 500,
+                    color: '#7EB8F7',
+                    fontWeight: 600,
                     display: 'block',
-                    mt: 0.5,
+                    mt: 0.4,
                   }}
                 >
                   {t('hero.titleHighlight')}
@@ -185,17 +186,19 @@ const Inicio: React.FC = () => {
 
             <Box
               component={motion.div}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.24, ease: MIT_EASE }}
+              transition={{ duration: 0.56, delay: 0.2, ease: MIT_EASE }}
             >
               <Typography
                 sx={{
-                  fontSize: { xs: '1rem', md: '1.14rem' },
+                  fontSize: { xs: '0.96rem', sm: '1.05rem', md: '1.14rem' },
                   color: MIT_COLORS.textOnDarkMuted,
-                  maxWidth: 550,
-                  lineHeight: 1.68,
-                  mb: 4,
+                  maxWidth: '48ch',
+                  lineHeight: { xs: 1.66, md: 1.74 },
+                  letterSpacing: '0.004em',
+                  textWrap: 'pretty',
+                  mb: { xs: 3, md: 4.25 },
                 }}
               >
                 {t('hero.subtitle')}
@@ -205,7 +208,7 @@ const Inicio: React.FC = () => {
                 sx={{
                   display: 'flex',
                   flexDirection: { xs: 'column', sm: 'row' },
-                  gap: 1.75,
+                  gap: { xs: 1.25, sm: 1.75 },
                   alignItems: { xs: 'stretch', sm: 'center' },
                 }}
               >
@@ -214,6 +217,7 @@ const Inicio: React.FC = () => {
                   variant="primary"
                   endIcon={<ArrowForwardRoundedIcon sx={{ fontSize: 18 }} aria-hidden="true" />}
                   onClick={(e) => navigateToSection(e, 'servicios')}
+                  sx={{ py: { xs: 1.25, md: 1.4 } }}
                 >
                   {t('hero.servicesBtn')}
                 </Button>
@@ -221,6 +225,7 @@ const Inicio: React.FC = () => {
                   href="#contacto"
                   variant="outline"
                   onClick={(e) => navigateToSection(e, 'contacto')}
+                  sx={{ py: { xs: 1.25, md: 1.4 } }}
                 >
                   {t('hero.contactBtn')}
                 </Button>
@@ -228,185 +233,164 @@ const Inicio: React.FC = () => {
             </Box>
           </Grid>
 
-          {/* Cinematographic Real-Photo Right Column with Dynamic Glow & Parallax */}
-          <Grid size={{ xs: 12, lg: 5.2 }}>
+          {/* Clean Sculpted Photography Plate Right Column */}
+          <Grid size={{ xs: 12, lg: 5.4 }}>
             <Box
               component={motion.div}
               style={{ y: mediaParallaxY }}
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.72, delay: 0.14, ease: MIT_EASE }}
-              sx={{ position: 'relative' }}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.68, delay: 0.12, ease: MIT_EASE }}
+              sx={{ position: 'relative', maxWidth: { xs: '100%', sm: 580, lg: '100%' }, mx: { sm: 'auto', lg: 0 } }}
             >
-              {/* Ambient dynamic spotlight behind frame matching active division */}
-              <Box
-                aria-hidden="true"
-                sx={{
-                  position: 'absolute',
-                  inset: '-14% -10%',
-                  background: `radial-gradient(circle at 50% 50%, ${activeSlide.glowColor} 0%, transparent 68%)`,
-                  filter: 'blur(28px)',
-                  transition: `background ${MIT_MOTION.slow} ${MIT_MOTION.ease}`,
-                  pointerEvents: 'none',
-                  zIndex: 0,
-                }}
-              />
-
               <Box
                 sx={{
                   position: 'relative',
-                  zIndex: 1,
-                  border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                  bgcolor: MIT_COLORS.navyDeep,
-                  borderRadius: '4px',
+                  aspectRatio: { xs: '16 / 10', sm: '16 / 10', lg: '4 / 3.85' },
+                  width: '100%',
+                  borderRadius: MIT_RADII.md,
                   overflow: 'hidden',
-                  boxShadow: '0 28px 64px -16px rgba(2, 10, 22, 0.72)',
+                  bgcolor: MIT_COLORS.navy,
+                  boxShadow: MIT_SHADOWS.darkStage,
                 }}
               >
-                {/* Top technical color bar reflecting the active division */}
+                <AnimatePresence mode="wait">
+                  <Box
+                    key={activeSlide.key}
+                    component={motion.div}
+                    initial={{ opacity: 0.35, scale: 1.05, clipPath: 'inset(0 0 6% 0 round 14px)' }}
+                    animate={{ opacity: 1, scale: 1, clipPath: 'inset(0 0 0% 0 round 14px)' }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.6, ease: MIT_EASE }}
+                    sx={{ position: 'absolute', inset: 0 }}
+                  >
+                    <SmartImage
+                      src={activeSlide.image?.image_url || ''}
+                      alt={activeSlide.image?.titulo || t(activeSlide.titleKey)}
+                      widthHint={1280}
+                      priority={activeIndex === 0}
+                      surface="dark"
+                    />
+                  </Box>
+                </AnimatePresence>
+
                 <Box
                   aria-hidden="true"
                   sx={{
-                    height: 3,
-                    width: '100%',
-                    bgcolor: activeSlide.theme.accent,
-                    transition: `background-color ${MIT_MOTION.base} ${MIT_MOTION.ease}`,
+                    position: 'absolute',
+                    inset: 0,
+                    background:
+                      'linear-gradient(180deg, rgba(4, 20, 39, 0.02) 52%, rgba(4, 20, 39, 0.88) 100%)',
+                    pointerEvents: 'none',
                   }}
                 />
 
-                <Box
+                <IconButton
+                  size="small"
+                  onClick={() => setIsPaused((prev) => !prev)}
+                  aria-label={isPaused ? t('common.playSlideshow') : t('common.pauseSlideshow')}
                   sx={{
-                    position: 'relative',
-                    aspectRatio: { xs: '16 / 10', sm: '16 / 10', lg: '4 / 4.05' },
-                    width: '100%',
-                    overflow: 'hidden',
-                    bgcolor: MIT_COLORS.navyDeep,
+                    position: 'absolute',
+                    top: 14,
+                    right: 14,
+                    zIndex: 3,
+                    width: 38,
+                    height: 38,
+                    borderRadius: MIT_RADII.sm,
+                    bgcolor: 'rgba(4, 20, 39, 0.72)',
+                    backdropFilter: 'blur(8px)',
+                    color: MIT_COLORS.white,
+                    border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+                    '&:hover': {
+                      bgcolor: MIT_COLORS.navy,
+                      borderColor: MIT_COLORS.white,
+                    },
                   }}
                 >
-                  <AnimatePresence mode="wait">
-                    <Box
-                      key={activeSlide.key}
-                      component={motion.div}
-                      initial={{ opacity: 0, scale: 1.05 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.99 }}
-                      transition={{ duration: 0.65, ease: MIT_EASE }}
-                      sx={{ position: 'absolute', inset: 0 }}
-                    >
-                      <SmartImage
-                        src={activeSlide.image?.image_url || ''}
-                        alt={activeSlide.image?.titulo || t(activeSlide.titleKey)}
-                        widthHint={1280}
-                        priority={activeIndex === 0}
-                        surface="dark"
+                  {isPaused ? (
+                    <PlayArrowRoundedIcon fontSize="small" />
+                  ) : (
+                    <PauseRoundedIcon fontSize="small" />
+                  )}
+                </IconButton>
+
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    p: { xs: 1.75, sm: 2.75 },
+                    zIndex: 2,
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    justifyContent: 'space-between',
+                    gap: 1.5,
+                  }}
+                >
+                  <Box sx={{ minWidth: 0 }}>
+                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.9, mb: 0.45 }}>
+                      <Box
+                        aria-hidden="true"
+                        sx={{
+                          width: 7,
+                          height: 7,
+                          borderRadius: '50%',
+                          bgcolor: activeSlide.theme.accentOnDark,
+                          flexShrink: 0,
+                        }}
                       />
+                      <Typography
+                        sx={{
+                          fontSize: { xs: '0.72rem', sm: '0.78rem' },
+                          fontWeight: 600,
+                          color: MIT_COLORS.textOnDark,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {t(activeSlide.titleKey)}
+                      </Typography>
                     </Box>
-                  </AnimatePresence>
+                    <Typography
+                      sx={{
+                        fontFamily: MIT_FONTS.display,
+                        fontSize: { xs: '0.98rem', sm: '1.2rem' },
+                        fontWeight: 700,
+                        letterSpacing: '-0.02em',
+                        color: MIT_COLORS.white,
+                        lineHeight: 1.24,
+                      }}
+                    >
+                      {activeSlide.image?.titulo || t(activeSlide.titleKey)}
+                    </Typography>
+                  </Box>
 
-                  {/* Minimal bottom legibility scrim only */}
-                  <Box
-                    aria-hidden="true"
+                  <Link
+                    href={`#${activeSlide.hash}`}
+                    onClick={(e) => navigateToSection(e, activeSlide.hash)}
+                    aria-label={`${t('common.exploreService')}: ${t(activeSlide.titleKey)}`}
                     sx={{
-                      position: 'absolute',
-                      inset: 0,
-                      background:
-                        'linear-gradient(180deg, rgba(4, 20, 39, 0.04) 48%, rgba(4, 20, 39, 0.9) 100%)',
-                      pointerEvents: 'none',
-                    }}
-                  />
-
-                  {/* Top-right Pause/Play control */}
-                  <IconButton
-                    size="small"
-                    onClick={() => setIsPaused((prev) => !prev)}
-                    aria-label={isPaused ? t('common.playSlideshow') : t('common.pauseSlideshow')}
-                    sx={{
-                      position: 'absolute',
-                      top: 12,
-                      right: 12,
-                      zIndex: 3,
-                      width: 36,
-                      height: 36,
-                      borderRadius: '4px',
-                      bgcolor: 'rgba(4, 20, 39, 0.76)',
-                      color: MIT_COLORS.white,
-                      border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+                      width: { xs: 36, sm: 42 },
+                      height: { xs: 36, sm: 42 },
+                      flexShrink: 0,
+                      borderRadius: MIT_RADII.sm,
+                      bgcolor: MIT_COLORS.white,
+                      color: MIT_COLORS.navy,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
                       '&:hover': {
-                        bgcolor: MIT_COLORS.navy,
+                        bgcolor: activeSlide.theme.accent,
+                        color: MIT_COLORS.white,
+                        transform: 'translate(2px, -2px)',
                       },
                     }}
                   >
-                    {isPaused ? (
-                      <PlayArrowRoundedIcon fontSize="small" />
-                    ) : (
-                      <PauseRoundedIcon fontSize="small" />
-                    )}
-                  </IconButton>
-
-                  {/* Caption footer inside frame */}
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      p: { xs: 2, sm: 2.5 },
-                      zIndex: 2,
-                      display: 'flex',
-                      alignItems: 'flex-end',
-                      justifyContent: 'space-between',
-                      gap: 2,
-                    }}
-                  >
-                    <Box sx={{ minWidth: 0 }}>
-                      <Typography
-                        sx={{
-                          fontSize: '0.74rem',
-                          fontWeight: 600,
-                          color: activeSlide.theme.accentOnDark,
-                          mb: 0.4,
-                        }}
-                      >
-                        {t('hero.activeWorkLabel')} · {t(activeSlide.titleKey)}
-                      </Typography>
-                      <Typography
-                        sx={{
-                          fontFamily: MIT_FONTS.display,
-                          fontSize: { xs: '1rem', sm: '1.14rem' },
-                          fontWeight: 600,
-                          color: MIT_COLORS.white,
-                          lineHeight: 1.3,
-                        }}
-                      >
-                        {activeSlide.image?.titulo || t(activeSlide.titleKey)}
-                      </Typography>
-                    </Box>
-
-                    <Link
-                      href={`#${activeSlide.hash}`}
-                      onClick={(e) => navigateToSection(e, activeSlide.hash)}
-                      aria-label={`${t('common.exploreService')}: ${t(activeSlide.titleKey)}`}
-                      sx={{
-                        width: 40,
-                        height: 40,
-                        flexShrink: 0,
-                        borderRadius: '4px',
-                        bgcolor: MIT_COLORS.white,
-                        color: MIT_COLORS.navy,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
-                        '&:hover': {
-                          bgcolor: activeSlide.theme.accent,
-                          color: MIT_COLORS.white,
-                          transform: 'translate(2px, -2px)',
-                        },
-                      }}
-                    >
-                      <ArrowOutwardRoundedIcon fontSize="small" aria-hidden="true" />
-                    </Link>
-                  </Box>
+                    <ArrowOutwardRoundedIcon fontSize="small" aria-hidden="true" />
+                  </Link>
                 </Box>
               </Box>
             </Box>
@@ -414,7 +398,7 @@ const Inicio: React.FC = () => {
         </Grid>
       </Container>
 
-      {/* Bottom 3-Division Interactive Architectural Strip with Live Progress Bar */}
+      {/* Open Horizontal 3-Division Editorial Bar (Compact 3-Tab Strip on Mobile, Full Editorial on Desktop) */}
       <Box
         component="nav"
         aria-label={t('hero.divisionsAria')}
@@ -422,168 +406,171 @@ const Inicio: React.FC = () => {
           position: 'relative',
           zIndex: 2,
           borderTop: `1px solid ${MIT_COLORS.borderDark}`,
-          bgcolor: 'rgba(4, 20, 39, 0.82)',
-          backdropFilter: 'blur(8px)',
-          mt: { xs: 2, lg: 0 },
+          bgcolor: 'rgba(4, 20, 39, 0.55)',
         }}
       >
-        <Container maxWidth="xl" sx={{ px: { xs: 0, md: 5 } }}>
-          <Grid container>
+        <Container maxWidth="xl" sx={{ px: { xs: 1.5, sm: 4, md: 5 } }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              gap: { xs: 0.75, md: 3 },
+            }}
+          >
             {slides.map((slide, idx) => {
               const isCurrent = idx === activeIndex;
               return (
-                <Grid
+                <Box
                   key={slide.key}
-                  size={{ xs: 12, md: 4 }}
                   sx={{
-                    borderRight: {
-                      xs: 'none',
-                      md: idx < slides.length - 1 ? `1px solid ${MIT_COLORS.borderDark}` : 'none',
-                    },
-                    borderBottom: {
-                      xs: idx < slides.length - 1 ? `1px solid ${MIT_COLORS.borderDark}` : 'none',
-                      md: 'none',
-                    },
+                    position: 'relative',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    opacity: isCurrent ? 1 : 0.7,
+                    transition: `opacity ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+                    '&:hover': { opacity: 1 },
                   }}
                 >
+                  {isCurrent && (
+                    <Box
+                      aria-hidden="true"
+                      sx={{
+                        position: 'absolute',
+                        top: -1,
+                        left: 0,
+                        right: 0,
+                        height: 2,
+                        bgcolor: 'rgba(255,255,255,0.08)',
+                      }}
+                    >
+                      <motion.div
+                        key={`${activeIndex}-${isPaused ? 'paused' : 'playing'}`}
+                        initial={{ scaleX: isPaused ? 1 : 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{
+                          duration: isPaused ? 0 : SLIDE_DURATION_MS / 1000,
+                          ease: 'linear',
+                        }}
+                        style={{
+                          transformOrigin: '0% 50%',
+                          height: '100%',
+                          width: '100%',
+                          backgroundColor: slide.theme.accentOnDark,
+                        }}
+                      />
+                    </Box>
+                  )}
+
                   <Box
+                    component="button"
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    aria-pressed={isCurrent}
                     sx={{
+                      flex: 1,
+                      minWidth: 0,
+                      textAlign: { xs: 'center', md: 'left' },
                       display: 'flex',
+                      flexDirection: { xs: 'column', md: 'row' },
                       alignItems: 'center',
-                      justifyContent: 'space-between',
-                      bgcolor: isCurrent ? 'rgba(255, 255, 255, 0.05)' : 'transparent',
-                      position: 'relative',
-                      transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+                      justifyContent: { xs: 'center', md: 'flex-start' },
+                      gap: { xs: 0.75, md: 1.75 },
+                      py: { xs: 1.5, md: 2.5 },
+                      px: { xs: 0.5, md: 0 },
+                      pr: { md: 1 },
+                      border: 0,
+                      cursor: 'pointer',
+                      bgcolor: 'transparent',
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: { xs: 32, md: 38 },
+                        height: { xs: 32, md: 38 },
+                        borderRadius: MIT_RADII.xs,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        bgcolor: isCurrent ? slide.theme.accent : 'rgba(255, 255, 255, 0.08)',
+                        color: MIT_COLORS.white,
+                        transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+                      }}
+                    >
+                      {slide.icon}
+                    </Box>
+                    <Box sx={{ minWidth: 0, width: { xs: '100%', md: 'auto' } }}>
+                      <Typography
+                        sx={{
+                          fontFamily: MIT_FONTS.display,
+                          fontWeight: 700,
+                          fontSize: { xs: '0.76rem', sm: '0.86rem', md: '0.98rem' },
+                          letterSpacing: '-0.015em',
+                          color: MIT_COLORS.white,
+                          lineHeight: 1.2,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        <Box component="span" sx={{ display: { xs: 'inline', md: 'none' } }}>
+                          {t(slide.mobileTitleKey ?? slide.titleKey)}
+                        </Box>
+                        <Box component="span" sx={{ display: { xs: 'none', md: 'inline' } }}>
+                          {t(slide.titleKey)}
+                        </Box>
+                      </Typography>
+                      <Typography
+                        sx={{
+                          display: { xs: 'none', md: 'block' },
+                          fontSize: '0.8rem',
+                          color: MIT_COLORS.textOnDarkMuted,
+                          mt: 0.2,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {t(slide.shortKey)}
+                      </Typography>
+                    </Box>
+                  </Box>
+
+                  <Link
+                    href={`#${slide.hash}`}
+                    onClick={(e) => navigateToSection(e, slide.hash)}
+                    aria-label={`${t('common.exploreService')}: ${t(slide.titleKey)}`}
+                    sx={{
+                      display: { xs: 'none', md: 'inline-flex' },
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 36,
+                      height: 36,
+                      borderRadius: MIT_RADII.xs,
+                      color: isCurrent ? slide.theme.accentOnDark : MIT_COLORS.textOnDarkMuted,
+                      flexShrink: 0,
+                      transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
                       '&:hover': {
-                        bgcolor: 'rgba(255, 255, 255, 0.05)',
+                        bgcolor: 'rgba(255,255,255,0.1)',
+                        color: MIT_COLORS.white,
                       },
                     }}
                   >
-                    {/* Live timed progress bar on active division */}
-                    {isCurrent && (
-                      <Box
-                        aria-hidden="true"
-                        sx={{
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          height: 2.5,
-                          bgcolor: 'rgba(255,255,255,0.08)',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <motion.div
-                          key={`${activeIndex}-${isPaused ? 'paused' : 'playing'}`}
-                          initial={{ scaleX: isPaused ? 1 : 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{
-                            duration: isPaused ? 0 : SLIDE_DURATION_MS / 1000,
-                            ease: 'linear',
-                          }}
-                          style={{
-                            transformOrigin: '0% 50%',
-                            height: '100%',
-                            width: '100%',
-                            backgroundColor: slide.theme.accentOnDark,
-                          }}
-                        />
-                      </Box>
-                    )}
-
-                    <Box
-                      component="button"
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      aria-pressed={isCurrent}
-                      sx={{
-                        flex: 1,
-                        minWidth: 0,
-                        textAlign: 'left',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1.75,
-                        pl: { xs: 2.5, md: 3 },
-                        pr: 1.5,
-                        py: { xs: 2, md: 2.3 },
-                        border: 0,
-                        cursor: 'pointer',
-                        bgcolor: 'transparent',
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: '4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                          bgcolor: isCurrent ? slide.theme.accent : 'rgba(255, 255, 255, 0.06)',
-                          color: MIT_COLORS.white,
-                          transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
-                        }}
-                      >
-                        {slide.icon}
-                      </Box>
-                      <Box sx={{ minWidth: 0 }}>
-                        <Typography
-                          sx={{
-                            fontFamily: MIT_FONTS.display,
-                            fontWeight: 600,
-                            fontSize: '0.98rem',
-                            color: MIT_COLORS.white,
-                            lineHeight: 1.25,
-                          }}
-                        >
-                          {t(slide.titleKey)}
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontSize: '0.8rem',
-                            color: MIT_COLORS.textOnDarkMuted,
-                            mt: 0.25,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {t(slide.shortKey)}
-                        </Typography>
-                      </Box>
-                    </Box>
-
-                    <Link
-                      href={`#${slide.hash}`}
-                      onClick={(e) => navigateToSection(e, slide.hash)}
-                      aria-label={`${t('common.exploreService')}: ${t(slide.titleKey)}`}
-                      sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: 40,
-                        height: 40,
-                        mr: { xs: 1.5, md: 2 },
-                        borderRadius: '4px',
-                        color: isCurrent ? slide.theme.accentOnDark : MIT_COLORS.textOnDarkMuted,
-                        flexShrink: 0,
-                        transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
-                        '&:hover': {
-                          bgcolor: 'rgba(255,255,255,0.1)',
-                          color: MIT_COLORS.white,
-                          transform: 'translate(2px, -2px)',
-                        },
-                      }}
-                    >
-                      <ArrowOutwardRoundedIcon sx={{ fontSize: 18 }} aria-hidden="true" />
-                    </Link>
-                  </Box>
-                </Grid>
+                    <ArrowOutwardRoundedIcon sx={{ fontSize: 18 }} aria-hidden="true" />
+                  </Link>
+                </Box>
               );
             })}
-          </Grid>
+          </Box>
         </Container>
+
+        <SectionTransition
+          variant="fluidWave"
+          position="inline"
+          fill={MIT_COLORS.white}
+          sx={{ mt: { xs: 0.5, md: 0.75 } }}
+        />
       </Box>
     </Box>
   );
