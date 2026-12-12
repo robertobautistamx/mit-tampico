@@ -1,15 +1,8 @@
 import React from 'react';
-import BoltRoundedIcon from '@mui/icons-material/BoltRounded';
-import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded';
 import { useAppTranslation } from '../../../i18n/translate';
 import ServiceDetailLayout from '../ServiceDetailLayout';
-import Button from '../../../components/buttons/Button';
 
-interface ServiceElectricidadProps {
-  onOpenCotizador?: () => void;
-}
-
-const ServiceElectricidad: React.FC<ServiceElectricidadProps> = ({ onOpenCotizador }) => {
+const ServiceElectricidad: React.FC = () => {
   const { t } = useAppTranslation();
 
   const items = [
@@ -35,39 +28,6 @@ const ServiceElectricidad: React.FC<ServiceElectricidadProps> = ({ onOpenCotizad
       items={items}
       ctaTitle={t('serviceDetail.electricidad.ctaTitle')}
       ctaDesc={t('serviceDetail.electricidad.ctaDesc')}
-      heroExtra={
-        onOpenCotizador ? (
-          <Button
-            variant="secondary"
-            startIcon={<BoltRoundedIcon aria-hidden="true" />}
-            onClick={onOpenCotizador}
-          >
-            {t('serviceDetail.electricidad.heroQuoteBtn')}
-          </Button>
-        ) : undefined
-      }
-      sectionExtra={
-        onOpenCotizador ? (
-          <Button
-            variant="outlineDark"
-            startIcon={<DescriptionRoundedIcon aria-hidden="true" />}
-            onClick={onOpenCotizador}
-          >
-            {t('serviceDetail.electricidad.excelBtn')}
-          </Button>
-        ) : undefined
-      }
-      ctaExtra={
-        onOpenCotizador ? (
-          <Button
-            variant="secondary"
-            startIcon={<BoltRoundedIcon aria-hidden="true" />}
-            onClick={onOpenCotizador}
-          >
-            {t('serviceDetail.electricidad.quoteWorkBtn')}
-          </Button>
-        ) : undefined
-      }
     />
   );
 };

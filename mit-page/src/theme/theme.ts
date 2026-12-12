@@ -36,32 +36,36 @@ const theme = createTheme({
     fontFamily: MIT_FONTS.body,
     h1: {
       fontFamily: MIT_FONTS.display,
-      fontWeight: 700,
-      letterSpacing: '-0.03em',
-      lineHeight: 1.06,
+      fontWeight: 800,
+      letterSpacing: '-0.036em',
+      lineHeight: 1.04,
+      textWrap: 'balance',
     },
     h2: {
       fontFamily: MIT_FONTS.display,
-      fontWeight: 700,
-      letterSpacing: '-0.025em',
-      lineHeight: 1.12,
+      fontWeight: 800,
+      letterSpacing: '-0.032em',
+      lineHeight: 1.08,
+      textWrap: 'balance',
     },
     h3: {
       fontFamily: MIT_FONTS.display,
       fontWeight: 700,
-      letterSpacing: '-0.02em',
-      lineHeight: 1.18,
+      letterSpacing: '-0.024em',
+      lineHeight: 1.16,
+      textWrap: 'balance',
     },
     h4: {
       fontFamily: MIT_FONTS.display,
       fontWeight: 700,
-      letterSpacing: '-0.015em',
+      letterSpacing: '-0.018em',
       lineHeight: 1.24,
+      textWrap: 'balance',
     },
     h5: {
       fontFamily: MIT_FONTS.display,
-      fontWeight: 600,
-      letterSpacing: '-0.01em',
+      fontWeight: 700,
+      letterSpacing: '-0.014em',
       lineHeight: 1.28,
     },
     h6: {
@@ -72,25 +76,28 @@ const theme = createTheme({
     subtitle1: {
       fontFamily: MIT_FONTS.body,
       fontWeight: 500,
-      lineHeight: 1.6,
+      lineHeight: 1.66,
+      textWrap: 'pretty',
     },
     body1: {
       fontFamily: MIT_FONTS.body,
-      lineHeight: 1.68,
+      lineHeight: 1.72,
+      textWrap: 'pretty',
     },
     body2: {
       fontFamily: MIT_FONTS.body,
-      lineHeight: 1.6,
+      lineHeight: 1.64,
+      textWrap: 'pretty',
     },
     button: {
       fontFamily: MIT_FONTS.display,
       textTransform: 'none',
       fontWeight: 600,
-      letterSpacing: '0.01em',
+      letterSpacing: '-0.005em',
     },
   },
   shape: {
-    borderRadius: 6,
+    borderRadius: 10,
   },
   components: {
     MuiCssBaseline: {
@@ -100,7 +107,6 @@ const theme = createTheme({
         },
         html: {
           scrollBehavior: 'smooth',
-          overflowX: 'clip',
           width: '100%',
           backgroundColor: MIT_COLORS.navyDeep,
         },
@@ -109,14 +115,24 @@ const theme = createTheme({
           backgroundColor: MIT_COLORS.mineral,
           color: MIT_COLORS.ink,
           fontFamily: MIT_FONTS.body,
-          overflowX: 'clip',
           width: '100%',
           WebkitFontSmoothing: 'antialiased',
           MozOsxFontSmoothing: 'grayscale',
         },
-        'a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible': {
+        '::selection': {
+          backgroundColor: MIT_COLORS.cobalt,
+          color: MIT_COLORS.white,
+        },
+        'input, textarea': {
+          caretColor: MIT_COLORS.cobalt,
+        },
+        a: {
+          textUnderlineOffset: '0.2em',
+          textDecorationThickness: '1.5px',
+        },
+        'a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible': {
           outline: `2px solid ${MIT_COLORS.cobaltBright}`,
-          outlineOffset: '2px',
+          outlineOffset: '3px',
         },
         '@media (prefers-reduced-motion: reduce)': {
           html: {
@@ -124,14 +140,14 @@ const theme = createTheme({
           },
         },
         '::-webkit-scrollbar': {
-          width: '9px',
+          width: '8px',
         },
         '::-webkit-scrollbar-track': {
           background: MIT_COLORS.navyDeep,
         },
         '::-webkit-scrollbar-thumb': {
           background: '#274363',
-          borderRadius: '0px',
+          borderRadius: '999px',
         },
         '::-webkit-scrollbar-thumb:hover': {
           background: MIT_COLORS.cobalt,
@@ -144,7 +160,7 @@ const theme = createTheme({
       },
       styleOverrides: {
         root: {
-          borderRadius: 4,
+          borderRadius: 10,
           fontFamily: MIT_FONTS.display,
           fontWeight: 600,
           transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
@@ -161,7 +177,7 @@ const theme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 4,
+          borderRadius: 10,
           backgroundColor: MIT_COLORS.white,
           transition: `border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, box-shadow ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
           '& .MuiOutlinedInput-notchedOutline': {
@@ -169,6 +185,9 @@ const theme = createTheme({
           },
           '&:hover .MuiOutlinedInput-notchedOutline': {
             borderColor: MIT_COLORS.navy,
+          },
+          '&.Mui-focused': {
+            boxShadow: '0 0 0 3px rgba(0, 87, 184, 0.12)',
           },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
             borderColor: MIT_COLORS.cobalt,
@@ -180,14 +199,14 @@ const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          borderRadius: 6,
+          borderRadius: 14,
         },
       },
     },
     MuiChip: {
       styleOverrides: {
         root: {
-          borderRadius: 4,
+          borderRadius: 8,
           fontFamily: MIT_FONTS.body,
         },
       },
@@ -198,7 +217,8 @@ const theme = createTheme({
           backgroundColor: MIT_COLORS.navy,
           fontFamily: MIT_FONTS.body,
           fontSize: '0.78rem',
-          borderRadius: 4,
+          borderRadius: 8,
+          padding: '6px 12px',
         },
       },
     },

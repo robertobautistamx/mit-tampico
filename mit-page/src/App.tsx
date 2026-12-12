@@ -2,14 +2,13 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Box, CircularProgress, Link } from '@mui/material';
 import Header from './components/header/header';
 import Inicio from './pages/inicio/Inicio';
-import CapabilityTicker from './components/marquee/CapabilityTicker';
 import About from './pages/about/about';
 import WhyChooseUs from './pages/whychooseus/WhyChooseUs';
 import Services from './pages/services/services';
 import Projects from './pages/projects/projects';
+import Faq from './pages/faq/Faq';
 import Contact from './pages/contact/contact';
 import Footer from './components/footer/Footer';
-import FaqChatbot from './components/chatbot/FaqChatbot';
 import { isFullPageHash, scrollToSection } from './utils/navigation';
 import { useAppTranslation } from './i18n/translate';
 import { MIT_COLORS } from './theme/tokens';
@@ -22,9 +21,7 @@ const ServiceElectricidad = lazy(
   () => import('./pages/services/electricidad/ServiceElectricidad'),
 );
 const PoliticaPrivacidad = lazy(() => import('./pages/privacidad/PoliticaPrivacidad'));
-const CotizadorElectricidadModal = lazy(
-  () => import('./components/cotizador/CotizadorElectricidadModal'),
-);
+const TerminosCondiciones = lazy(() => import('./pages/terminos/TerminosCondiciones'));
 
 const PageLoader: React.FC = () => (
   <Box
@@ -43,7 +40,6 @@ const PageLoader: React.FC = () => (
 
 function App() {
   const { t } = useAppTranslation();
-  const [isCotizadorOpen, setIsCotizadorOpen] = useState(false);
   const [hash, setHash] = useState(() => {
     const currentHash = window.location.hash;
     if (!currentHash || currentHash === '#inicio') {
@@ -81,6 +77,7 @@ function App() {
     hash === '#servicio-sistemas' || hash === '#sistemas-informaticos' || hash === '#sistemas';
   const isServElec = hash === '#servicio-electricidad' || hash === '#electricidad';
   const isPrivacidad = hash === '#privacidad';
+  const isTerminos = hash === '#terminos';
   const isFullPage = isFullPageHash(hash);
 
   useEffect(() => {
@@ -105,15 +102,22 @@ function App() {
     if (isAboutFull) return <About isFull />;
     if (isServRefrig) return <ServiceRefrigeracion />;
     if (isServSistemas) return <ServiceSistemas />;
-    if (isServElec) {
-      return <ServiceElectricidad onOpenCotizador={() => setIsCotizadorOpen(true)} />;
-    }
+    if (isServElec) return <ServiceElectricidad />;
     if (isPrivacidad) return <PoliticaPrivacidad />;
+    if (isTerminos) return <TerminosCondiciones />;
     return null;
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: MIT_COLORS.mineral }}>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        bgcolor: MIT_COLORS.mineral,
+        overflowX: 'clip',
+      }}
+    >
       <Link
         href="#contenido-principal"
         sx={{
@@ -127,7 +131,7 @@ function App() {
           color: MIT_COLORS.navy,
           fontWeight: 700,
           fontSize: '0.88rem',
-          borderRadius: '4px',
+          borderRadius: '10px',
           border: `2px solid ${MIT_COLORS.cobalt}`,
           textDecoration: 'none',
           '&:focus': {
@@ -140,36 +144,32 @@ function App() {
 
       <Header />
 
-      <Box component="main" id="contenido-principal" tabIndex={-1} sx={{ flex: 1, outline: 'none' }}>
+      <Box
+        component="main"
+        id="contenido-principal"
+        tabIndex={-1}
+        sx={{ flex: 1, display: 'flex', flexDirection: 'column', outline: 'none' }}
+      >
         {isFullPage ? (
           <Suspense fallback={<PageLoader />}>
-            <Box key={hash}>{renderFullPage()}</Box>
+            <Box key={hash} sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              {renderFullPage()}
+            </Box>
           </Suspense>
         ) : (
           <Box key="main-page">
             <Inicio />
-            <CapabilityTicker />
             <About isFull={false} />
             <WhyChooseUs />
             <Services />
             <Projects />
+            <Faq />
             <Contact />
           </Box>
         )}
       </Box>
 
       <Footer />
-
-      {isCotizadorOpen && (
-        <Suspense fallback={null}>
-          <CotizadorElectricidadModal
-            isOpen={isCotizadorOpen}
-            onClose={() => setIsCotizadorOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      <FaqChatbot onOpenCotizador={() => setIsCotizadorOpen(true)} />
     </Box>
   );
 }

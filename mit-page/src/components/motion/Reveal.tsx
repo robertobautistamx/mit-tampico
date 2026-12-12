@@ -3,23 +3,30 @@ import { Box, SxProps, Theme } from '@mui/material';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { MIT_COLORS } from '../../theme/tokens';
 
-export const MIT_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const MIT_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 interface RevealProps {
   children: React.ReactNode;
   delayMs?: number;
   offsetY?: number;
+  scale?: number;
   sx?: SxProps<Theme>;
 }
 
-const Reveal: React.FC<RevealProps> = ({ children, delayMs = 0, offsetY = 18, sx }) => (
+const Reveal: React.FC<RevealProps> = ({
+  children,
+  delayMs = 0,
+  offsetY = 24,
+  scale = 1,
+  sx,
+}) => (
   <Box
     component={motion.div}
-    initial={{ opacity: 0, y: offsetY }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 'some' }}
+    initial={{ opacity: 0, y: offsetY, scale }}
+    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+    viewport={{ once: true, amount: 0.14 }}
     transition={{
-      duration: 0.56,
+      duration: 0.62,
       delay: delayMs / 1000,
       ease: MIT_EASE,
     }}
@@ -44,12 +51,12 @@ export const TextMaskReveal: React.FC<TextMaskRevealProps> = ({
 }) => (
   <Box
     component={motion.span}
-    initial={{ opacity: 0, y: 14 }}
+    initial={{ opacity: 0, y: 20 }}
     animate={immediate ? { opacity: 1, y: 0 } : undefined}
     whileInView={immediate ? undefined : { opacity: 1, y: 0 }}
-    viewport={immediate ? undefined : { once: true, amount: 'some' }}
+    viewport={immediate ? undefined : { once: true, amount: 0.18 }}
     transition={{
-      duration: 0.58,
+      duration: 0.6,
       delay: delayMs / 1000,
       ease: MIT_EASE,
     }}

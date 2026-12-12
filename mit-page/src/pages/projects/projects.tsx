@@ -19,13 +19,25 @@ import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import { useAppTranslation } from '../../i18n/translate';
 import SmartImage from '../../components/media/SmartImage';
+import GeometricAccent from '../../components/visuals/GeometricAccent';
+import SectionTransition from '../../components/visuals/SectionTransition';
 import Reveal, { MIT_EASE, TextMaskReveal } from '../../components/motion/Reveal';
 import { useImageGallery } from '../../hooks/useImageGallery';
 import type { ImageGalleryItem } from '../../interfaces/image_gallery/imageGallery';
-import { DIVISION_THEMES, MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
+import {
+  DIVISION_THEMES,
+  MIT_COLORS,
+  MIT_FONTS,
+  MIT_MOTION,
+  MIT_RADII,
+  MIT_SHADOWS,
+} from '../../theme/tokens';
 
 const ALL_CATEGORY_ID = 'all';
 const STAGE_DURATION_MS = 6000;
+const INITIAL_VISIBLE = 6;
+const LOAD_STEP = 6;
+const MAX_DOTS = 6;
 
 function getCategoryAccent(categoryId?: number): string {
   if (categoryId === 40) return DIVISION_THEMES.electricidad.accentOnDark;
@@ -37,6 +49,7 @@ const Projects: React.FC = () => {
   const { t } = useAppTranslation();
   const { images, loading, error, refetch } = useImageGallery();
   const [activeCategoryId, setActiveCategoryId] = useState<string>(ALL_CATEGORY_ID);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [stageIndex, setStageIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -72,19 +85,28 @@ const Projects: React.FC = () => {
     [images, activeCategoryId],
   );
 
+  const visibleImages = useMemo<ImageGalleryItem[]>(
+    () => filteredImages.slice(0, visibleCount),
+    [filteredImages, visibleCount],
+  );
+
   useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE);
     setStageIndex(0);
   }, [activeCategoryId]);
 
   useEffect(() => {
-    if (isPaused || selectedIndex !== null || filteredImages.length <= 1) return;
+    if (isPaused || selectedIndex !== null || visibleImages.length <= 1) return;
     const timer = window.setInterval(() => {
-      setStageIndex((prev) => (prev + 1) % filteredImages.length);
+      setStageIndex((prev) => (prev + 1) % visibleImages.length);
     }, STAGE_DURATION_MS);
     return () => window.clearInterval(timer);
-  }, [isPaused, selectedIndex, filteredImages.length, stageIndex]);
+  }, [isPaused, selectedIndex, visibleImages.length, stageIndex]);
 
-  const featuredItem = filteredImages[stageIndex] ?? filteredImages[0] ?? null;
+  const featuredItem = visibleImages[stageIndex] ?? visibleImages[0] ?? null;
+  const hasMore = visibleCount < filteredImages.length;
+  const canCollapse = filteredImages.length > INITIAL_VISIBLE && !hasMore;
+  const nextBatchSize = Math.min(LOAD_STEP, filteredImages.length - visibleCount);
 
   const selectedProject =
     selectedIndex !== null && filteredImages[selectedIndex]
@@ -93,6 +115,9 @@ const Projects: React.FC = () => {
 
   useEffect(() => {
     if (selectedIndex === null) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'ArrowRight') {
         setSelectedIndex((prev) =>
@@ -105,8 +130,22 @@ const Projects: React.FC = () => {
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [selectedIndex, filteredImages.length]);
+
+  const darkControlBtnSx = {
+    width: 38,
+    height: 38,
+    borderRadius: MIT_RADII.xs,
+    border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+    color: MIT_COLORS.white,
+    bgcolor: 'rgba(255, 255, 255, 0.04)',
+    transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+    '&:hover': { bgcolor: MIT_COLORS.cobalt, borderColor: MIT_COLORS.cobalt },
+  };
 
   return (
     <>
@@ -115,154 +154,163 @@ const Projects: React.FC = () => {
         id="proyectos"
         sx={{
           position: 'relative',
-          py: { xs: 10, md: 14 },
+          pt: { xs: 9.5, md: 13.5 },
+          pb: { xs: 9.5, md: 13 },
           bgcolor: MIT_COLORS.navyDeep,
-          backgroundImage:
-            'radial-gradient(ellipse 70% 50% at 50% 25%, rgba(0, 87, 184, 0.16) 0%, transparent 70%)',
+          backgroundImage: 'linear-gradient(160deg, #041427 0%, #071F3E 58%, #041427 100%)',
           color: MIT_COLORS.textOnDark,
-          borderTop: `1px solid ${MIT_COLORS.borderDark}`,
-          scrollMarginTop: '76px',
           overflow: 'hidden',
+          scrollMarginTop: '76px',
         }}
       >
+        <SectionTransition
+          variant="horizonArch"
+          position="top"
+          fill="#F4F8FD"
+          accentFill="rgba(59, 147, 255, 0.14)"
+          strokeColor="rgba(126, 184, 247, 0.28)"
+        />
+        <GeometricAccent
+          variant="orbital"
+          strokeColor="rgba(126, 184, 247, 0.1)"
+          accentColor="rgba(59, 147, 255, 0.34)"
+          sx={{ top: -90, right: -90, opacity: { xs: 0.4, md: 0.9 } }}
+        />
         <Container
           maxWidth="xl"
-          sx={{ px: { xs: 2.5, sm: 4, md: 5 }, position: 'relative', zIndex: 2 }}
+          sx={{ px: { xs: 2.25, sm: 4, md: 5 }, position: 'relative', zIndex: 2 }}
         >
           <Reveal>
-            <Grid
-              container
-              spacing={{ xs: 3, md: 4 }}
-              sx={{ alignItems: 'flex-end', mb: { xs: 4.5, md: 6 } }}
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', lg: 'row' },
+                alignItems: { xs: 'flex-start', lg: 'flex-end' },
+                justifyContent: 'space-between',
+                gap: { xs: 2.5, lg: 4 },
+                pb: { xs: 2.5, md: 3 },
+                mb: { xs: 3, md: 4 },
+                borderBottom: `1px solid ${MIT_COLORS.borderDark}`,
+              }}
             >
-              <Grid size={{ xs: 12, lg: 6 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                  <Box
-                    aria-hidden="true"
-                    sx={{ width: 24, height: 2, bgcolor: MIT_COLORS.crimsonBright }}
-                  />
-                  <Typography
-                    component="span"
-                    sx={{ fontSize: '0.84rem', fontWeight: 600, color: MIT_COLORS.textOnDarkMuted }}
-                  >
-                    {t('projects.badge')}
-                  </Typography>
-                </Box>
+              <Box sx={{ minWidth: 0 }}>
                 <Typography
                   component="h2"
                   sx={{
                     fontFamily: MIT_FONTS.display,
-                    fontSize: { xs: '2.15rem', md: '3.35rem' },
-                    fontWeight: 700,
+                    fontSize: { xs: '2.2rem', sm: '2.85rem', md: '3.45rem' },
+                    fontWeight: 800,
                     color: MIT_COLORS.white,
-                    lineHeight: 1.04,
-                    letterSpacing: '-0.035em',
+                    lineHeight: 1.05,
+                    letterSpacing: '-0.036em',
+                    mb: 1.25,
                   }}
                 >
                   <TextMaskReveal>{t('projects.title')}</TextMaskReveal>
                 </Typography>
-              </Grid>
 
-              <Grid size={{ xs: 12, lg: 6 }}>
                 <Typography
                   sx={{
                     color: MIT_COLORS.textOnDarkMuted,
-                    fontSize: '1rem',
-                    lineHeight: 1.68,
-                    maxWidth: 500,
-                    ml: { lg: 'auto' },
+                    fontSize: { xs: '0.96rem', md: '1.02rem' },
+                    lineHeight: 1.6,
+                    letterSpacing: '0.004em',
+                    maxWidth: '64ch',
+                    textWrap: 'pretty',
                   }}
                 >
                   {t('projects.subtitle')}
                 </Typography>
-              </Grid>
-            </Grid>
-          </Reveal>
+              </Box>
 
-          {/* Category Filter Bar with Shared-Layout Spring Pill */}
-          {!error && images.length > 0 && (
-            <Box
-              role="group"
-              aria-label={t('projects.filterAria')}
-              sx={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: 1,
-                pb: 3,
-                mb: 4.5,
-                borderBottom: `1px solid ${MIT_COLORS.borderDark}`,
-              }}
-            >
-              {categoryTabs.map((tab) => {
-                const isSelected = activeCategoryId === tab.id;
-                return (
-                  <MuiButton
-                    key={tab.id}
-                    onClick={() => {
-                      setActiveCategoryId(tab.id);
-                      setSelectedIndex(null);
-                    }}
-                    aria-pressed={isSelected}
-                    sx={{
-                      position: 'relative',
-                      overflow: 'hidden',
-                      px: 2.25,
-                      py: 0.95,
-                      borderRadius: '4px',
-                      fontSize: '0.86rem',
-                      fontWeight: 600,
-                      color: isSelected ? MIT_COLORS.white : MIT_COLORS.textOnDarkMuted,
-                      border: `1px solid ${
-                        isSelected ? MIT_COLORS.cobalt : MIT_COLORS.borderDark
-                      }`,
-                      gap: 1,
-                      '&:hover': {
-                        color: MIT_COLORS.white,
-                        bgcolor: isSelected ? 'transparent' : 'rgba(255, 255, 255, 0.06)',
-                      },
-                    }}
-                  >
-                    {isSelected && (
-                      <Box
-                        component={motion.span}
-                        layoutId="mit-projects-filter-bg"
-                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                        aria-hidden="true"
-                        sx={{
-                          position: 'absolute',
-                          inset: 0,
-                          bgcolor: MIT_COLORS.cobalt,
-                          zIndex: 0,
+              {/* Unified Segmented Category Filter Bar */}
+              {!error && images.length > 0 && (
+                <Box
+                  role="group"
+                  aria-label={t('projects.filterAria')}
+                  sx={{
+                    display: 'inline-flex',
+                    flexWrap: 'wrap',
+                    flexShrink: 0,
+                    gap: 0.5,
+                    p: 0.5,
+                    borderRadius: MIT_RADII.sm,
+                    bgcolor: 'rgba(255, 255, 255, 0.04)',
+                    border: `1px solid ${MIT_COLORS.borderDark}`,
+                  }}
+                >
+                  {categoryTabs.map((tab) => {
+                    const isSelected = activeCategoryId === tab.id;
+                    return (
+                      <MuiButton
+                        key={tab.id}
+                        onClick={() => {
+                          setActiveCategoryId(tab.id);
+                          setSelectedIndex(null);
                         }}
-                      />
-                    )}
-                    <Box component="span" sx={{ position: 'relative', zIndex: 1 }}>
-                      {tab.label}
-                    </Box>
-                    <Box
-                      component="span"
-                      sx={{
-                        position: 'relative',
-                        zIndex: 1,
-                        fontSize: '0.74rem',
-                        fontVariantNumeric: 'tabular-nums',
-                        opacity: isSelected ? 0.92 : 0.7,
-                      }}
-                    >
-                      ({tab.count})
-                    </Box>
-                  </MuiButton>
-                );
-              })}
+                        aria-pressed={isSelected}
+                        sx={{
+                          position: 'relative',
+                          overflow: 'hidden',
+                          px: { xs: 1.5, sm: 2 },
+                          py: 0.85,
+                          borderRadius: MIT_RADII.xs,
+                          fontSize: '0.86rem',
+                          fontWeight: 600,
+                          color: isSelected ? MIT_COLORS.white : MIT_COLORS.textOnDarkMuted,
+                          bgcolor: 'transparent',
+                          gap: 0.85,
+                          whiteSpace: 'nowrap',
+                          '&:hover': {
+                            color: MIT_COLORS.white,
+                            bgcolor: isSelected ? 'transparent' : 'rgba(255, 255, 255, 0.07)',
+                          },
+                        }}
+                      >
+                        {isSelected && (
+                          <Box
+                            component={motion.span}
+                            layoutId="mit-projects-filter-bg"
+                            transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                            aria-hidden="true"
+                            sx={{
+                              position: 'absolute',
+                              inset: 0,
+                              borderRadius: MIT_RADII.xs,
+                              bgcolor: MIT_COLORS.cobalt,
+                              zIndex: 0,
+                            }}
+                          />
+                        )}
+                        <Box component="span" sx={{ position: 'relative', zIndex: 1 }}>
+                          {tab.label}
+                        </Box>
+                        <Box
+                          component="span"
+                          sx={{
+                            position: 'relative',
+                            zIndex: 1,
+                            fontSize: '0.75rem',
+                            fontVariantNumeric: 'tabular-nums',
+                            opacity: isSelected ? 0.92 : 0.65,
+                          }}
+                        >
+                          ({tab.count})
+                        </Box>
+                      </MuiButton>
+                    );
+                  })}
+                </Box>
+              )}
             </Box>
-          )}
+          </Reveal>
 
           {loading && (
             <Skeleton
               variant="rectangular"
               sx={{
                 bgcolor: 'rgba(255,255,255,0.08)',
-                borderRadius: '4px',
+                borderRadius: MIT_RADII.md,
                 aspectRatio: '16 / 9',
                 width: '100%',
                 height: 'auto',
@@ -272,7 +320,7 @@ const Projects: React.FC = () => {
 
           {!loading && error && (
             <Box sx={{ maxWidth: 480, mx: 'auto', textAlign: 'center', py: 4 }}>
-              <Alert severity="error" sx={{ mb: 2 }}>
+              <Alert severity="error" sx={{ mb: 2, borderRadius: MIT_RADII.sm }}>
                 {error}
               </Alert>
               <MuiButton variant="outlined" color="error" onClick={refetch}>
@@ -283,151 +331,148 @@ const Projects: React.FC = () => {
 
           {!loading && !error && filteredImages.length > 0 && featuredItem && (
             <Reveal delayMs={40}>
-              {/* Single-Stage Cinematographic Showcase (Zero Duplicate Photos) */}
-              <Box
-                sx={{
-                  borderRadius: '4px',
-                  overflow: 'hidden',
-                  border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                  bgcolor: MIT_COLORS.navy,
-                  boxShadow: '0 28px 64px -20px rgba(0, 0, 0, 0.65)',
-                }}
-              >
-                <Grid container>
-                  <Grid size={{ xs: 12, lg: 7.5 }}>
-                    <Box
-                      sx={{
-                        position: 'relative',
-                        aspectRatio: { xs: '16 / 10', lg: '16 / 10' },
-                        width: '100%',
-                        overflow: 'hidden',
-                        bgcolor: MIT_COLORS.navyDeep,
-                      }}
-                    >
-                      <AnimatePresence mode="wait">
-                        <Box
-                          key={featuredItem.id}
-                          component={motion.div}
-                          initial={{ opacity: 0, scale: 1.04 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.45, ease: MIT_EASE }}
-                          onClick={() => setSelectedIndex(stageIndex)}
-                          sx={{ position: 'absolute', inset: 0, cursor: 'pointer' }}
-                        >
-                          <SmartImage
-                            src={featuredItem.image_url}
-                            alt={featuredItem.titulo}
-                            widthHint={1400}
-                            surface="dark"
-                          />
-                        </Box>
-                      </AnimatePresence>
-
-                      <IconButton
-                        onClick={() => setSelectedIndex(stageIndex)}
-                        aria-label={t('projects.inspectWork')}
-                        sx={{
-                          position: 'absolute',
-                          bottom: 14,
-                          right: 14,
-                          zIndex: 2,
-                          width: 40,
-                          height: 40,
-                          borderRadius: '4px',
-                          bgcolor: 'rgba(4, 20, 39, 0.78)',
-                          border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                          color: MIT_COLORS.white,
-                          '&:hover': { bgcolor: MIT_COLORS.cobalt, borderColor: MIT_COLORS.cobalt },
-                        }}
-                      >
-                        <OpenInFullRoundedIcon fontSize="small" />
-                      </IconButton>
-                    </Box>
-                  </Grid>
-
-                  <Grid
-                    size={{ xs: 12, lg: 4.5 }}
+              {/* Open Asymmetric Spotlight Stage (Zero Duplicate Photos, Zero Box Wrapper) */}
+              <Grid container spacing={{ xs: 3, lg: 5.5 }} sx={{ alignItems: 'center' }}>
+                <Grid size={{ xs: 12, lg: 6.4 }}>
+                  <Box
                     sx={{
-                      p: { xs: 3, md: 4.5 },
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      borderLeft: { lg: `1px solid ${MIT_COLORS.borderDark}` },
+                      position: 'relative',
+                      aspectRatio: '16 / 10',
+                      width: '100%',
+                      maxWidth: { lg: 640 },
+                      borderRadius: MIT_RADII.md,
+                      overflow: 'hidden',
+                      bgcolor: MIT_COLORS.navy,
+                      boxShadow: MIT_SHADOWS.darkStage,
                     }}
                   >
                     <AnimatePresence mode="wait">
                       <Box
                         key={featuredItem.id}
                         component={motion.div}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.3, ease: MIT_EASE }}
+                        initial={{ opacity: 0.35, scale: 1.05, clipPath: 'inset(0 0 6% 0 round 14px)' }}
+                        animate={{ opacity: 1, scale: 1, clipPath: 'inset(0 0 0% 0 round 14px)' }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.52, ease: MIT_EASE }}
+                        onClick={() => setSelectedIndex(stageIndex)}
+                        sx={{ position: 'absolute', inset: 0, cursor: 'pointer' }}
                       >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 2 }}>
+                        <SmartImage
+                          src={featuredItem.image_url}
+                          alt={featuredItem.titulo}
+                          widthHint={1400}
+                          surface="dark"
+                        />
+                      </Box>
+                    </AnimatePresence>
+
+                    <IconButton
+                      onClick={() => setSelectedIndex(stageIndex)}
+                      aria-label={t('projects.inspectWork')}
+                      sx={{
+                        position: 'absolute',
+                        bottom: 16,
+                        right: 16,
+                        zIndex: 2,
+                        width: 40,
+                        height: 40,
+                        borderRadius: MIT_RADII.sm,
+                        bgcolor: 'rgba(4, 20, 39, 0.78)',
+                        backdropFilter: 'blur(8px)',
+                        border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+                        color: MIT_COLORS.white,
+                        '&:hover': { bgcolor: MIT_COLORS.cobalt, borderColor: MIT_COLORS.cobalt },
+                      }}
+                    >
+                      <OpenInFullRoundedIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                </Grid>
+
+                <Grid
+                  size={{ xs: 12, lg: 5.6 }}
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: 3.25,
+                  }}
+                >
+                  <AnimatePresence mode="wait">
+                    <Box
+                      key={featuredItem.id}
+                      component={motion.div}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.3, ease: MIT_EASE }}
+                    >
+                      {featuredItem.categoria && (
+                        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, mb: 2 }}>
                           <Box
                             aria-hidden="true"
                             sx={{
-                              width: 20,
-                              height: 2,
-                              bgcolor: getCategoryAccent(featuredItem.categoria?.id),
+                              width: 7,
+                              height: 7,
+                              borderRadius: '50%',
+                              bgcolor: getCategoryAccent(featuredItem.categoria.id),
+                              flexShrink: 0,
                             }}
                           />
                           <Typography
                             component="span"
                             sx={{
-                              fontSize: '0.78rem',
+                              fontSize: '0.82rem',
                               fontWeight: 600,
-                              color: getCategoryAccent(featuredItem.categoria?.id),
+                              color: getCategoryAccent(featuredItem.categoria.id),
                             }}
                           >
-                            {t('projects.featuredLabel')}
-                            {featuredItem.categoria ? ` · ${featuredItem.categoria.nombre}` : ''}
+                            {featuredItem.categoria.nombre}
                           </Typography>
                         </Box>
+                      )}
 
-                        <Typography
-                          component="h3"
-                          sx={{
-                            fontFamily: MIT_FONTS.display,
-                            fontSize: { xs: '1.5rem', md: '2.05rem' },
-                            fontWeight: 700,
-                            color: MIT_COLORS.white,
-                            lineHeight: 1.14,
-                            letterSpacing: '-0.025em',
-                            mb: 2,
-                          }}
-                        >
-                          {featuredItem.titulo}
-                        </Typography>
+                      <Typography
+                        component="h3"
+                        sx={{
+                          fontFamily: MIT_FONTS.display,
+                          fontSize: { xs: '1.7rem', md: '2.3rem' },
+                          fontWeight: 800,
+                          color: MIT_COLORS.white,
+                          lineHeight: 1.12,
+                          letterSpacing: '-0.03em',
+                          mb: 2,
+                        }}
+                      >
+                        {featuredItem.titulo}
+                      </Typography>
 
-                        <Typography
-                          sx={{
-                            color: MIT_COLORS.textOnDarkMuted,
-                            lineHeight: 1.72,
-                            fontSize: '0.96rem',
-                          }}
-                        >
-                          {featuredItem.descripcion || t('projects.noDescription')}
-                        </Typography>
-                      </Box>
-                    </AnimatePresence>
+                      <Typography
+                        sx={{
+                          color: MIT_COLORS.textOnDarkMuted,
+                          lineHeight: 1.74,
+                          letterSpacing: '0.004em',
+                          fontSize: '1rem',
+                          maxWidth: '46ch',
+                          textWrap: 'pretty',
+                        }}
+                      >
+                        {featuredItem.descripcion || t('projects.noDescription')}
+                      </Typography>
+                    </Box>
+                  </AnimatePresence>
 
-                    <Box
-                      sx={{
-                        mt: 4,
-                        pt: 2.5,
-                        borderTop: `1px solid ${MIT_COLORS.borderDark}`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 2,
-                      }}
-                    >
-                      {/* Capsule-morph dots */}
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 2,
+                    }}
+                  >
+                    {visibleImages.length <= MAX_DOTS ? (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
-                        {filteredImages.map((img, idx) => {
+                        {visibleImages.map((img, idx) => {
                           const isCurrent = idx === stageIndex;
                           return (
                             <Box
@@ -441,8 +486,8 @@ const Projects: React.FC = () => {
                                 border: 0,
                                 cursor: 'pointer',
                                 height: 6,
-                                width: isCurrent ? 24 : 7,
-                                borderRadius: '3px',
+                                width: isCurrent ? 26 : 6,
+                                borderRadius: MIT_RADII.pill,
                                 bgcolor: isCurrent
                                   ? MIT_COLORS.cobaltBright
                                   : 'rgba(214, 223, 232, 0.28)',
@@ -452,179 +497,238 @@ const Projects: React.FC = () => {
                           );
                         })}
                       </Box>
+                    ) : (
+                      <Typography
+                        sx={{
+                          fontFamily: MIT_FONTS.display,
+                          fontSize: '0.88rem',
+                          fontWeight: 700,
+                          color: MIT_COLORS.textOnDarkMuted,
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        <Box component="span" sx={{ color: MIT_COLORS.white }}>
+                          {String(stageIndex + 1).padStart(2, '0')}
+                        </Box>{' '}
+                        / {String(visibleImages.length).padStart(2, '0')}
+                      </Typography>
+                    )}
 
-                      {filteredImages.length > 1 && (
-                        <Box sx={{ display: 'flex', gap: 0.75 }}>
-                          <IconButton
-                            size="small"
-                            aria-label={t('common.previous')}
-                            onClick={() =>
-                              setStageIndex(
-                                (stageIndex - 1 + filteredImages.length) % filteredImages.length,
-                              )
-                            }
-                            sx={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: '4px',
-                              border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                              color: MIT_COLORS.white,
-                              '&:hover': { bgcolor: MIT_COLORS.cobalt, borderColor: MIT_COLORS.cobalt },
-                            }}
-                          >
-                            <ChevronLeftRoundedIcon fontSize="small" />
-                          </IconButton>
-                          <IconButton
-                            size="small"
-                            aria-label={
-                              isPaused ? t('common.playSlideshow') : t('common.pauseSlideshow')
-                            }
-                            onClick={() => setIsPaused((prev) => !prev)}
-                            sx={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: '4px',
-                              border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                              color: MIT_COLORS.white,
-                              '&:hover': { bgcolor: MIT_COLORS.cobalt, borderColor: MIT_COLORS.cobalt },
-                            }}
-                          >
-                            {isPaused ? (
-                              <PlayArrowRoundedIcon fontSize="small" />
-                            ) : (
-                              <PauseRoundedIcon fontSize="small" />
-                            )}
-                          </IconButton>
-                          <IconButton
-                            size="small"
-                            aria-label={t('common.next')}
-                            onClick={() => setStageIndex((stageIndex + 1) % filteredImages.length)}
-                            sx={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: '4px',
-                              border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                              color: MIT_COLORS.white,
-                              '&:hover': { bgcolor: MIT_COLORS.cobalt, borderColor: MIT_COLORS.cobalt },
-                            }}
-                          >
-                            <ChevronRightRoundedIcon fontSize="small" />
-                          </IconButton>
-                        </Box>
-                      )}
-                    </Box>
-                  </Grid>
+                    {visibleImages.length > 1 && (
+                      <Box sx={{ display: 'flex', gap: 0.9 }}>
+                        <IconButton
+                          size="small"
+                          aria-label={t('common.previous')}
+                          onClick={() =>
+                            setStageIndex(
+                              (stageIndex - 1 + visibleImages.length) % visibleImages.length,
+                            )
+                          }
+                          sx={darkControlBtnSx}
+                        >
+                          <ChevronLeftRoundedIcon fontSize="small" />
+                        </IconButton>
+                        <IconButton
+                          size="small"
+                          aria-label={
+                            isPaused ? t('common.playSlideshow') : t('common.pauseSlideshow')
+                          }
+                          onClick={() => setIsPaused((prev) => !prev)}
+                          sx={darkControlBtnSx}
+                        >
+                          {isPaused ? (
+                            <PlayArrowRoundedIcon fontSize="small" />
+                          ) : (
+                            <PauseRoundedIcon fontSize="small" />
+                          )}
+                        </IconButton>
+                        <IconButton
+                          size="small"
+                          aria-label={t('common.next')}
+                          onClick={() => setStageIndex((stageIndex + 1) % visibleImages.length)}
+                          sx={darkControlBtnSx}
+                        >
+                          <ChevronRightRoundedIcon fontSize="small" />
+                        </IconButton>
+                      </Box>
+                    )}
+                  </Box>
                 </Grid>
+              </Grid>
 
-                {/* Architectural Numbered Project Selector Index (Zero Duplicate Images) */}
-                {filteredImages.length > 1 && (
-                  <Box
-                    sx={{
-                      borderTop: `1px solid ${MIT_COLORS.borderDark}`,
-                      bgcolor: MIT_COLORS.navyDeep,
-                      display: 'grid',
-                      gridTemplateColumns: {
-                        xs: '1fr',
-                        sm: 'repeat(2, 1fr)',
-                        lg: `repeat(${Math.min(filteredImages.length, 6)}, 1fr)`,
-                      },
-                    }}
-                  >
-                    {filteredImages.map((item, idx) => {
-                      const isCurrent = idx === stageIndex;
-                      const accent = getCategoryAccent(item.categoria?.id);
-                      return (
-                        <Box
-                          key={item.id}
-                          component="button"
-                          type="button"
-                          onClick={() => setStageIndex(idx)}
-                          aria-pressed={isCurrent}
+              {/* Open Minimalist Hairline Index Rail Below Stage (Progressive 6-by-6 Loading) */}
+              {visibleImages.length > 1 && (
+                <Box
+                  sx={{
+                    mt: { xs: 3.5, md: 4.5 },
+                    display: 'grid',
+                    gap: { xs: 1.5, md: 3 },
+                    gridTemplateColumns: {
+                      xs: '1fr',
+                      sm: 'repeat(2, 1fr)',
+                      lg: `repeat(${Math.min(visibleImages.length, 6)}, 1fr)`,
+                    },
+                  }}
+                >
+                  {visibleImages.map((item, idx) => {
+                    const isCurrent = idx === stageIndex;
+                    const accent = getCategoryAccent(item.categoria?.id);
+                    return (
+                      <Box
+                        key={item.id}
+                        component="button"
+                        type="button"
+                        onClick={() => setStageIndex(idx)}
+                        aria-pressed={isCurrent}
+                        sx={{
+                          position: 'relative',
+                          textAlign: 'left',
+                          p: 0,
+                          pt: { xs: 1.5, md: 2.25 },
+                          border: 0,
+                          borderTop: `1px solid ${MIT_COLORS.borderDark}`,
+                          cursor: 'pointer',
+                          bgcolor: 'transparent',
+                          opacity: isCurrent ? 1 : 0.62,
+                          transition: `opacity ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+                          '&:hover': { opacity: 1 },
+                        }}
+                      >
+                        {isCurrent && (
+                          <Box
+                            aria-hidden="true"
+                            sx={{
+                              position: 'absolute',
+                              top: -1,
+                              left: 0,
+                              right: 0,
+                              height: 2,
+                              bgcolor: 'rgba(255,255,255,0.1)',
+                            }}
+                          >
+                            <motion.div
+                              key={`${stageIndex}-${activeCategoryId}-${isPaused ? 'p' : 'r'}`}
+                              initial={{ scaleX: isPaused ? 1 : 0 }}
+                              animate={{ scaleX: 1 }}
+                              transition={{
+                                duration: isPaused ? 0 : STAGE_DURATION_MS / 1000,
+                                ease: 'linear',
+                              }}
+                              style={{
+                                transformOrigin: '0% 50%',
+                                height: '100%',
+                                width: '100%',
+                                backgroundColor: accent,
+                              }}
+                            />
+                          </Box>
+                        )}
+
+                        <Typography
                           sx={{
-                            position: 'relative',
-                            textAlign: 'left',
-                            p: { xs: 1.75, md: 2.25 },
-                            border: 0,
-                            borderRight: {
-                              xs: 'none',
-                              lg:
-                                idx < filteredImages.length - 1
-                                  ? `1px solid ${MIT_COLORS.borderDark}`
-                                  : 'none',
-                            },
-                            borderBottom: {
-                              xs: `1px solid ${MIT_COLORS.borderDark}`,
-                              lg: 'none',
-                            },
-                            cursor: 'pointer',
-                            bgcolor: isCurrent ? 'rgba(255, 255, 255, 0.06)' : 'transparent',
-                            transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
-                            '&:hover': {
-                              bgcolor: 'rgba(255, 255, 255, 0.05)',
-                            },
+                            fontFamily: MIT_FONTS.display,
+                            fontSize: '0.74rem',
+                            fontWeight: 700,
+                            color: isCurrent ? accent : MIT_COLORS.textOnDarkMuted,
+                            fontVariantNumeric: 'tabular-nums',
+                            mb: 0.4,
                           }}
                         >
-                          {isCurrent && (
-                            <Box
-                              aria-hidden="true"
-                              sx={{
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                height: 2.5,
-                                bgcolor: 'rgba(255,255,255,0.08)',
-                                overflow: 'hidden',
-                              }}
-                            >
-                              <motion.div
-                                key={`${stageIndex}-${activeCategoryId}-${isPaused ? 'p' : 'r'}`}
-                                initial={{ scaleX: isPaused ? 1 : 0 }}
-                                animate={{ scaleX: 1 }}
-                                transition={{
-                                  duration: isPaused ? 0 : STAGE_DURATION_MS / 1000,
-                                  ease: 'linear',
-                                }}
-                                style={{
-                                  transformOrigin: '0% 50%',
-                                  height: '100%',
-                                  width: '100%',
-                                  backgroundColor: accent,
-                                }}
-                              />
-                            </Box>
-                          )}
+                          {String(idx + 1).padStart(2, '0')}
+                          {item.categoria ? ` · ${item.categoria.nombre}` : ''}
+                        </Typography>
+                        <Typography
+                          sx={{
+                            fontFamily: MIT_FONTS.display,
+                            fontSize: '0.9rem',
+                            fontWeight: isCurrent ? 700 : 500,
+                            color: MIT_COLORS.white,
+                            lineHeight: 1.32,
+                          }}
+                        >
+                          {item.titulo}
+                        </Typography>
+                      </Box>
+                    );
+                  })}
+                </Box>
+              )}
 
-                          <Typography
-                            sx={{
-                              fontFamily: MIT_FONTS.display,
-                              fontSize: '0.72rem',
-                              fontWeight: 700,
-                              color: isCurrent ? accent : MIT_COLORS.textOnDarkMuted,
-                              fontVariantNumeric: 'tabular-nums',
-                              mb: 0.4,
-                            }}
-                          >
-                            {String(idx + 1).padStart(2, '0')}
-                            {item.categoria ? ` · ${item.categoria.nombre}` : ''}
-                          </Typography>
-                          <Typography
-                            sx={{
-                              fontFamily: MIT_FONTS.display,
-                              fontSize: '0.86rem',
-                              fontWeight: isCurrent ? 700 : 500,
-                              color: isCurrent ? MIT_COLORS.white : MIT_COLORS.textOnDarkMuted,
-                              lineHeight: 1.3,
-                            }}
-                          >
-                            {item.titulo}
-                          </Typography>
-                        </Box>
-                      );
+              {/* Progressive Load More / Show Less Bar (Activates Automatically When > 6 Projects) */}
+              {filteredImages.length > INITIAL_VISIBLE && (
+                <Box
+                  sx={{
+                    mt: 4.5,
+                    pt: 3,
+                    borderTop: `1px solid ${MIT_COLORS.borderDark}`,
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 2,
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontSize: '0.88rem',
+                      color: MIT_COLORS.textOnDarkMuted,
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {t('projects.showingCount', {
+                      shown: visibleImages.length,
+                      total: filteredImages.length,
                     })}
-                  </Box>
-                )}
-              </Box>
+                  </Typography>
+
+                  {hasMore && (
+                    <MuiButton
+                      onClick={() =>
+                        setVisibleCount((prev) => Math.min(prev + LOAD_STEP, filteredImages.length))
+                      }
+                      sx={{
+                        px: 2.75,
+                        py: 1,
+                        borderRadius: MIT_RADII.sm,
+                        border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+                        color: MIT_COLORS.white,
+                        fontSize: '0.88rem',
+                        fontWeight: 600,
+                        '&:hover': {
+                          bgcolor: MIT_COLORS.cobalt,
+                          borderColor: MIT_COLORS.cobalt,
+                        },
+                      }}
+                    >
+                      {t('projects.showMore')} (+{nextBatchSize})
+                    </MuiButton>
+                  )}
+
+                  {canCollapse && (
+                    <MuiButton
+                      onClick={() => {
+                        setVisibleCount(INITIAL_VISIBLE);
+                        setStageIndex((prev) => Math.min(prev, INITIAL_VISIBLE - 1));
+                      }}
+                      sx={{
+                        px: 2.5,
+                        py: 1,
+                        borderRadius: MIT_RADII.sm,
+                        border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+                        color: MIT_COLORS.textOnDarkMuted,
+                        fontSize: '0.88rem',
+                        fontWeight: 600,
+                        '&:hover': {
+                          color: MIT_COLORS.white,
+                          bgcolor: 'rgba(255, 255, 255, 0.08)',
+                        },
+                      }}
+                    >
+                      {t('projects.showLess')}
+                    </MuiButton>
+                  )}
+                </Box>
+              )}
             </Reveal>
           )}
 
@@ -634,6 +738,13 @@ const Projects: React.FC = () => {
             </Typography>
           )}
         </Container>
+        <SectionTransition
+          variant="softCrest"
+          position="bottom"
+          fill={MIT_COLORS.white}
+          accentFill="rgba(59, 147, 255, 0.15)"
+          strokeColor="rgba(126, 184, 247, 0.3)"
+        />
       </Box>
 
       {/* Cinematographic Project Lightbox Modal */}
@@ -644,15 +755,16 @@ const Projects: React.FC = () => {
         fullWidth
         sx={{
           '& .MuiBackdrop-root': {
-            bgcolor: 'rgba(4, 20, 39, 0.88)',
-            backdropFilter: 'blur(6px)',
+            bgcolor: 'rgba(4, 20, 39, 0.92)',
+            backdropFilter: 'blur(10px)',
           },
           '& .MuiDialog-paper': {
             bgcolor: MIT_COLORS.navy,
             color: MIT_COLORS.textOnDark,
-            borderRadius: '4px',
+            borderRadius: MIT_RADII.md,
             overflow: 'hidden',
             border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
+            outline: 'none',
           },
         }}
       >
@@ -663,12 +775,12 @@ const Projects: React.FC = () => {
               aria-label={t('projects.closeModal')}
               sx={{
                 position: 'absolute',
-                top: 14,
-                right: 14,
+                top: 16,
+                right: 16,
                 zIndex: 10,
                 width: 40,
                 height: 40,
-                borderRadius: '4px',
+                borderRadius: MIT_RADII.sm,
                 bgcolor: 'rgba(4, 20, 39, 0.82)',
                 border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
                 color: MIT_COLORS.white,
@@ -706,28 +818,29 @@ const Projects: React.FC = () => {
               <Grid
                 size={{ xs: 12, md: 4.5 }}
                 sx={{
-                  p: { xs: 3, md: 4 },
+                  p: { xs: 3.5, md: 4.5 },
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  borderLeft: { md: `1px solid ${MIT_COLORS.borderDark}` },
                 }}
               >
                 <Box>
                   {selectedProject.categoria && (
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 2 }}>
+                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, mb: 2 }}>
                       <Box
                         aria-hidden="true"
                         sx={{
-                          width: 20,
-                          height: 2,
+                          width: 7,
+                          height: 7,
+                          borderRadius: '50%',
                           bgcolor: getCategoryAccent(selectedProject.categoria.id),
+                          flexShrink: 0,
                         }}
                       />
                       <Typography
                         component="span"
                         sx={{
-                          fontSize: '0.8rem',
+                          fontSize: '0.82rem',
                           fontWeight: 600,
                           color: getCategoryAccent(selectedProject.categoria.id),
                         }}
@@ -741,10 +854,11 @@ const Projects: React.FC = () => {
                     component="h3"
                     sx={{
                       fontFamily: MIT_FONTS.display,
-                      fontSize: { xs: '1.45rem', md: '1.7rem' },
-                      fontWeight: 700,
+                      fontSize: { xs: '1.5rem', md: '1.8rem' },
+                      fontWeight: 800,
+                      letterSpacing: '-0.025em',
                       color: MIT_COLORS.white,
-                      lineHeight: 1.2,
+                      lineHeight: 1.18,
                       mb: 2,
                     }}
                   >
@@ -755,7 +869,8 @@ const Projects: React.FC = () => {
                     sx={{
                       color: MIT_COLORS.textOnDarkMuted,
                       lineHeight: 1.75,
-                      fontSize: '0.96rem',
+                      fontSize: '0.98rem',
+                      textWrap: 'pretty',
                     }}
                   >
                     {selectedProject.descripcion || t('projects.noDescription')}
@@ -775,7 +890,7 @@ const Projects: React.FC = () => {
                   >
                     <Typography
                       sx={{
-                        fontSize: '0.82rem',
+                        fontSize: '0.84rem',
                         color: MIT_COLORS.textOnDarkMuted,
                         fontVariantNumeric: 'tabular-nums',
                       }}
@@ -793,16 +908,9 @@ const Projects: React.FC = () => {
                             (selectedIndex - 1 + filteredImages.length) % filteredImages.length,
                           )
                         }
-                        sx={{
-                          width: 38,
-                          height: 38,
-                          borderRadius: '4px',
-                          border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                          color: MIT_COLORS.white,
-                          '&:hover': { bgcolor: MIT_COLORS.cobalt, borderColor: MIT_COLORS.cobalt },
-                        }}
+                        sx={darkControlBtnSx}
                       >
-                        <ChevronLeftRoundedIcon />
+                        <ChevronLeftRoundedIcon fontSize="small" />
                       </IconButton>
                       <IconButton
                         size="small"
@@ -810,16 +918,9 @@ const Projects: React.FC = () => {
                         onClick={() =>
                           setSelectedIndex((selectedIndex + 1) % filteredImages.length)
                         }
-                        sx={{
-                          width: 38,
-                          height: 38,
-                          borderRadius: '4px',
-                          border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
-                          color: MIT_COLORS.white,
-                          '&:hover': { bgcolor: MIT_COLORS.cobalt, borderColor: MIT_COLORS.cobalt },
-                        }}
+                        sx={darkControlBtnSx}
                       >
-                        <ChevronRightRoundedIcon />
+                        <ChevronRightRoundedIcon fontSize="small" />
                       </IconButton>
                     </Box>
                   </Box>

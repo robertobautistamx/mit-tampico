@@ -2,8 +2,9 @@ import React from 'react';
 import { Box, Container, Grid, IconButton, Link, Tooltip, Typography } from '@mui/material';
 import { useAppTranslation } from '../../i18n/translate';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../icons/SocialIcons';
+import Reveal from '../motion/Reveal';
 import { navigateToSection } from '../../utils/navigation';
-import { CONTACT_INFO, MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
+import { CONTACT_INFO, MIT_COLORS, MIT_FONTS, MIT_MOTION, MIT_RADII } from '../../theme/tokens';
 
 const Footer: React.FC = () => {
   const { t } = useAppTranslation();
@@ -12,11 +13,14 @@ const Footer: React.FC = () => {
     color: MIT_COLORS.textOnDarkMuted,
     textDecoration: 'none',
     display: 'inline-block',
-    mb: 1.1,
+    mb: 1.15,
     fontSize: '0.92rem',
+    letterSpacing: '0.006em',
     transition: `color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
     '&:hover': {
       color: MIT_COLORS.white,
+      textDecoration: 'underline',
+      textDecorationColor: MIT_COLORS.cobaltBright,
       transform: 'translateX(3px)',
     },
   };
@@ -24,25 +28,26 @@ const Footer: React.FC = () => {
   const socialBtnSx = {
     width: 40,
     height: 40,
-    borderRadius: '4px',
-    bgcolor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: MIT_RADII.xs,
+    bgcolor: 'rgba(255, 255, 255, 0.06)',
     border: `1px solid ${MIT_COLORS.borderDark}`,
     color: MIT_COLORS.textOnDarkMuted,
-    transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+    transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, transform ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
     '&:hover': {
       bgcolor: MIT_COLORS.cobalt,
       borderColor: MIT_COLORS.cobalt,
       color: MIT_COLORS.white,
+      transform: 'translateY(-2px)',
     },
   };
 
   const headingSx = {
     fontFamily: MIT_FONTS.display,
     color: MIT_COLORS.white,
-    fontSize: '0.95rem',
+    fontSize: '0.98rem',
     fontWeight: 700,
     mb: 2.25,
-    letterSpacing: '0.02em',
+    letterSpacing: '-0.015em',
   };
 
   return (
@@ -51,30 +56,31 @@ const Footer: React.FC = () => {
       sx={{
         bgcolor: MIT_COLORS.navyDeep,
         color: MIT_COLORS.textOnDarkMuted,
-        pt: { xs: 7, md: 9 },
-        pb: 4.5,
-        borderTop: `1px solid ${MIT_COLORS.borderDark}`,
+        pt: { xs: 5.5, md: 9.5 },
+        pb: { xs: 3.5, md: 4.5 },
       }}
     >
-      <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 4, md: 5 } }}>
-        <Grid container spacing={{ xs: 4.5, md: 5 }} sx={{ mb: 6 }}>
+      <Container maxWidth="xl" sx={{ px: { xs: 2.25, sm: 4, md: 5 } }}>
+        <Reveal offsetY={16}>
+        <Grid container spacing={{ xs: 3.25, md: 5 }} sx={{ mb: { xs: 4, md: 6 } }}>
           {/* Brand Column */}
-          <Grid size={{ xs: 12, lg: 4 }}>
+          <Grid size={{ xs: 12, lg: 3.8 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
               <Box
                 component="img"
-                src="/Logo-Transparente-Illustrator.png"
+                src={`${process.env.PUBLIC_URL}/Logo.png`}
                 alt={t('header.logoAlt')}
-                width={42}
-                height={48}
-                sx={{ height: 46, width: 'auto', objectFit: 'contain' }}
+                width={54}
+                height={54}
+                sx={{ height: 54, width: 'auto', objectFit: 'contain' }}
               />
               <Box>
                 <Typography
                   sx={{
                     fontFamily: MIT_FONTS.display,
                     fontSize: '1.15rem',
-                    fontWeight: 700,
+                    fontWeight: 800,
+                    letterSpacing: '-0.02em',
                     color: MIT_COLORS.white,
                     lineHeight: 1.2,
                   }}
@@ -86,7 +92,7 @@ const Footer: React.FC = () => {
                     color: MIT_COLORS.cobaltBright,
                     fontSize: '0.78rem',
                     fontWeight: 600,
-                    letterSpacing: '0.04em',
+                    letterSpacing: '0.03em',
                     mt: 0.25,
                   }}
                 >
@@ -95,11 +101,11 @@ const Footer: React.FC = () => {
               </Box>
             </Box>
 
-            <Typography sx={{ color: MIT_COLORS.textOnDark, fontWeight: 500, fontSize: '0.92rem', mb: 1.5 }}>
+            <Typography sx={{ color: MIT_COLORS.textOnDark, fontWeight: 500, fontSize: '0.92rem', mb: 1.75 }}>
               {t('footer.tagline')}
             </Typography>
 
-            <Typography sx={{ fontSize: '0.88rem', lineHeight: 1.7, mb: 2.5 }}>
+            <Typography sx={{ fontSize: '0.88rem', lineHeight: 1.7, mb: 2.75 }}>
               <Box component="strong" sx={{ color: MIT_COLORS.white }}>
                 {t('footer.scheduleLabel')}
               </Box>
@@ -141,7 +147,7 @@ const Footer: React.FC = () => {
           </Grid>
 
           {/* Services Divisions Column */}
-          <Grid size={{ xs: 12, sm: 6, lg: 2.5 }}>
+          <Grid size={{ xs: 12, sm: 6, lg: 2.3 }}>
             <Typography component="h2" sx={headingSx}>
               {t('footer.servicesHeading')}
             </Typography>
@@ -164,7 +170,7 @@ const Footer: React.FC = () => {
           </Grid>
 
           {/* Navigation Column */}
-          <Grid size={{ xs: 12, sm: 6, lg: 2 }}>
+          <Grid size={{ xs: 12, sm: 6, lg: 2.1 }}>
             <Typography component="h2" sx={headingSx}>
               {t('footer.linksHeading')}
             </Typography>
@@ -174,6 +180,7 @@ const Footer: React.FC = () => {
                 { id: 'acerca', label: t('footer.linkAbout') },
                 { id: 'servicios', label: t('footer.linkServices') },
                 { id: 'proyectos', label: t('footer.linkProjects') },
+                { id: 'preguntas', label: t('footer.linkFaq') },
                 { id: 'contacto', label: t('footer.linkContact') },
               ].map((lnk) => (
                 <Link
@@ -188,8 +195,8 @@ const Footer: React.FC = () => {
             </Box>
           </Grid>
 
-          {/* Direct Contact Column */}
-          <Grid size={{ xs: 12, lg: 3.5 }}>
+          {/* Direct Institutional Contact Column */}
+          <Grid size={{ xs: 12, lg: 3.8 }}>
             <Typography component="h2" sx={headingSx}>
               {t('footer.contactHeading')}
             </Typography>
@@ -215,7 +222,7 @@ const Footer: React.FC = () => {
                 {CONTACT_INFO.email}
               </Link>
             </Typography>
-            <Typography sx={{ fontSize: '0.88rem', lineHeight: 1.7 }}>
+            <Typography sx={{ fontSize: '0.88rem', lineHeight: 1.75 }}>
               <Box component="strong" sx={{ color: MIT_COLORS.white }}>
                 {t('footer.phoneLabel')}
               </Box>{' '}
@@ -248,6 +255,7 @@ const Footer: React.FC = () => {
             </Typography>
           </Grid>
         </Grid>
+        </Reveal>
 
         <Box
           sx={{
@@ -276,6 +284,21 @@ const Footer: React.FC = () => {
               }}
             >
               {t('footer.privacy')}
+            </Link>
+            <Box component="span" aria-hidden="true" sx={{ opacity: 0.4 }}>
+              ·
+            </Box>
+            <Link
+              href="#terminos"
+              onClick={(e) => navigateToSection(e, 'terminos')}
+              sx={{
+                color: MIT_COLORS.textOnDarkMuted,
+                textDecoration: 'none',
+                fontSize: '0.84rem',
+                '&:hover': { color: MIT_COLORS.white },
+              }}
+            >
+              {t('footer.terms')}
             </Link>
             <Box component="span" aria-hidden="true" sx={{ opacity: 0.4 }}>
               |

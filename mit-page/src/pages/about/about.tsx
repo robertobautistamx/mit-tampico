@@ -21,9 +21,10 @@ import { useAppTranslation } from '../../i18n/translate';
 import { useImageGallery } from '../../hooks/useImageGallery';
 import Button from '../../components/buttons/Button';
 import SmartImage from '../../components/media/SmartImage';
+import GeometricAccent from '../../components/visuals/GeometricAccent';
 import Reveal, { MIT_EASE, ParallaxFrame, TextMaskReveal } from '../../components/motion/Reveal';
 import { navigateToSection } from '../../utils/navigation';
-import { MIT_COLORS, MIT_FONTS, MIT_MOTION } from '../../theme/tokens';
+import { MIT_COLORS, MIT_FONTS, MIT_MOTION, MIT_RADII, MIT_SHADOWS } from '../../theme/tokens';
 
 interface AboutProps {
   isFull?: boolean;
@@ -70,34 +71,51 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
   const manifestoColumns = [
     {
       accent: MIT_COLORS.cobalt,
+      softBg: MIT_COLORS.cobaltSoft,
       tag: t('about.missionTag'),
       title: t('about.missionTitle'),
       text: t('about.missionText'),
     },
     {
       accent: MIT_COLORS.navy,
+      softBg: MIT_COLORS.navySoft,
       tag: t('about.visionTag'),
       title: t('about.visionTitle'),
       text: t('about.visionText'),
     },
     {
       accent: MIT_COLORS.crimson,
+      softBg: MIT_COLORS.crimsonSoft,
       tag: t('about.valuesTag'),
       title: t('about.valuesTitle'),
       text: t('about.valuesText'),
     },
   ];
 
+  const controlBtnSx = {
+    width: 36,
+    height: 36,
+    borderRadius: MIT_RADII.xs,
+    border: `1px solid ${MIT_COLORS.borderStrong}`,
+    color: MIT_COLORS.navy,
+    bgcolor: MIT_COLORS.white,
+    transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+    '&:hover': {
+      bgcolor: MIT_COLORS.navy,
+      borderColor: MIT_COLORS.navy,
+      color: MIT_COLORS.white,
+    },
+  };
+
   return (
     <Box
       component="section"
       id="acerca"
       sx={{
-        py: isFull ? 0 : { xs: 10, md: 14 },
-        pb: isFull ? { xs: 10, md: 14 } : undefined,
-        background: isFull
-          ? MIT_COLORS.white
-          : 'linear-gradient(180deg, #FFFFFF 0%, #F5F7FA 100%)',
+        flex: isFull ? 1 : undefined,
+        pt: isFull ? 0 : { xs: 5, md: 9.5 },
+        pb: isFull ? { xs: 7, md: 13 } : { xs: 6.5, md: 13 },
+        bgcolor: MIT_COLORS.white,
         color: MIT_COLORS.ink,
         scrollMarginTop: '76px',
       }}
@@ -105,16 +123,24 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
       {isFull && (
         <Box
           sx={{
-            bgcolor: MIT_COLORS.navy,
+            position: 'relative',
+            overflow: 'hidden',
+            bgcolor: MIT_COLORS.navyDeep,
             color: MIT_COLORS.textOnDark,
-            pt: { xs: 13, md: 15 },
-            pb: { xs: 6, md: 8 },
-            mb: { xs: 6, md: 9 },
-            borderBottom: `1px solid ${MIT_COLORS.borderDark}`,
-            backgroundImage: 'linear-gradient(160deg, #061E38 0%, #041427 100%)',
+            pt: { xs: 10.5, md: 12.5 },
+            pb: { xs: 4, md: 5.5 },
+            mb: { xs: 5, md: 7 },
+            backgroundImage:
+              'radial-gradient(ellipse 65% 60% at 85% 20%, rgba(0, 87, 184, 0.24) 0%, transparent 65%), linear-gradient(138deg, #041427 0%, #072244 55%, #0C3262 100%)',
           }}
         >
-          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 4, md: 5 } }}>
+          <GeometricAccent
+            variant="arcs"
+            strokeColor="rgba(126, 184, 247, 0.12)"
+            accentColor="rgba(59, 147, 255, 0.38)"
+            sx={{ top: 0, right: 0, opacity: { xs: 0.4, md: 0.95 } }}
+          />
+          <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 1, px: { xs: 2.25, sm: 4, md: 5 } }}>
             <Breadcrumbs
               separator={
                 <NavigateNextRoundedIcon
@@ -123,39 +149,29 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
                   aria-hidden="true"
                 />
               }
-              sx={{ mb: 3 }}
+              sx={{ mb: 2 }}
             >
               <Link
                 href="#inicio"
                 underline="hover"
                 onClick={(e) => navigateToSection(e, 'inicio')}
-                sx={{ color: MIT_COLORS.textOnDarkMuted, fontSize: '0.86rem' }}
+                sx={{ color: MIT_COLORS.textOnDarkMuted, fontSize: '0.88rem' }}
               >
                 {t('privacy.breadcrumbHome')}
               </Link>
-              <Typography sx={{ color: MIT_COLORS.white, fontSize: '0.86rem', fontWeight: 600 }}>
+              <Typography sx={{ color: MIT_COLORS.white, fontSize: '0.88rem', fontWeight: 600 }}>
                 {t('about.badge')}
               </Typography>
             </Breadcrumbs>
-
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-              <Box aria-hidden="true" sx={{ width: 28, height: 2, bgcolor: MIT_COLORS.crimson }} />
-              <Typography
-                component="span"
-                sx={{ fontSize: '0.85rem', fontWeight: 600, color: MIT_COLORS.textOnDarkMuted }}
-              >
-                {t('about.badge')}
-              </Typography>
-            </Box>
 
             <Typography
               component="h1"
               sx={{
                 fontFamily: MIT_FONTS.display,
-                fontSize: { xs: '2.1rem', sm: '2.8rem', md: '3.6rem' },
-                fontWeight: 700,
+                fontSize: { xs: '1.95rem', sm: '2.55rem', md: '3.1rem' },
+                fontWeight: 800,
                 lineHeight: 1.06,
-                letterSpacing: '-0.035em',
+                letterSpacing: '-0.034em',
                 color: MIT_COLORS.white,
                 maxWidth: '22ch',
                 textWrap: 'balance',
@@ -164,7 +180,7 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
               <TextMaskReveal immediate>
                 <span>
                   {t('about.heroPre')}{' '}
-                  <Box component="span" sx={{ color: MIT_COLORS.cobaltBright }}>
+                  <Box component="span" sx={{ color: '#7EB8F7' }}>
                     {t('about.heroHighlight1')}
                   </Box>{' '}
                   {t('about.heroMiddle')}{' '}
@@ -178,30 +194,20 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
         </Box>
       )}
 
-      <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 4, md: 5 } }}>
-        <Grid container spacing={{ xs: 5, lg: 7 }} sx={{ alignItems: 'center' }}>
-          {/* Editorial Narrative Column */}
-          <Grid size={{ xs: 12, lg: 5 }}>
+      <Container maxWidth="xl" sx={{ px: { xs: 2.25, sm: 4, md: 5 } }}>
+        <Grid container spacing={{ xs: 3.5, lg: 7 }} sx={{ alignItems: 'center' }}>
+          {/* Open Asymmetric Editorial Narrative Column */}
+          <Grid size={{ xs: 12, lg: 6 }}>
             <Reveal>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-                <Box aria-hidden="true" sx={{ width: 24, height: 2, bgcolor: MIT_COLORS.cobalt }} />
-                <Typography
-                  component="span"
-                  sx={{ fontSize: '0.84rem', fontWeight: 600, color: MIT_COLORS.cobalt }}
-                >
-                  {t('about.badge')}
-                </Typography>
-              </Box>
-
               {isFull ? (
                 <Typography
                   component="h2"
                   sx={{
                     fontFamily: MIT_FONTS.display,
-                    fontSize: { xs: '2rem', md: '2.85rem' },
-                    fontWeight: 700,
-                    lineHeight: 1.08,
-                    letterSpacing: '-0.03em',
+                    fontSize: { xs: '2.1rem', md: '3.1rem' },
+                    fontWeight: 800,
+                    lineHeight: 1.06,
+                    letterSpacing: '-0.034em',
                     color: MIT_COLORS.ink,
                     mb: 3,
                   }}
@@ -216,22 +222,16 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
                   </TextMaskReveal>
                 </Typography>
               ) : (
-                <Box
-                  sx={{
-                    pb: 3.25,
-                    mb: 3.25,
-                    borderBottom: `1px solid ${MIT_COLORS.border}`,
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.75, flexWrap: 'wrap' }}>
+                <Box sx={{ mb: { xs: 2.5, md: 3.75 } }}>
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.5, flexWrap: 'wrap' }}>
                     <Typography
                       component="span"
                       sx={{
                         fontFamily: MIT_FONTS.display,
-                        fontSize: { xs: '3.6rem', md: '4.85rem' },
-                        fontWeight: 700,
-                        lineHeight: 0.94,
-                        letterSpacing: '-0.05em',
+                        fontSize: { xs: '3.25rem', md: '5.5rem' },
+                        fontWeight: 800,
+                        lineHeight: 0.92,
+                        letterSpacing: '-0.04em',
                         color: MIT_COLORS.navy,
                         fontVariantNumeric: 'tabular-nums',
                       }}
@@ -242,8 +242,9 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
                       component="span"
                       sx={{
                         fontFamily: MIT_FONTS.display,
-                        fontSize: { xs: '1.15rem', md: '1.35rem' },
-                        fontWeight: 600,
+                        fontSize: { xs: '1.1rem', md: '1.45rem' },
+                        fontWeight: 700,
+                        letterSpacing: '-0.02em',
                         color: MIT_COLORS.cobalt,
                       }}
                     >
@@ -254,12 +255,12 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
                     component="h2"
                     sx={{
                       fontFamily: MIT_FONTS.display,
-                      fontSize: { xs: '1.65rem', md: '2.15rem' },
-                      fontWeight: 700,
-                      lineHeight: 1.16,
-                      letterSpacing: '-0.025em',
+                      fontSize: { xs: '1.65rem', md: '2.5rem' },
+                      fontWeight: 800,
+                      lineHeight: 1.12,
+                      letterSpacing: '-0.032em',
                       color: MIT_COLORS.ink,
-                      mt: 1.25,
+                      mt: { xs: 1, md: 1.5 },
                     }}
                   >
                     <TextMaskReveal>{t('about.expRest')}</TextMaskReveal>
@@ -269,10 +270,12 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
 
               <Typography
                 sx={{
-                  fontSize: '1.04rem',
+                  fontSize: '1.06rem',
                   color: MIT_COLORS.slate,
                   lineHeight: 1.78,
-                  mb: 2.25,
+                  maxWidth: '52ch',
+                  textWrap: 'pretty',
+                  mb: 2.5,
                 }}
               >
                 {t('about.desc1')}
@@ -281,15 +284,17 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
               {isFull ? (
                 <Typography
                   sx={{
-                    fontSize: '1.04rem',
+                    fontSize: '1.06rem',
                     color: MIT_COLORS.slate,
                     lineHeight: 1.78,
+                    maxWidth: '52ch',
+                    textWrap: 'pretty',
                   }}
                 >
                   {t('about.desc2')}
                 </Typography>
               ) : (
-                <Box sx={{ mt: 3.75 }}>
+                <Box sx={{ mt: { xs: 2.75, md: 4 } }}>
                   <Button
                     href="#acerca"
                     variant="outlineDark"
@@ -303,103 +308,118 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
             </Reveal>
           </Grid>
 
-          {/* Real Field Photography Parallax Viewer */}
-          <Grid size={{ xs: 12, lg: 7 }}>
-            <ParallaxFrame distance={18}>
-              <Box
-                sx={{
-                  border: `1px solid ${MIT_COLORS.border}`,
-                  borderRadius: '4px',
-                  overflow: 'hidden',
-                  bgcolor: MIT_COLORS.navyDeep,
-                  boxShadow: '0 24px 56px -20px rgba(6, 30, 56, 0.22)',
-                }}
-              >
+          {/* Fluid Free-Floating Photography Stage (Balanced Proportion) */}
+          <Grid size={{ xs: 12, lg: 6 }}>
+            <Reveal delayMs={110} offsetY={24} scale={0.97}>
+              <ParallaxFrame distance={12}>
                 {loading ? (
                   <Skeleton
                     variant="rectangular"
                     sx={{
                       width: '100%',
+                      maxWidth: { lg: 580 },
+                      ml: { lg: 'auto' },
                       aspectRatio: '16 / 10',
                       height: 'auto',
+                      borderRadius: MIT_RADII.md,
                     }}
                   />
                 ) : (
-                  <>
+                  <Box sx={{ maxWidth: { lg: 580 }, ml: { lg: 'auto' } }}>
                     <Box
                       sx={{
                         position: 'relative',
                         width: '100%',
-                        aspectRatio: { xs: '4 / 3', sm: '16 / 10' },
+                        aspectRatio: '16 / 10',
+                        borderRadius: MIT_RADII.md,
                         overflow: 'hidden',
                         bgcolor: MIT_COLORS.navyDeep,
+                        boxShadow: MIT_SHADOWS.elevated,
+                        '& img': {
+                          transition: `transform 600ms ${MIT_MOTION.ease}`,
+                        },
+                        '&:hover img': {
+                          transform: 'scale(1.03)',
+                        },
                       }}
                     >
-                      <AnimatePresence mode="wait">
-                        {activeImage && (
-                          <Box
-                            key={activeImage.id}
-                            component={motion.div}
-                            initial={{ opacity: 0, scale: 1.04 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.55, ease: MIT_EASE }}
-                            sx={{ position: 'absolute', inset: 0 }}
-                          >
-                            <SmartImage
-                              src={activeImage.image_url}
-                              alt={activeImage.titulo || t('about.imageAlt')}
-                              widthHint={1200}
-                              surface="dark"
-                            />
-                          </Box>
-                        )}
-                      </AnimatePresence>
-                    </Box>
+                    <AnimatePresence mode="wait">
+                      {activeImage && (
+                        <Box
+                          key={activeImage.id}
+                          component={motion.div}
+                          initial={{ opacity: 0.35, scale: 1.05, clipPath: 'inset(0 0 5% 0 round 14px)' }}
+                          animate={{ opacity: 1, scale: 1, clipPath: 'inset(0 0 0% 0 round 14px)' }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.56, ease: MIT_EASE }}
+                          sx={{ position: 'absolute', inset: 0 }}
+                        >
+                          <SmartImage
+                            src={activeImage.image_url}
+                            alt={activeImage.titulo || t('about.imageAlt')}
+                            widthHint={1200}
+                            surface="dark"
+                          />
+                        </Box>
+                      )}
+                    </AnimatePresence>
+                  </Box>
 
-                    {validImages.length > 0 && (
-                      <Box
-                        sx={{
-                          bgcolor: MIT_COLORS.white,
-                          borderTop: `1px solid ${MIT_COLORS.border}`,
-                          px: { xs: 2, sm: 2.75 },
-                          py: 1.75,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 2,
-                          flexWrap: 'wrap',
-                        }}
-                      >
-                        <Box sx={{ minWidth: 0, flex: 1 }}>
+                  {/* Open Editorial Caption & Circular Controls Floating Beneath Photo */}
+                  {validImages.length > 0 && (
+                    <Box
+                      sx={{
+                        mt: 2.5,
+                        px: { xs: 0.5, sm: 1 },
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <Box sx={{ minWidth: 0, flex: 1 }}>
+                        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.9, mb: 0.35 }}>
+                          <Box
+                            aria-hidden="true"
+                            sx={{
+                              width: 7,
+                              height: 7,
+                              borderRadius: '50%',
+                              bgcolor: MIT_COLORS.cobalt,
+                              flexShrink: 0,
+                            }}
+                          />
                           <Typography
                             sx={{
-                              fontSize: '0.74rem',
-                              fontWeight: 600,
+                              fontSize: '0.78rem',
+                              fontWeight: 700,
                               color: MIT_COLORS.cobalt,
                               lineHeight: 1.2,
                             }}
                           >
                             {activeImage?.categoria?.nombre || t('about.badge')}
                           </Typography>
-                          <Typography
-                            sx={{
-                              fontFamily: MIT_FONTS.display,
-                              fontWeight: 600,
-                              fontSize: '0.96rem',
-                              color: MIT_COLORS.ink,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {activeImage?.titulo || t('about.imageAlt')}
-                          </Typography>
                         </Box>
+                        <Typography
+                          sx={{
+                            fontFamily: MIT_FONTS.display,
+                            fontWeight: 700,
+                            fontSize: '1.02rem',
+                            letterSpacing: '-0.015em',
+                            color: MIT_COLORS.ink,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {activeImage?.titulo || t('about.imageAlt')}
+                        </Typography>
+                      </Box>
 
-                        {validImages.length > 1 && (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                            {/* Capsule-morph indicator dots */}
+                      {validImages.length > 1 && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.85 }}>
+                          {validImages.length <= 6 ? (
                             <Box
                               aria-hidden="true"
                               sx={{
@@ -422,9 +442,9 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
                                       p: 0,
                                       border: 0,
                                       cursor: 'pointer',
-                                      height: 6,
-                                      width: isCurrent ? 22 : 6,
-                                      borderRadius: '3px',
+                                      height: 7,
+                                      width: isCurrent ? 26 : 7,
+                                      borderRadius: MIT_RADII.pill,
                                       bgcolor: isCurrent ? MIT_COLORS.cobalt : MIT_COLORS.borderStrong,
                                       transition: `width ${MIT_MOTION.base} ${MIT_MOTION.ease}, background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
                                     }}
@@ -432,116 +452,114 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
                                 );
                               })}
                             </Box>
+                          ) : (
+                            <Typography
+                              sx={{
+                                fontFamily: MIT_FONTS.display,
+                                fontSize: '0.84rem',
+                                fontWeight: 700,
+                                color: MIT_COLORS.slate,
+                                fontVariantNumeric: 'tabular-nums',
+                                mr: 1.25,
+                              }}
+                            >
+                              <Box component="span" sx={{ color: MIT_COLORS.navy }}>
+                                {String(currentImageIndex + 1).padStart(2, '0')}
+                              </Box>{' '}
+                              / {String(validImages.length).padStart(2, '0')}
+                            </Typography>
+                          )}
 
-                            <IconButton
-                              size="small"
-                              onClick={handlePrev}
-                              aria-label={t('common.previous')}
-                              sx={{
-                                width: 34,
-                                height: 34,
-                                borderRadius: '4px',
-                                border: `1px solid ${MIT_COLORS.borderStrong}`,
-                                color: MIT_COLORS.ink,
-                                bgcolor: MIT_COLORS.white,
-                                '&:hover': { bgcolor: MIT_COLORS.navy, color: MIT_COLORS.white },
-                              }}
-                            >
-                              <ChevronLeftRoundedIcon fontSize="small" />
-                            </IconButton>
-                            <IconButton
-                              size="small"
-                              onClick={() => setIsPaused((prev) => !prev)}
-                              aria-label={
-                                isPaused ? t('common.playSlideshow') : t('common.pauseSlideshow')
-                              }
-                              sx={{
-                                width: 34,
-                                height: 34,
-                                borderRadius: '4px',
-                                border: `1px solid ${MIT_COLORS.borderStrong}`,
-                                color: MIT_COLORS.ink,
-                                bgcolor: MIT_COLORS.white,
-                                '&:hover': { bgcolor: MIT_COLORS.navy, color: MIT_COLORS.white },
-                              }}
-                            >
-                              {isPaused ? (
-                                <PlayArrowRoundedIcon fontSize="small" />
-                              ) : (
-                                <PauseRoundedIcon fontSize="small" />
-                              )}
-                            </IconButton>
-                            <IconButton
-                              size="small"
-                              onClick={handleNext}
-                              aria-label={t('common.next')}
-                              sx={{
-                                width: 34,
-                                height: 34,
-                                borderRadius: '4px',
-                                border: `1px solid ${MIT_COLORS.borderStrong}`,
-                                color: MIT_COLORS.ink,
-                                bgcolor: MIT_COLORS.white,
-                                '&:hover': { bgcolor: MIT_COLORS.navy, color: MIT_COLORS.white },
-                              }}
-                            >
-                              <ChevronRightRoundedIcon fontSize="small" />
-                            </IconButton>
-                          </Box>
-                        )}
-                      </Box>
-                    )}
-                  </>
-                )}
-              </Box>
-            </ParallaxFrame>
+                          <IconButton
+                            size="small"
+                            onClick={handlePrev}
+                            aria-label={t('common.previous')}
+                            sx={controlBtnSx}
+                          >
+                            <ChevronLeftRoundedIcon fontSize="small" />
+                          </IconButton>
+                          <IconButton
+                            size="small"
+                            onClick={() => setIsPaused((prev) => !prev)}
+                            aria-label={
+                              isPaused ? t('common.playSlideshow') : t('common.pauseSlideshow')
+                            }
+                            sx={controlBtnSx}
+                          >
+                            {isPaused ? (
+                              <PlayArrowRoundedIcon fontSize="small" />
+                            ) : (
+                              <PauseRoundedIcon fontSize="small" />
+                            )}
+                          </IconButton>
+                          <IconButton
+                            size="small"
+                            onClick={handleNext}
+                            aria-label={t('common.next')}
+                            sx={controlBtnSx}
+                          >
+                            <ChevronRightRoundedIcon fontSize="small" />
+                          </IconButton>
+                        </Box>
+                      )}
+                    </Box>
+                  )}
+                </Box>
+              )}
+              </ParallaxFrame>
+            </Reveal>
           </Grid>
         </Grid>
 
         {isFull && (
           <>
             <Reveal delayMs={60}>
-              <Box
-                sx={{
-                  mt: { xs: 7, md: 10 },
-                  pt: { xs: 5, md: 6 },
-                  borderTop: `1px solid ${MIT_COLORS.border}`,
-                }}
-              >
+              <Box sx={{ mt: { xs: 9, md: 13 } }}>
                 <Typography
                   component="h2"
                   sx={{
                     fontFamily: MIT_FONTS.display,
-                    fontSize: { xs: '1.45rem', md: '1.85rem' },
-                    fontWeight: 700,
+                    fontSize: { xs: '1.65rem', md: '2.2rem' },
+                    fontWeight: 800,
+                    letterSpacing: '-0.03em',
                     color: MIT_COLORS.ink,
-                    mb: 3.5,
+                    mb: 4,
                   }}
                 >
                   {t('about.capabilitiesHeading')}
                 </Typography>
 
-                <Grid container spacing={0} sx={{ borderTop: `1px solid ${MIT_COLORS.border}` }}>
+                <Grid container spacing={{ xs: 2, sm: 3 }}>
                   {bulletPoints.map((item, idx) => (
-                    <Grid
-                      key={idx}
-                      size={{ xs: 12, sm: 6 }}
-                      sx={{
-                        py: 2.25,
-                        pr: { sm: 3 },
-                        borderBottom: `1px solid ${MIT_COLORS.border}`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1.5,
-                      }}
-                    >
-                      <CheckRoundedIcon
-                        aria-hidden="true"
-                        sx={{ color: MIT_COLORS.cobalt, fontSize: 20, flexShrink: 0 }}
-                      />
-                      <Typography sx={{ fontSize: '0.96rem', color: MIT_COLORS.ink, fontWeight: 500 }}>
-                        {item}
-                      </Typography>
+                    <Grid key={idx} size={{ xs: 12, sm: 6 }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1.75,
+                          py: 1.5,
+                        }}
+                      >
+                        <Box
+                          aria-hidden="true"
+                          sx={{
+                            width: 32,
+                            height: 32,
+                            borderRadius: MIT_RADII.xs,
+                            bgcolor: MIT_COLORS.cobaltSoft,
+                            color: MIT_COLORS.cobalt,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
+                          <CheckRoundedIcon sx={{ fontSize: 18 }} />
+                        </Box>
+                        <Typography sx={{ fontSize: '1rem', color: MIT_COLORS.ink, fontWeight: 500 }}>
+                          {item}
+                        </Typography>
+                      </Box>
                     </Grid>
                   ))}
                 </Grid>
@@ -551,68 +569,57 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
             <Reveal delayMs={100}>
               <Box
                 sx={{
-                  mt: { xs: 7, md: 10 },
+                  mt: { xs: 9, md: 13 },
+                  pt: { xs: 6, md: 8 },
                   borderTop: `1px solid ${MIT_COLORS.border}`,
-                  borderBottom: `1px solid ${MIT_COLORS.border}`,
                 }}
               >
-                <Grid container>
+                <Grid container spacing={{ xs: 4.5, md: 6 }}>
                   {manifestoColumns.map((col, idx) => (
-                    <Grid
-                      key={idx}
-                      size={{ xs: 12, md: 4 }}
-                      sx={{
-                        position: 'relative',
-                        p: { xs: 3, md: 4.5 },
-                        borderRight: {
-                          xs: 'none',
-                          md:
-                            idx < manifestoColumns.length - 1
-                              ? `1px solid ${MIT_COLORS.border}`
-                              : 'none',
-                        },
-                        borderBottom: {
-                          xs:
-                            idx < manifestoColumns.length - 1
-                              ? `1px solid ${MIT_COLORS.border}`
-                              : 'none',
-                          md: 'none',
-                        },
-                        '&::before': {
-                          content: '""',
-                          position: 'absolute',
-                          top: -1,
-                          left: 0,
-                          width: 56,
-                          height: 3,
-                          bgcolor: col.accent,
-                        },
-                      }}
-                    >
-                      <Typography
-                        sx={{
-                          fontSize: '0.76rem',
-                          fontWeight: 700,
-                          color: col.accent,
-                          letterSpacing: '0.06em',
-                          mb: 1,
-                        }}
-                      >
-                        {col.tag}
-                      </Typography>
+                    <Grid key={idx} size={{ xs: 12, md: 4 }}>
+                      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                        <Box
+                          aria-hidden="true"
+                          sx={{
+                            width: 9,
+                            height: 9,
+                            borderRadius: '50%',
+                            bgcolor: col.accent,
+                            flexShrink: 0,
+                          }}
+                        />
+                        <Typography
+                          sx={{
+                            fontSize: '0.78rem',
+                            fontWeight: 700,
+                            color: col.accent,
+                            letterSpacing: '0.04em',
+                          }}
+                        >
+                          {col.tag}
+                        </Typography>
+                      </Box>
                       <Typography
                         component="h3"
                         sx={{
                           fontFamily: MIT_FONTS.display,
-                          fontSize: '1.55rem',
-                          fontWeight: 700,
-                          color: MIT_COLORS.ink,
-                          mb: 1.75,
+                          fontSize: '1.65rem',
+                          fontWeight: 800,
+                          letterSpacing: '-0.025em',
+                          color: MIT_COLORS.navy,
+                          mb: 1.5,
                         }}
                       >
                         {col.title}
                       </Typography>
-                      <Typography sx={{ color: MIT_COLORS.slate, lineHeight: 1.75, fontSize: '0.96rem' }}>
+                      <Typography
+                        sx={{
+                          color: MIT_COLORS.slate,
+                          lineHeight: 1.76,
+                          fontSize: '0.98rem',
+                          textWrap: 'pretty',
+                        }}
+                      >
                         {col.text}
                       </Typography>
                     </Grid>
