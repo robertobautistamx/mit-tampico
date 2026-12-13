@@ -15,7 +15,7 @@ import {
   Tabs,
   Typography,
 } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
 import SaveRoundedIcon from '@mui/icons-material/SaveRounded';
 import { useAppTranslation as useTranslation } from '../../i18n/translate';
 import { isSupabaseConfigured } from '../../config/supabase';
@@ -29,6 +29,7 @@ import { fetchProjectSections, saveContentSection } from '../../services/cmsServ
 import StyledTextField from '../../components/inputs/StyledTextField';
 import PrimaryActionButton from '../../components/actions/PrimaryActionButton';
 import RefreshActionButton from '../../components/actions/RefreshActionButton';
+import { FlagIcon, SupportedLang } from '../../components/common/LanguageSelect';
 
 export default function ContentEditorPage() {
   const { t } = useTranslation();
@@ -39,6 +40,7 @@ export default function ContentEditorPage() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const [editLang, setEditLang] = useState<SupportedLang>('es');
   const [draftTitle, setDraftTitle] = useState('');
   const [draftVisible, setDraftVisible] = useState(true);
   const [draftFields, setDraftFields] = useState<SectionFields>({});
@@ -223,37 +225,119 @@ export default function ContentEditorPage() {
                     {draftTitle}
                   </Typography>
                   <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>
-                    {t('cms.content.sectionHint')}
+                    {editLang === 'en' ? t('cms.content.englishHint') : t('cms.content.sectionHint')}
                   </Typography>
                 </Box>
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={draftVisible}
-                      onChange={(e) => setDraftVisible(e.target.checked)}
-                    />
-                  }
-                  label={t('cms.content.visibleLabel')}
-                />
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+                  <Box
+                    role="group"
+                    aria-label={t('cms.content.editLangLabel')}
+                    sx={{
+                      display: 'inline-grid',
+                      gridTemplateColumns: '1fr 1fr',
+                      p: 0.35,
+                      borderRadius: '10px',
+                      bgcolor: alpha(
+                        theme.palette.text.primary,
+                        theme.palette.mode === 'dark' ? 0.06 : 0.04,
+                      ),
+                      border: `1px solid ${theme.palette.divider}`,
+                    }}
+                  >
+                    {(
+                      [
+                        { code: 'es' as const, country: 'mx' as const, label: 'Español' },
+                        { code: 'en' as const, country: 'us' as const, label: 'English' },
+                      ]
+                    ).map((langOpt) => {
+                      const active = editLang === langOpt.code;
+                      return (
+                        <Box
+                          key={langOpt.code}
+                          component="button"
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setEditLang(langOpt.code)}
+                          sx={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 0.8,
+                            px: 1.4,
+                            py: 0.65,
+                            border: 0,
+                            borderRadius: '8px',
+                            cursor: 'pointer',
+                            fontFamily: 'inherit',
+                            fontSize: '0.78rem',
+                            fontWeight: 700,
+                            bgcolor: active ? theme.palette.background.paper : 'transparent',
+                            color: active
+                              ? theme.palette.primary.main
+                              : theme.palette.text.secondary,
+                            boxShadow: active ? '0 1px 4px rgba(6, 30, 56, 0.12)' : 'none',
+                            transition: 'background-color 150ms ease, color 150ms ease',
+                          }}
+                        >
+                          <FlagIcon country={langOpt.country} compact />
+                          <span>{langOpt.label}</span>
+                        </Box>
+                      );
+                    })}
+                  </Box>
+
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        checked={draftVisible}
+                        onChange={(e) => setDraftVisible(e.target.checked)}
+                      />
+                    }
+                    label={t('cms.content.visibleLabel')}
+                    sx={{ mr: 0 }}
+                  />
+                </Box>
               </Box>
 
               <Grid container spacing={2.25}>
-                {currentTemplate.fields.map((field) => (
-                  <Grid key={field.key} size={{ xs: 12, md: field.multiline ? 12 : 6 }}>
-                    <StyledTextField
-                      label={t(field.labelKey, { defaultValue: field.key })}
-                      multiline={field.multiline}
-                      rows={field.rows}
-                      value={draftFields[field.key] ?? ''}
-                      onChange={(e) =>
-                        setDraftFields((prev) => ({
-                          ...prev,
-                          [field.key]: e.target.value,
-                        }))
-                      }
-                    />
-                  </Grid>
-                ))}
+                {currentTemplate.fields.map((field) => {
+                  const isShared = Boolean(field.sharedAcrossLanguages);
+                  const storageKey =
+                    editLang === 'en' && !isShared ? `${field.key}_en` : field.key;
+                  const spanishRef = draftFields[field.key]?.trim();
+                  const helperText =
+                    editLang === 'en'
+                      ? isShared
+                        ? t('cms.content.sharedFieldHint')
+                        : spanishRef
+                          ? `${t('cms.content.esReferencePrefix')} ${
+                              spanishRef.length > 90 ? `${spanishRef.slice(0, 90)}…` : spanishRef
+                            }`
+                          : undefined
+                      : undefined;
+
+                  return (
+                    <Grid key={storageKey} size={{ xs: 12, md: field.multiline ? 12 : 6 }}>
+                      <StyledTextField
+                        label={
+                          editLang === 'en' && !isShared
+                            ? `${t(field.labelKey, { defaultValue: field.key })} (EN)`
+                            : t(field.labelKey, { defaultValue: field.key })
+                        }
+                        multiline={field.multiline}
+                        rows={field.rows}
+                        value={draftFields[storageKey] ?? ''}
+                        helperText={helperText}
+                        onChange={(e) =>
+                          setDraftFields((prev) => ({
+                            ...prev,
+                            [storageKey]: e.target.value,
+                          }))
+                        }
+                      />
+                    </Grid>
+                  );
+                })}
               </Grid>
             </CardContent>
           </Card>

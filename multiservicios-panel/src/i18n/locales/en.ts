@@ -309,6 +309,10 @@ const en = {
       savedSuccess: 'Texts saved successfully.',
       saveError: 'Failed to save changes.',
       loadError: 'Failed to load sections.',
+      editLangLabel: 'Content language',
+      englishHint: 'Edit the English translation. Blank fields keep the default English copy.',
+      sharedFieldHint: 'Shared across Spanish and English',
+      esReferencePrefix: 'ES:',
     },
     media: {
       title: 'Images & Gallery',

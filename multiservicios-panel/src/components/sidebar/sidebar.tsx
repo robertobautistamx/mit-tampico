@@ -19,6 +19,7 @@ import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import KeyboardDoubleArrowLeftRoundedIcon from '@mui/icons-material/KeyboardDoubleArrowLeftRounded';
 import KeyboardDoubleArrowRightRoundedIcon from '@mui/icons-material/KeyboardDoubleArrowRightRounded';
+import UnfoldMoreRoundedIcon from '@mui/icons-material/UnfoldMoreRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAppTranslation as useTranslation } from '../../i18n/translate';
@@ -28,22 +29,27 @@ import { useColorMode } from '../../theme/ThemeProvider';
 import { Acceso, Agrupador } from '../../interfaces/navigation/rutas';
 import { isProjectExpired } from '../../interfaces/cms/cms';
 import MenuSearch from './MenuSearch';
+import LanguageSelect, { FlagIcon } from '../common/LanguageSelect';
 
-export const SIDEBAR_COLLAPSED_W = 74;
-export const SIDEBAR_EXPANDED_W = 264;
+export const SIDEBAR_COLLAPSED_W = 76;
+export const SIDEBAR_EXPANDED_W = 268;
 
 const SidebarShell = styled('aside', {
   shouldForwardProp: (prop) => prop !== 'isCollapsed' && prop !== 'isDrawer',
 })<{ isCollapsed: boolean; isDrawer?: boolean }>(({ isCollapsed, isDrawer, theme }) => {
   const isDark = theme.palette.mode === 'dark';
   return {
-    width: isDrawer ? 276 : isCollapsed ? SIDEBAR_COLLAPSED_W : SIDEBAR_EXPANDED_W,
-    minWidth: isDrawer ? 276 : isCollapsed ? SIDEBAR_COLLAPSED_W : SIDEBAR_EXPANDED_W,
+    width: isDrawer ? 280 : isCollapsed ? SIDEBAR_COLLAPSED_W : SIDEBAR_EXPANDED_W,
+    minWidth: isDrawer ? 280 : isCollapsed ? SIDEBAR_COLLAPSED_W : SIDEBAR_EXPANDED_W,
     height: '100%',
-    backgroundColor: isDark ? '#0d1526' : '#ffffff',
+    backgroundColor: isDark ? '#09101e' : '#ffffff',
+    backgroundImage: isDark
+      ? 'radial-gradient(ellipse 110% 35% at 50% 0%, rgba(59, 130, 246, 0.11) 0%, transparent 70%)'
+      : 'linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%)',
     borderRight: isDrawer
       ? 'none'
-      : `1px solid ${isDark ? alpha('#94a3b8', 0.12) : alpha('#0f172a', 0.08)}`,
+      : `1px solid ${isDark ? alpha('#94a3b8', 0.11) : alpha('#061e38', 0.08)}`,
+    boxShadow: isDrawer || isDark ? 'none' : '2px 0 18px rgba(6, 30, 56, 0.03)',
     display: 'flex',
     flexDirection: 'column',
     transition: 'width 240ms cubic-bezier(0.16, 1, 0.3, 1), min-width 240ms cubic-bezier(0.16, 1, 0.3, 1)',
@@ -63,19 +69,21 @@ const NavItemBtn = styled(ListItemButton, {
     display: 'flex',
     alignItems: 'center',
     justifyContent: isCollapsed ? 'center' : 'flex-start',
-    height: 40,
+    height: 41,
     padding: isCollapsed ? '0' : '0 12px',
-    margin: isCollapsed ? '3px 13px' : '2px 12px',
+    margin: isCollapsed ? '3px 14px' : '2px 12px',
     borderRadius: '10px',
     color: isActive
       ? isDark
         ? '#93c5fd'
         : theme.palette.primary.main
       : theme.palette.text.secondary,
-    backgroundColor: isActive
-      ? alpha(theme.palette.primary.main, isDark ? 0.16 : 0.09)
+    background: isActive
+      ? isDark
+        ? `linear-gradient(90deg, ${alpha(theme.palette.primary.main, 0.2)} 0%, ${alpha(theme.palette.primary.main, 0.08)} 100%)`
+        : `linear-gradient(90deg, ${alpha(theme.palette.primary.main, 0.11)} 0%, ${alpha(theme.palette.primary.main, 0.04)} 100%)`
       : 'transparent',
-    transition: 'background-color 160ms ease, color 160ms ease, transform 140ms ease',
+    transition: 'background 160ms ease, color 160ms ease, transform 140ms ease',
     overflow: 'hidden',
     whiteSpace: 'nowrap',
     '&::before': {
@@ -85,14 +93,15 @@ const NavItemBtn = styled(ListItemButton, {
       top: '50%',
       transform: isActive && !isCollapsed ? 'translateY(-50%) scaleY(1)' : 'translateY(-50%) scaleY(0)',
       width: 3,
-      height: 18,
+      height: 20,
       borderRadius: '0 4px 4px 0',
       backgroundColor: theme.palette.primary.main,
+      boxShadow: isDark ? `0 0 10px ${alpha(theme.palette.primary.main, 0.7)}` : 'none',
       transition: 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1)',
     },
     '&:hover': {
-      backgroundColor: isActive
-        ? alpha(theme.palette.primary.main, isDark ? 0.22 : 0.13)
+      background: isActive
+        ? alpha(theme.palette.primary.main, isDark ? 0.24 : 0.14)
         : alpha(theme.palette.text.primary, isDark ? 0.06 : 0.045),
       color: isActive
         ? isDark
@@ -339,54 +348,33 @@ const SidebarMenu: FC<SidebarMenuProps> = memo(
             }}
           >
             <Box
-              sx={(theme) => ({
-                width: 36,
-                height: 36,
-                borderRadius: '10px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+              component="img"
+              src={`${process.env.PUBLIC_URL}/Logo.png`}
+              alt={t('common.appName')}
+              sx={{
+                width: 34,
+                height: 34,
+                objectFit: 'contain',
                 flexShrink: 0,
-                bgcolor: isDark ? alpha('#ffffff', 0.06) : '#f1f5f9',
-                border: `1px solid ${theme.palette.divider}`,
-                p: 0.45,
-              })}
-            >
-              <Box
-                component="img"
-                src={`${process.env.PUBLIC_URL}/Logo.png`}
-                alt={t('common.appName')}
-                sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
-              />
-            </Box>
+                display: 'block',
+              }}
+            />
 
             {!isEffectiveCollapsed && (
-              <Box sx={{ minWidth: 0 }}>
-                <Typography
-                  sx={{
-                    fontSize: '0.92rem',
-                    fontWeight: 800,
-                    letterSpacing: '-0.025em',
-                    color: 'text.primary',
-                    lineHeight: 1.15,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {t('common.appName')}
-                </Typography>
-                <Typography
-                  sx={{
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                    color: 'text.secondary',
-                    letterSpacing: '0.01em',
-                    whiteSpace: 'nowrap',
-                    mt: 0.15,
-                  }}
-                >
-                  {t('common.panelSubtitle')}
-                </Typography>
-              </Box>
+              <Typography
+                sx={{
+                  fontSize: '0.98rem',
+                  fontWeight: 800,
+                  letterSpacing: '-0.025em',
+                  color: 'text.primary',
+                  lineHeight: 1.1,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {t('common.appName')}
+              </Typography>
             )}
           </Box>
 
@@ -465,33 +453,48 @@ const SidebarMenu: FC<SidebarMenuProps> = memo(
               </Box>
 
               {isSuperAdmin && projects.length > 1 ? (
-                <Box
-                  component="select"
-                  aria-label={t('cms.activeProjectLabel')}
-                  value={activeProject.id}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => selectProject(e.target.value)}
-                  sx={(theme) => ({
-                    width: '100%',
-                    border: 0,
-                    outline: 'none',
-                    bgcolor: 'transparent',
-                    color: theme.palette.text.primary,
-                    fontFamily: 'inherit',
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    p: 0,
-                    '& option': {
-                      bgcolor: theme.palette.background.paper,
+                <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                  <Box
+                    component="select"
+                    aria-label={t('cms.activeProjectLabel')}
+                    value={activeProject.id}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => selectProject(e.target.value)}
+                    sx={(theme) => ({
+                      width: '100%',
+                      border: 0,
+                      outline: 'none',
+                      appearance: 'none',
+                      WebkitAppearance: 'none',
+                      bgcolor: 'transparent',
                       color: theme.palette.text.primary,
-                    },
-                  })}
-                >
-                  {projects.map((proj) => (
-                    <option key={proj.id} value={proj.id}>
-                      {proj.nombre}
-                    </option>
-                  ))}
+                      fontFamily: 'inherit',
+                      fontSize: '0.84rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      pr: 2.5,
+                      py: 0.2,
+                      '& option': {
+                        bgcolor: theme.palette.background.paper,
+                        color: theme.palette.text.primary,
+                      },
+                    })}
+                  >
+                    {projects.map((proj) => (
+                      <option key={proj.id} value={proj.id}>
+                        {proj.nombre}
+                      </option>
+                    ))}
+                  </Box>
+                  <UnfoldMoreRoundedIcon
+                    aria-hidden="true"
+                    sx={{
+                      position: 'absolute',
+                      right: 0,
+                      fontSize: '1.05rem',
+                      color: 'text.secondary',
+                      pointerEvents: 'none',
+                    }}
+                  />
                 </Box>
               ) : (
                 <Typography
@@ -698,13 +701,11 @@ const SidebarMenu: FC<SidebarMenuProps> = memo(
                     width: 40,
                     height: 34,
                     borderRadius: '9px',
-                    fontSize: '0.72rem',
-                    fontWeight: 800,
                     color: 'text.secondary',
                     '&:hover': { color: 'primary.main', bgcolor: 'action.hover' },
                   }}
                 >
-                  {currentLang.toUpperCase()}
+                  <FlagIcon country={currentLang === 'es' ? 'mx' : 'us'} />
                 </IconButton>
               </Tooltip>
 
@@ -735,57 +736,25 @@ const SidebarMenu: FC<SidebarMenuProps> = memo(
             </Box>
           ) : (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Box
-                role="group"
-                aria-label={t('common.language')}
-                sx={(theme) => ({
-                  flex: 1,
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 1fr',
-                  p: 0.35,
-                  borderRadius: '9px',
-                  bgcolor: alpha(theme.palette.text.primary, isDark ? 0.06 : 0.045),
-                  border: `1px solid ${theme.palette.divider}`,
-                })}
-              >
-                {(['es', 'en'] as const).map((lng) => {
-                  const active = currentLang === lng;
-                  return (
-                    <Box
-                      key={lng}
-                      component="button"
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => void i18n.changeLanguage(lng)}
-                      sx={(theme) => ({
-                        border: 0,
-                        py: 0.55,
-                        borderRadius: '7px',
-                        cursor: 'pointer',
-                        fontSize: '0.73rem',
-                        fontWeight: 700,
-                        fontFamily: 'inherit',
-                        bgcolor: active ? theme.palette.background.paper : 'transparent',
-                        color: active ? theme.palette.primary.main : theme.palette.text.secondary,
-                        boxShadow: active ? '0 1px 3px rgba(15, 23, 42, 0.12)' : 'none',
-                        transition: 'background-color 150ms ease, color 150ms ease',
-                      })}
-                    >
-                      {lng.toUpperCase()}
-                    </Box>
-                  );
-                })}
-              </Box>
+              <LanguageSelect
+                currentLang={currentLang}
+                ariaLabel={t('common.language')}
+                onSelect={(lng) => void i18n.changeLanguage(lng)}
+                placement="up"
+                fullWidth
+              />
 
               <Box
                 role="group"
                 aria-label={t('common.darkMode')}
                 sx={(theme) => ({
+                  height: 36,
                   display: 'grid',
                   gridTemplateColumns: '1fr 1fr',
+                  alignItems: 'center',
                   p: 0.35,
-                  borderRadius: '9px',
-                  bgcolor: alpha(theme.palette.text.primary, isDark ? 0.06 : 0.045),
+                  borderRadius: '10px',
+                  bgcolor: alpha(theme.palette.text.primary, isDark ? 0.05 : 0.035),
                   border: `1px solid ${theme.palette.divider}`,
                 })}
               >

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button, ButtonProps } from '@mui/material';
-import RefreshIcon from '@mui/icons-material/Refresh';
+import { alpha } from '@mui/material/styles';
+import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { useAppTranslation as useTranslation } from '../../i18n/translate';
 
 interface RefreshActionButtonProps extends Omit<ButtonProps, 'onClick'> {
@@ -15,6 +16,7 @@ const RefreshActionButton: React.FC<RefreshActionButtonProps> = ({
   loading = false,
   label,
   loadingLabel,
+  sx,
   ...props
 }) => {
   const { t } = useTranslation();
@@ -23,13 +25,12 @@ const RefreshActionButton: React.FC<RefreshActionButtonProps> = ({
 
   return (
     <Button
-      variant="contained"
-      color="success"
-      disableElevation
+      variant="outlined"
       startIcon={
-        <RefreshIcon
+        <RefreshRoundedIcon
           sx={{
-            animation: loading ? 'spin 1s linear infinite' : 'none',
+            fontSize: 18,
+            animation: loading ? 'spin 0.9s linear infinite' : 'none',
             '@keyframes spin': {
               '0%': { transform: 'rotate(0deg)' },
               '100%': { transform: 'rotate(360deg)' },
@@ -40,14 +41,23 @@ const RefreshActionButton: React.FC<RefreshActionButtonProps> = ({
       onClick={onClick}
       disabled={loading}
       {...props}
-      sx={{
-        fontWeight: 700,
-        borderRadius: 2,
-        px: 3,
-        py: 1,
-        color: '#ffffff',
-        ...props.sx,
-      }}
+      sx={[
+        (theme) => ({
+          fontWeight: 600,
+          fontSize: '0.86rem',
+          borderRadius: '10px',
+          px: 2.25,
+          py: 1,
+          color: theme.palette.text.primary,
+          borderColor: theme.palette.divider,
+          bgcolor: theme.palette.background.paper,
+          '&:hover': {
+            borderColor: alpha(theme.palette.text.primary, 0.25),
+            bgcolor: alpha(theme.palette.text.primary, 0.04),
+          },
+        }),
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       {loading ? resolvedLoading : resolvedLabel}
     </Button>

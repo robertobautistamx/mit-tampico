@@ -28,8 +28,16 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const payload = await fetchLiveCmsContent(signal);
     if (!payload) return;
 
+    let hasTranslationUpdates = false;
     if (Object.keys(payload.esOverrides).length > 0) {
       i18n.addResourceBundle('es', 'translation', payload.esOverrides, true, true);
+      hasTranslationUpdates = true;
+    }
+    if (Object.keys(payload.enOverrides).length > 0) {
+      i18n.addResourceBundle('en', 'translation', payload.enOverrides, true, true);
+      hasTranslationUpdates = true;
+    }
+    if (hasTranslationUpdates) {
       i18n.emit('languageChanged', i18n.language);
     }
 

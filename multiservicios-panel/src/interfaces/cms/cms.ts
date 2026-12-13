@@ -83,6 +83,7 @@ export interface FieldTemplate {
   labelKey: string;
   multiline?: boolean;
   rows?: number;
+  sharedAcrossLanguages?: boolean;
 }
 
 export interface SectionTemplate {
@@ -249,13 +250,13 @@ export const LANDING_SECTION_TEMPLATES: SectionTemplate[] = [
     fields: [
       { key: 'titulo', labelKey: 'cms.fields.title' },
       { key: 'subtitulo', labelKey: 'cms.fields.subtitle', multiline: true, rows: 2 },
-      { key: 'telefono_1', labelKey: 'cms.fields.phone1' },
-      { key: 'telefono_2', labelKey: 'cms.fields.phone2' },
-      { key: 'whatsapp', labelKey: 'cms.fields.whatsapp' },
-      { key: 'correo', labelKey: 'cms.fields.email' },
+      { key: 'telefono_1', labelKey: 'cms.fields.phone1', sharedAcrossLanguages: true },
+      { key: 'telefono_2', labelKey: 'cms.fields.phone2', sharedAcrossLanguages: true },
+      { key: 'whatsapp', labelKey: 'cms.fields.whatsapp', sharedAcrossLanguages: true },
+      { key: 'correo', labelKey: 'cms.fields.email', sharedAcrossLanguages: true },
       { key: 'horario', labelKey: 'cms.fields.schedule' },
       { key: 'cobertura', labelKey: 'cms.fields.coverage', multiline: true, rows: 2 },
-      { key: 'facebook', labelKey: 'cms.fields.facebookUrl' },
+      { key: 'facebook', labelKey: 'cms.fields.facebookUrl', sharedAcrossLanguages: true },
     ],
     defaultCampos: {
       titulo: 'Contáctanos',
@@ -311,10 +312,10 @@ export const INVITATION_SECTION_TEMPLATES: SectionTemplate[] = [
     fields: [
       { key: 'ceremonia_lugar', labelKey: 'cms.fields.ceremonyVenue' },
       { key: 'ceremonia_hora', labelKey: 'cms.fields.ceremonyTime' },
-      { key: 'ceremonia_mapa', labelKey: 'cms.fields.ceremonyMapUrl' },
+      { key: 'ceremonia_mapa', labelKey: 'cms.fields.ceremonyMapUrl', sharedAcrossLanguages: true },
       { key: 'recepcion_lugar', labelKey: 'cms.fields.receptionVenue' },
       { key: 'recepcion_hora', labelKey: 'cms.fields.receptionTime' },
-      { key: 'recepcion_mapa', labelKey: 'cms.fields.receptionMapUrl' },
+      { key: 'recepcion_mapa', labelKey: 'cms.fields.receptionMapUrl', sharedAcrossLanguages: true },
     ],
     defaultCampos: {
       ceremonia_lugar: '',

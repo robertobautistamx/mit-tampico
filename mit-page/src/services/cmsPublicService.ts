@@ -36,6 +36,7 @@ export interface LiveContactOverrides {
 
 export interface LiveCmsPayload {
   esOverrides: Record<string, unknown>;
+  enOverrides: Record<string, unknown>;
   mediaItems: ImageGalleryItem[] | null;
   hiddenSections: string[];
   contactOverrides: LiveContactOverrides;
@@ -111,90 +112,122 @@ function inferCategory(row: SupabaseMediaRow): { id: number; nombre: string } {
   return { id: 38, nombre: 'Refrigeración' };
 }
 
-function buildEsOverrides(sections: SupabaseSectionRow[]): {
-  overrides: Record<string, unknown>;
-  contactOverrides: LiveContactOverrides;
-} {
-  const byKey = new Map<string, Record<string, string>>();
-  sections.forEach((sec) => {
-    if (sec.campos && typeof sec.campos === 'object') {
-      byKey.set(sec.clave_seccion, sec.campos);
-    }
-  });
+function buildLocaleOverrides(
+  byKey: Map<string, Record<string, string>>,
+  suffix: '' | '_en',
+): Record<string, unknown> {
+  const pick = (section: Record<string, string>, key: string): string | undefined =>
+    nonEmpty(section[`${key}${suffix}`]);
 
   const overrides: Record<string, unknown> = {};
-  const contactOverrides: LiveContactOverrides = {};
 
   const hero = byKey.get('hero');
   if (hero) {
     const heroObj: Record<string, string> = {};
-    if (nonEmpty(hero.titulo_principal)) heroObj.titleMain = hero.titulo_principal.trim();
-    if (nonEmpty(hero.titulo_destacado)) heroObj.titleHighlight = hero.titulo_destacado.trim();
-    if (nonEmpty(hero.subtitulo)) heroObj.subtitle = hero.subtitulo.trim();
-    if (nonEmpty(hero.boton_primario)) heroObj.servicesBtn = hero.boton_primario.trim();
-    if (nonEmpty(hero.boton_secundario)) heroObj.contactBtn = hero.boton_secundario.trim();
+    const titleMain = pick(hero, 'titulo_principal');
+    const titleHighlight = pick(hero, 'titulo_destacado');
+    const subtitle = pick(hero, 'subtitulo');
+    const servicesBtn = pick(hero, 'boton_primario');
+    const contactBtn = pick(hero, 'boton_secundario');
+    if (titleMain) heroObj.titleMain = titleMain;
+    if (titleHighlight) heroObj.titleHighlight = titleHighlight;
+    if (subtitle) heroObj.subtitle = subtitle;
+    if (servicesBtn) heroObj.servicesBtn = servicesBtn;
+    if (contactBtn) heroObj.contactBtn = contactBtn;
     if (Object.keys(heroObj).length > 0) overrides.hero = heroObj;
   }
 
   const acerca = byKey.get('acerca');
   if (acerca) {
     const aboutObj: Record<string, string> = {};
-    if (nonEmpty(acerca.experiencia_cifra)) aboutObj.expFigure = acerca.experiencia_cifra.trim();
-    if (nonEmpty(acerca.experiencia_texto)) aboutObj.expRest = acerca.experiencia_texto.trim();
-    if (nonEmpty(acerca.descripcion_1)) aboutObj.desc1 = acerca.descripcion_1.trim();
-    if (nonEmpty(acerca.descripcion_2)) aboutObj.desc2 = acerca.descripcion_2.trim();
-    if (nonEmpty(acerca.mision)) aboutObj.missionText = acerca.mision.trim();
-    if (nonEmpty(acerca.vision)) aboutObj.visionText = acerca.vision.trim();
-    if (nonEmpty(acerca.valores)) aboutObj.valuesText = acerca.valores.trim();
+    const title = pick(acerca, 'titulo');
+    const expFigure = pick(acerca, 'experiencia_cifra');
+    const expRest = pick(acerca, 'experiencia_texto');
+    const desc1 = pick(acerca, 'descripcion_1');
+    const desc2 = pick(acerca, 'descripcion_2');
+    const missionText = pick(acerca, 'mision');
+    const visionText = pick(acerca, 'vision');
+    const valuesText = pick(acerca, 'valores');
+    if (title) aboutObj.title = title;
+    if (expFigure) aboutObj.expFigure = expFigure;
+    if (expRest) aboutObj.expRest = expRest;
+    if (desc1) aboutObj.desc1 = desc1;
+    if (desc2) aboutObj.desc2 = desc2;
+    if (missionText) aboutObj.missionText = missionText;
+    if (visionText) aboutObj.visionText = visionText;
+    if (valuesText) aboutObj.valuesText = valuesText;
     if (Object.keys(aboutObj).length > 0) overrides.about = aboutObj;
   }
 
   const why = byKey.get('por_que_elegirnos');
   if (why) {
     const whyObj: Record<string, string> = {};
-    if (nonEmpty(why.subtitulo)) whyObj.subtitle = why.subtitulo.trim();
-    if (nonEmpty(why.pilar_1_titulo)) whyObj.f1Title = why.pilar_1_titulo.trim();
-    if (nonEmpty(why.pilar_1_desc)) whyObj.f1Desc = why.pilar_1_desc.trim();
-    if (nonEmpty(why.pilar_2_titulo)) whyObj.f2Title = why.pilar_2_titulo.trim();
-    if (nonEmpty(why.pilar_2_desc)) whyObj.f2Desc = why.pilar_2_desc.trim();
-    if (nonEmpty(why.pilar_3_titulo)) whyObj.f3Title = why.pilar_3_titulo.trim();
-    if (nonEmpty(why.pilar_3_desc)) whyObj.f3Desc = why.pilar_3_desc.trim();
-    if (nonEmpty(why.pilar_4_titulo)) whyObj.f4Title = why.pilar_4_titulo.trim();
-    if (nonEmpty(why.pilar_4_desc)) whyObj.f4Desc = why.pilar_4_desc.trim();
+    const title = pick(why, 'titulo');
+    const subtitle = pick(why, 'subtitulo');
+    const f1Title = pick(why, 'pilar_1_titulo');
+    const f1Desc = pick(why, 'pilar_1_desc');
+    const f2Title = pick(why, 'pilar_2_titulo');
+    const f2Desc = pick(why, 'pilar_2_desc');
+    const f3Title = pick(why, 'pilar_3_titulo');
+    const f3Desc = pick(why, 'pilar_3_desc');
+    const f4Title = pick(why, 'pilar_4_titulo');
+    const f4Desc = pick(why, 'pilar_4_desc');
+    if (title) whyObj.title = title;
+    if (subtitle) whyObj.subtitle = subtitle;
+    if (f1Title) whyObj.f1Title = f1Title;
+    if (f1Desc) whyObj.f1Desc = f1Desc;
+    if (f2Title) whyObj.f2Title = f2Title;
+    if (f2Desc) whyObj.f2Desc = f2Desc;
+    if (f3Title) whyObj.f3Title = f3Title;
+    if (f3Desc) whyObj.f3Desc = f3Desc;
+    if (f4Title) whyObj.f4Title = f4Title;
+    if (f4Desc) whyObj.f4Desc = f4Desc;
     if (Object.keys(whyObj).length > 0) overrides.whyChooseUs = whyObj;
   }
 
   const servicios = byKey.get('servicios');
   if (servicios) {
     const srvObj: Record<string, string> = {};
-    if (nonEmpty(servicios.titulo)) srvObj.title = servicios.titulo.trim();
-    if (nonEmpty(servicios.subtitulo)) srvObj.subtitle = servicios.subtitulo.trim();
-    if (nonEmpty(servicios.servicio_1_titulo)) srvObj.refTitle = servicios.servicio_1_titulo.trim();
-    if (nonEmpty(servicios.servicio_1_desc)) srvObj.refDesc = servicios.servicio_1_desc.trim();
-    if (nonEmpty(servicios.servicio_2_titulo)) srvObj.elecTitle = servicios.servicio_2_titulo.trim();
-    if (nonEmpty(servicios.servicio_2_desc)) srvObj.elecDesc = servicios.servicio_2_desc.trim();
-    if (nonEmpty(servicios.servicio_3_titulo)) srvObj.sisTitle = servicios.servicio_3_titulo.trim();
-    if (nonEmpty(servicios.servicio_3_desc)) srvObj.sisDesc = servicios.servicio_3_desc.trim();
+    const title = pick(servicios, 'titulo');
+    const subtitle = pick(servicios, 'subtitulo');
+    const refTitle = pick(servicios, 'servicio_1_titulo');
+    const refDesc = pick(servicios, 'servicio_1_desc');
+    const elecTitle = pick(servicios, 'servicio_2_titulo');
+    const elecDesc = pick(servicios, 'servicio_2_desc');
+    const sisTitle = pick(servicios, 'servicio_3_titulo');
+    const sisDesc = pick(servicios, 'servicio_3_desc');
+    if (title) srvObj.title = title;
+    if (subtitle) srvObj.subtitle = subtitle;
+    if (refTitle) srvObj.refTitle = refTitle;
+    if (refDesc) srvObj.refDesc = refDesc;
+    if (elecTitle) srvObj.elecTitle = elecTitle;
+    if (elecDesc) srvObj.elecDesc = elecDesc;
+    if (sisTitle) srvObj.sisTitle = sisTitle;
+    if (sisDesc) srvObj.sisDesc = sisDesc;
     if (Object.keys(srvObj).length > 0) overrides.services = srvObj;
   }
 
   const proyectos = byKey.get('proyectos');
   if (proyectos) {
     const projObj: Record<string, string> = {};
-    if (nonEmpty(proyectos.titulo)) projObj.title = proyectos.titulo.trim();
-    if (nonEmpty(proyectos.subtitulo)) projObj.subtitle = proyectos.subtitulo.trim();
+    const title = pick(proyectos, 'titulo');
+    const subtitle = pick(proyectos, 'subtitulo');
+    if (title) projObj.title = title;
+    if (subtitle) projObj.subtitle = subtitle;
     if (Object.keys(projObj).length > 0) overrides.projects = projObj;
   }
 
   const faq = byKey.get('faq');
   if (faq) {
     const faqObj: Record<string, unknown> = {};
-    if (nonEmpty(faq.titulo)) faqObj.title = faq.titulo.trim();
-    if (nonEmpty(faq.subtitulo)) faqObj.subtitle = faq.subtitulo.trim();
+    const title = pick(faq, 'titulo');
+    const subtitle = pick(faq, 'subtitulo');
+    if (title) faqObj.title = title;
+    if (subtitle) faqObj.subtitle = subtitle;
     const faqItems: Record<string, { q?: string; a?: string }> = {};
     for (let i = 1; i <= 6; i += 1) {
-      const q = nonEmpty(faq[`pregunta_${i}`]);
-      const a = nonEmpty(faq[`respuesta_${i}`]);
+      const q = pick(faq, `pregunta_${i}`);
+      const a = pick(faq, `respuesta_${i}`);
       if (q || a) {
         faqItems[`q${i}`] = {
           ...(q ? { q } : {}),
@@ -210,20 +243,46 @@ function buildEsOverrides(sections: SupabaseSectionRow[]): {
   if (contacto) {
     const contactObj: Record<string, string> = {};
     const footerObj: Record<string, string> = {};
-    if (nonEmpty(contacto.titulo)) contactObj.title = contacto.titulo.trim();
-    if (nonEmpty(contacto.subtitulo)) contactObj.badge = contacto.subtitulo.trim();
-    if (nonEmpty(contacto.horario)) footerObj.scheduleValue = contacto.horario.trim();
-    if (nonEmpty(contacto.cobertura)) footerObj.addressValue = contacto.cobertura.trim();
+    const title = pick(contacto, 'titulo');
+    const badge = pick(contacto, 'subtitulo');
+    const scheduleValue = pick(contacto, 'horario');
+    const addressValue = pick(contacto, 'cobertura');
+    if (title) contactObj.title = title;
+    if (badge) contactObj.badge = badge;
+    if (scheduleValue) footerObj.scheduleValue = scheduleValue;
+    if (addressValue) footerObj.addressValue = addressValue;
     if (Object.keys(contactObj).length > 0) overrides.contact = contactObj;
     if (Object.keys(footerObj).length > 0) overrides.footer = footerObj;
+  }
 
-    if (nonEmpty(contacto.telefono_1, 30)) {
-      const cleanPhone1 = nonEmpty(contacto.telefono_1, 30)!;
+  return overrides;
+}
+
+function buildCmsOverrides(sections: SupabaseSectionRow[]): {
+  esOverrides: Record<string, unknown>;
+  enOverrides: Record<string, unknown>;
+  contactOverrides: LiveContactOverrides;
+} {
+  const byKey = new Map<string, Record<string, string>>();
+  sections.forEach((sec) => {
+    if (sec.campos && typeof sec.campos === 'object') {
+      byKey.set(sec.clave_seccion, sec.campos);
+    }
+  });
+
+  const esOverrides = buildLocaleOverrides(byKey, '');
+  const enOverrides = buildLocaleOverrides(byKey, '_en');
+  const contactOverrides: LiveContactOverrides = {};
+
+  const contacto = byKey.get('contacto');
+  if (contacto) {
+    const cleanPhone1 = nonEmpty(contacto.telefono_1, 30);
+    if (cleanPhone1) {
       contactOverrides.phone1Display = cleanPhone1;
       contactOverrides.phone1Href = toPhoneHref(cleanPhone1);
     }
-    if (nonEmpty(contacto.telefono_2, 30)) {
-      const cleanPhone2 = nonEmpty(contacto.telefono_2, 30)!;
+    const cleanPhone2 = nonEmpty(contacto.telefono_2, 30);
+    if (cleanPhone2) {
       contactOverrides.phone2Display = cleanPhone2;
       contactOverrides.phone2Href = toPhoneHref(cleanPhone2);
     }
@@ -235,7 +294,7 @@ function buildEsOverrides(sections: SupabaseSectionRow[]): {
     if (safeFacebook) contactOverrides.facebookUrl = safeFacebook;
   }
 
-  return { overrides, contactOverrides };
+  return { esOverrides, enOverrides, contactOverrides };
 }
 
 async function fetchJson<T>(url: string, signal: AbortSignal): Promise<T> {
@@ -297,7 +356,7 @@ export async function fetchLiveCmsContent(externalSignal?: AbortSignal): Promise
 
     const visibleSections = sections.filter((s) => s.visible);
     const hiddenSections = sections.filter((s) => !s.visible).map((s) => s.clave_seccion);
-    const { overrides, contactOverrides } = buildEsOverrides(visibleSections);
+    const { esOverrides, enOverrides, contactOverrides } = buildCmsOverrides(visibleSections);
 
     const safeMediaRows = mediaRows.filter((row) => Boolean(isSafeHttpsUrl(row.url)));
     const mediaItems: ImageGalleryItem[] | null =
@@ -312,7 +371,8 @@ export async function fetchLiveCmsContent(externalSignal?: AbortSignal): Promise
         : null;
 
     return {
-      esOverrides: overrides,
+      esOverrides,
+      enOverrides,
       mediaItems,
       hiddenSections,
       contactOverrides,

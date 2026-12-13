@@ -51,16 +51,20 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       aria-describedby="confirm-dialog-description"
       sx={(theme) => ({
         '& .MuiDialog-paper': {
-          borderRadius: 4,
+          borderRadius: '16px',
           border: `1px solid ${theme.palette.divider}`,
+          boxShadow:
+            theme.palette.mode === 'dark'
+              ? '0 24px 64px rgba(0, 0, 0, 0.65)'
+              : '0 24px 56px rgba(6, 30, 56, 0.16)',
           overflow: 'hidden',
         },
       })}
       slotProps={{
         backdrop: {
           sx: {
-            backgroundColor: 'rgba(15, 23, 42, 0.5)',
-            backdropFilter: 'blur(4px)',
+            backgroundColor: 'rgba(6, 15, 32, 0.56)',
+            backdropFilter: 'blur(6px)',
           },
         },
       }}
@@ -96,19 +100,20 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           sx={(theme) => {
             const tone = danger ? theme.palette.error.main : theme.palette.warning.main;
             return {
-              width: 64,
-              height: 64,
-              borderRadius: '50%',
+              width: 52,
+              height: 52,
+              borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
               bgcolor: alpha(tone, 0.12),
+              border: `1px solid ${alpha(tone, 0.22)}`,
               color: tone,
             };
           }}
         >
-          <WarningAmberRoundedIcon sx={{ fontSize: 34 }} />
+          <WarningAmberRoundedIcon sx={{ fontSize: 28 }} />
         </Box>
 
         <Box>
@@ -140,24 +145,32 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
       <DialogActions
         sx={(theme) => ({
-          px: { xs: 3, sm: 4 },
-          py: 2.5,
-          justifyContent: 'center',
-          gap: 1.5,
+          px: { xs: 2.5, sm: 3.25 },
+          py: 2,
+          justifyContent: 'flex-end',
+          gap: 1.25,
           borderTop: `1px solid ${theme.palette.divider}`,
-          bgcolor: alpha(theme.palette.text.primary, 0.02),
+          bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.03 : 0.02),
         })}
       >
         <Button
           onClick={onClose}
           disabled={loading}
           variant="outlined"
-          color="inherit"
-          sx={{
-            borderRadius: 2.5,
-            px: 2.5,
-            minWidth: 115,
-          }}
+          sx={(theme) => ({
+            borderRadius: '10px',
+            px: 2.25,
+            py: 0.85,
+            minWidth: 100,
+            color: theme.palette.text.secondary,
+            borderColor: theme.palette.divider,
+            bgcolor: theme.palette.background.paper,
+            '&:hover': {
+              color: theme.palette.text.primary,
+              borderColor: alpha(theme.palette.text.primary, 0.28),
+              bgcolor: alpha(theme.palette.text.primary, 0.04),
+            },
+          })}
         >
           {cancelLabel ?? t('common.cancel')}
         </Button>
@@ -169,9 +182,10 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           color={danger ? 'error' : 'primary'}
           disableElevation
           sx={{
-            borderRadius: 2.5,
+            borderRadius: '10px',
             px: 2.5,
-            minWidth: 115,
+            py: 0.85,
+            minWidth: 112,
             fontWeight: 700,
           }}
         >

@@ -309,6 +309,10 @@ const es = {
       savedSuccess: 'Textos guardados correctamente.',
       saveError: 'No se pudieron guardar los cambios.',
       loadError: 'No se pudieron cargar las secciones.',
+      editLangLabel: 'Idioma del contenido',
+      englishHint: 'Edita la traducción al inglés. Los campos vacíos mantienen el texto predeterminado en inglés.',
+      sharedFieldHint: 'Mismo valor para Español e Inglés',
+      esReferencePrefix: 'ES:',
     },
     media: {
       title: 'Imágenes y Galería',
