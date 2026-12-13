@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Container, Grid, IconButton, Link, Tooltip, Typography } from '@mui/material';
 import { useAppTranslation } from '../../i18n/translate';
+import { useCmsContent } from '../../context/CmsContext';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../icons/SocialIcons';
 import Reveal from '../motion/Reveal';
 import { navigateToSection } from '../../utils/navigation';
@@ -8,6 +9,15 @@ import { CONTACT_INFO, MIT_COLORS, MIT_FONTS, MIT_MOTION, MIT_RADII } from '../.
 
 const Footer: React.FC = () => {
   const { t } = useAppTranslation();
+  const { contactOverrides } = useCmsContent();
+
+  const email = contactOverrides.email || CONTACT_INFO.email;
+  const phone1Display = contactOverrides.phone1Display || CONTACT_INFO.phone1Display;
+  const phone1Href = contactOverrides.phone1Href || CONTACT_INFO.phone1Href;
+  const phone2Display = contactOverrides.phone2Display || CONTACT_INFO.phone2Display;
+  const phone2Href = contactOverrides.phone2Href || CONTACT_INFO.phone2Href;
+  const whatsappUrl = contactOverrides.whatsappUrl || CONTACT_INFO.phone1Wa;
+  const facebookUrl = contactOverrides.facebookUrl || CONTACT_INFO.facebookUrl;
 
   const footerLinkSx = {
     color: MIT_COLORS.textOnDarkMuted,
@@ -116,7 +126,7 @@ const Footer: React.FC = () => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <IconButton
                 component="a"
-                href={CONTACT_INFO.facebookUrl}
+                href={facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -135,7 +145,7 @@ const Footer: React.FC = () => {
               </Tooltip>
               <IconButton
                 component="a"
-                href={CONTACT_INFO.phone1Wa}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
@@ -211,7 +221,7 @@ const Footer: React.FC = () => {
                 {t('footer.emailLabel')}
               </Box>{' '}
               <Link
-                href={`mailto:${CONTACT_INFO.email}`}
+                href={`mailto:${email}`}
                 underline="hover"
                 sx={{
                   color: MIT_COLORS.textOnDarkMuted,
@@ -219,7 +229,7 @@ const Footer: React.FC = () => {
                   '&:hover': { color: MIT_COLORS.white },
                 }}
               >
-                {CONTACT_INFO.email}
+                {email}
               </Link>
             </Typography>
             <Typography sx={{ fontSize: '0.88rem', lineHeight: 1.75 }}>
@@ -227,7 +237,7 @@ const Footer: React.FC = () => {
                 {t('footer.phoneLabel')}
               </Box>{' '}
               <Link
-                href={CONTACT_INFO.phone1Href}
+                href={phone1Href}
                 underline="hover"
                 sx={{
                   color: MIT_COLORS.textOnDarkMuted,
@@ -235,14 +245,14 @@ const Footer: React.FC = () => {
                   '&:hover': { color: MIT_COLORS.white },
                 }}
               >
-                {CONTACT_INFO.phone1Display}
+                {phone1Display}
               </Link>
               <br />
               <Box component="strong" sx={{ color: MIT_COLORS.white }}>
                 {t('footer.phoneLabel')}
               </Box>{' '}
               <Link
-                href={CONTACT_INFO.phone2Href}
+                href={phone2Href}
                 underline="hover"
                 sx={{
                   color: MIT_COLORS.textOnDarkMuted,
@@ -250,7 +260,7 @@ const Footer: React.FC = () => {
                   '&:hover': { color: MIT_COLORS.white },
                 }}
               >
-                {CONTACT_INFO.phone2Display}
+                {phone2Display}
               </Link>
             </Typography>
           </Grid>

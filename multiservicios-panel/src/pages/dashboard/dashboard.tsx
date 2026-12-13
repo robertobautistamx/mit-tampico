@@ -34,28 +34,19 @@ import CloudRoundedIcon from '@mui/icons-material/CloudRounded';
 import WaterDropRoundedIcon from '@mui/icons-material/WaterDropRounded';
 import ThunderstormRoundedIcon from '@mui/icons-material/ThunderstormRounded';
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-  AreaChart,
-  Area,
-} from 'recharts';
+  CategoryDistributionChart,
+  StockStatusChart,
+  TopValuedProductsChart,
+} from '../../components/charts/DashboardCharts';
 import { useProductos } from '../../hooks/useProductos';
 import { useCategorias } from '../../hooks/useCategorias';
 import { useDashboardSummary } from '../../hooks/useDashboardSummary';
 import { useLogin } from '../../hooks/useLogin';
-import { BAR_GRADIENTS } from '../../constants/dashboardConstants';
+import { isSupabaseConfigured } from '../../config/supabase';
 import { fetchTampicoWeather, WeatherData } from '../../services/weatherService';
+import CmsDashboardView from './CmsDashboardView';
 
-const Dashboard: React.FC = () => {
+const CatalogDashboardView: React.FC = () => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
@@ -235,15 +226,6 @@ const Dashboard: React.FC = () => {
     borderRadius: 3,
     border: `1px solid ${theme.palette.divider}`,
     height: '100%',
-  };
-
-  const tooltipStyle = {
-    borderRadius: 10,
-    border: `1px solid ${theme.palette.divider}`,
-    backgroundColor: theme.palette.background.paper,
-    color: theme.palette.text.primary,
-    fontWeight: 600,
-    padding: '8px 12px',
   };
 
   return (
@@ -464,135 +446,21 @@ const Dashboard: React.FC = () => {
 
         <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, md: 7 }}>
-            <Card elevation={0} sx={cardSx}>
-              <CardContent>
-                <Typography sx={{ fontSize: '1.05rem', fontWeight: 700, color: 'text.primary', mb: 2.5 }}>
-                  {t('dashboard.chartCategoryDist')}
-                </Typography>
-                {prodPorCategoria.length === 0 ? (
-                  <Typography sx={{ color: 'text.secondary', textAlign: 'center', py: 4 }}>
-                    {t('dashboard.chartNoCategories')}
-                  </Typography>
-                ) : (
-                  <Box sx={{ width: '100%', height: 300 }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={prodPorCategoria} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <defs>
-                          {BAR_GRADIENTS.map((grad) => (
-                            <linearGradient key={grad.id} id={grad.id} x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor={grad.start} stopOpacity={1} />
-                              <stop offset="100%" stopColor={grad.end} stopOpacity={1} />
-                            </linearGradient>
-                          ))}
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.palette.divider} />
-                        <XAxis dataKey="nombre" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: theme.palette.text.secondary }} />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: theme.palette.text.secondary }} allowDecimals={false} />
-                        <RechartsTooltip contentStyle={tooltipStyle} />
-                        <Bar
-                          dataKey="cantidad"
-                          radius={[6, 6, 0, 0]}
-                          barSize={38}
-                          name={t('dashboard.chartProductsSeries')}
-                          isAnimationActive={false}
-                        >
-                          {prodPorCategoria.map((_entry, index) => (
-                            <Cell key={`bar-${index}`} fill={`url(#${BAR_GRADIENTS[index % BAR_GRADIENTS.length].id})`} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </Box>
-                )}
-              </CardContent>
-            </Card>
+            <CategoryDistributionChart
+              data={prodPorCategoria}
+              totalProducts={totalProductos}
+            />
           </Grid>
 
           <Grid size={{ xs: 12, md: 5 }}>
-            <Card elevation={0} sx={cardSx}>
-              <CardContent>
-                <Typography sx={{ fontSize: '1.05rem', fontWeight: 700, color: 'text.primary', mb: 2.5 }}>
-                  {t('dashboard.chartStockStatus')}
-                </Typography>
-                {stockStatusData.length === 0 ? (
-                  <Typography sx={{ color: 'text.secondary', textAlign: 'center', py: 4 }}>
-                    {t('dashboard.chartNoStockData')}
-                  </Typography>
-                ) : (
-                  <Box sx={{ width: '100%', height: 300 }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={stockStatusData}
-                          innerRadius={75}
-                          outerRadius={105}
-                          paddingAngle={4}
-                          dataKey="value"
-                          stroke="none"
-                          isAnimationActive={false}
-                        >
-                          {stockStatusData.map((entry, index) => (
-                            <Cell key={`pie-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <RechartsTooltip contentStyle={tooltipStyle} />
-                        <Legend verticalAlign="bottom" height={36} iconType="circle" />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </Box>
-                )}
-              </CardContent>
-            </Card>
+            <StockStatusChart data={stockStatusData} />
           </Grid>
 
           <Grid size={{ xs: 12, md: 7 }}>
-            <Card elevation={0} sx={cardSx}>
-              <CardContent>
-                <Typography sx={{ fontSize: '1.05rem', fontWeight: 700, color: 'text.primary', mb: 2.5 }}>
-                  {t('dashboard.chartTopValued')}
-                </Typography>
-                {topValuedProducts.length === 0 ? (
-                  <Typography sx={{ color: 'text.secondary', textAlign: 'center', py: 4 }}>
-                    {t('dashboard.chartNotEnoughData')}
-                  </Typography>
-                ) : (
-                  <Box sx={{ width: '100%', height: 300 }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={topValuedProducts} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="colorValor" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.palette.divider} />
-                        <XAxis dataKey="nombre" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: theme.palette.text.secondary }} />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: theme.palette.text.secondary }} tickFormatter={(val: number) => `$${val}`} />
-                        <RechartsTooltip
-                          contentStyle={tooltipStyle}
-                          formatter={(value) => [
-                            `$${Number(value ?? 0).toLocaleString('en-US', {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })}`,
-                            t('dashboard.chartTotalValue'),
-                          ]}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="valor"
-                          stroke="#10b981"
-                          strokeWidth={3}
-                          fillOpacity={1}
-                          fill="url(#colorValor)"
-                          isAnimationActive={false}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </Box>
-                )}
-              </CardContent>
-            </Card>
+            <TopValuedProductsChart
+              data={topValuedProducts}
+              totalInventoryValue={valorInventario}
+            />
           </Grid>
 
           <Grid size={{ xs: 12, md: 5 }}>
@@ -694,6 +562,13 @@ const Dashboard: React.FC = () => {
       </Container>
     </Box>
   );
+};
+
+const Dashboard: React.FC = () => {
+  if (isSupabaseConfigured) {
+    return <CmsDashboardView />;
+  }
+  return <CatalogDashboardView />;
 };
 
 export default Dashboard;

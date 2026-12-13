@@ -2,99 +2,237 @@ import FolderFilledIcon from '@mui/icons-material/FolderOpen';
 import BoxIcon from '@mui/icons-material/Inventory2Outlined';
 import PhotoIcon from '@mui/icons-material/PhotoOutlined';
 import PeopleIcon from '@mui/icons-material/PeopleOutlined';
-import ShieldIcon from '@mui/icons-material/GppGoodOutlined';
-import ListIcon from '@mui/icons-material/FormatListBulletedOutlined';
-import SearchFileIcon from '@mui/icons-material/ManageSearchOutlined';
 import TuneIcon from '@mui/icons-material/TuneOutlined';
+import LanguageRoundedIcon from '@mui/icons-material/LanguageRounded';
+import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
+import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
+import EventAvailableRoundedIcon from '@mui/icons-material/EventAvailableRounded';
 import { Acceso, Agrupador } from '../interfaces/navigation/rutas';
+import { ProjectRecord } from '../interfaces/cms/cms';
 
 export type { Acceso, Agrupador };
 
-// ─── Rutas de la aplicación ──────────────────────────────────────────────────
-
 export const RUTAS_CONFIG: Agrupador[] = [
+  {
+    opcion: 'Mi Sitio',
+    tag: 'mi_sitio',
+    categorias: [
+      {
+        opcion: 'Secciones y textos',
+        tag: 'contenido',
+        ruta: '/contenido',
+        icono: EditNoteRoundedIcon,
+      },
+      {
+        opcion: 'Imágenes',
+        tag: 'medios',
+        ruta: '/medios',
+        icono: PhotoIcon,
+      },
+      {
+        opcion: 'Mensajes',
+        tag: 'respuestas',
+        ruta: '/respuestas',
+        icono: MailOutlineRoundedIcon,
+      },
+    ],
+  },
+  {
+    opcion: 'Clientes',
+    tag: 'clientes',
+    categorias: [
+      {
+        opcion: 'Sitios y proyectos',
+        tag: 'sitios',
+        ruta: '/sitios',
+        icono: LanguageRoundedIcon,
+      },
+      {
+        opcion: 'Lista de usuarios',
+        tag: 'lista_usuarios',
+        ruta: '/usuarios',
+        icono: PeopleIcon,
+      },
+    ],
+  },
   {
     opcion: 'Catálogo',
     tag: 'catalogo',
-    color: '#a78bfa',
     categorias: [
       {
         opcion: 'Categorías',
         tag: 'categorias',
         ruta: '/catalogo/categorias',
         icono: FolderFilledIcon,
-        color: '#4c1d95',
       },
       {
         opcion: 'Productos',
         tag: 'productos',
         ruta: '/catalogo/productos',
         icono: BoxIcon,
-        color: '#5b21b6',
       },
       {
         opcion: 'Imágenes',
         tag: 'imagenes',
         ruta: '/catalogo/imagenes',
         icono: PhotoIcon,
-        color: '#3730a3',
-      },
-    ],
-  },
-  {
-    opcion: 'Usuarios',
-    tag: 'usuarios',
-    color: '#34d399',
-    categorias: [
-      {
-        opcion: 'Lista de usuarios',
-        tag: 'lista_usuarios',
-        ruta: '/usuarios',
-        icono: PeopleIcon,
-        color: '#064e3b',
-      },
-      {
-        opcion: 'Roles y permisos',
-        tag: 'permisos',
-        ruta: '/usuarios/permisos',
-        icono: ShieldIcon,
-        color: '#065f46',
-      },
-    ],
-  },
-  {
-    opcion: 'Bitácora',
-    tag: 'bitacora',
-    color: '#fb923c',
-    categorias: [
-      {
-        opcion: 'Registro de actividad',
-        tag: 'actividad',
-        ruta: '/bitacora/actividad',
-        icono: ListIcon,
-        color: '#7c2d12',
-      },
-      {
-        opcion: 'Auditoría',
-        tag: 'auditoria',
-        ruta: '/bitacora/auditoria',
-        icono: SearchFileIcon,
-        color: '#92400e',
       },
     ],
   },
   {
     opcion: 'Configuración',
     tag: 'configuracion',
-    color: '#f87171',
     categorias: [
       {
         opcion: 'Ajustes generales',
         tag: 'ajustes',
         ruta: '/configuracion',
         icono: TuneIcon,
-        color: '#7f1d1d',
       },
     ],
   },
 ];
+
+export function getNavigationGroups(options: {
+  isSuperAdmin: boolean;
+  activeProject: ProjectRecord | null;
+  supabaseMode: boolean;
+}): Agrupador[] {
+  const { isSuperAdmin, activeProject, supabaseMode } = options;
+  const groups: Agrupador[] = [];
+
+  if (supabaseMode) {
+    if (activeProject) {
+      const isInvitation = activeProject.tipo === 'invitacion';
+      const siteItems: Acceso[] = [
+        {
+          opcion: 'Secciones y textos',
+          tag: 'contenido',
+          ruta: '/contenido',
+          icono: EditNoteRoundedIcon,
+        },
+        {
+          opcion: 'Imágenes',
+          tag: 'medios',
+          ruta: '/medios',
+          icono: PhotoIcon,
+        },
+        {
+          opcion: isInvitation ? 'Confirmaciones RSVP' : 'Mensajes',
+          tag: isInvitation ? 'rsvp' : 'respuestas',
+          ruta: '/respuestas',
+          icono: isInvitation ? EventAvailableRoundedIcon : MailOutlineRoundedIcon,
+        },
+      ];
+
+      groups.push({
+        opcion: isInvitation ? 'Mi Invitación' : 'Mi Sitio',
+        tag: isInvitation ? 'mi_invitacion' : 'mi_sitio',
+        categorias: siteItems,
+      });
+    }
+
+    if (isSuperAdmin) {
+      groups.push({
+        opcion: 'Clientes',
+        tag: 'clientes',
+        categorias: [
+          {
+            opcion: 'Sitios y proyectos',
+            tag: 'sitios',
+            ruta: '/sitios',
+            icono: LanguageRoundedIcon,
+          },
+          {
+            opcion: 'Lista de usuarios',
+            tag: 'lista_usuarios',
+            ruta: '/usuarios',
+            icono: PeopleIcon,
+          },
+        ],
+      });
+    }
+
+    if (activeProject?.modulos?.catalogo) {
+      groups.push({
+        opcion: 'Catálogo',
+        tag: 'catalogo',
+        categorias: [
+          {
+            opcion: 'Categorías',
+            tag: 'categorias',
+            ruta: '/catalogo/categorias',
+            icono: FolderFilledIcon,
+          },
+          {
+            opcion: 'Productos',
+            tag: 'productos',
+            ruta: '/catalogo/productos',
+            icono: BoxIcon,
+          },
+        ],
+      });
+    }
+  } else {
+    groups.push({
+      opcion: 'Mi Sitio',
+      tag: 'mi_sitio',
+      categorias: [
+        {
+          opcion: 'Secciones y textos',
+          tag: 'contenido',
+          ruta: '/contenido',
+          icono: EditNoteRoundedIcon,
+        },
+        {
+          opcion: 'Imágenes',
+          tag: 'medios',
+          ruta: '/medios',
+          icono: PhotoIcon,
+        },
+        {
+          opcion: 'Mensajes',
+          tag: 'respuestas',
+          ruta: '/respuestas',
+          icono: MailOutlineRoundedIcon,
+        },
+      ],
+    });
+
+    if (isSuperAdmin) {
+      groups.push({
+        opcion: 'Clientes',
+        tag: 'clientes',
+        categorias: [
+          {
+            opcion: 'Sitios y proyectos',
+            tag: 'sitios',
+            ruta: '/sitios',
+            icono: LanguageRoundedIcon,
+          },
+          {
+            opcion: 'Lista de usuarios',
+            tag: 'lista_usuarios',
+            ruta: '/usuarios',
+            icono: PeopleIcon,
+          },
+        ],
+      });
+    }
+  }
+
+  groups.push({
+    opcion: 'Configuración',
+    tag: 'configuracion',
+    categorias: [
+      {
+        opcion: 'Ajustes generales',
+        tag: 'ajustes',
+        ruta: '/configuracion',
+        icono: TuneIcon,
+      },
+    ],
+  });
+
+  return groups;
+}
