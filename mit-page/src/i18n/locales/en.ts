@@ -215,28 +215,72 @@ const en = {
     cat40: 'Electrical',
     items: {
       '1': {
-        title: 'Air conditioning repair',
-        desc: 'Diagnostics and repair of residential and commercial air conditioning units.',
+        title: 'Refrigerant Gas Recharge',
+        desc: 'Refrigerant recharge and pressure calibration to restore optimal cooling performance and system efficiency.',
       },
       '2': {
-        title: 'Mini-split installation',
-        desc: 'Professional mini-split installation with clean, safe finishes ensuring efficient operation and extended equipment lifespan.',
+        title: 'Minisplit Installation',
+        desc: 'Professional minisplit AC installation with clean finishes, leak testing, and safe commissioning.',
       },
       '3': {
-        title: 'Computer Technical Service',
-        desc: 'Preventive and corrective maintenance for desktops and laptops, optimizing performance through cleaning, upgrades, and hardware/software repair.',
+        title: 'HDD to SSD Upgrade',
+        desc: 'Migration from mechanical hard drive to solid-state drive (SSD) to dramatically boost boot speed and overall responsiveness.',
       },
       '4': {
-        title: 'SSD Installation & Upgrade',
-        desc: 'Boost computer performance with solid-state drive installation, data migration, and component upgrades for greater speed and reliability.',
+        title: 'Mobile App Development (Home)',
+        desc: 'Custom mobile application design and development with a modern interface, smooth navigation, and optimized home screen.',
       },
       '5': {
         title: 'Electrical Maintenance & Installations',
-        desc: 'Installation, maintenance, and diagnostics of electrical systems using specialized tools to guarantee safety and optimal operation.',
+        desc: 'Installation, inspection, and maintenance of electrical circuits and panels under strict safety standards for homes and businesses.',
       },
       '6': {
-        title: 'HVAC Preventive Maintenance',
-        desc: 'Installation and servicing of climate control units using high-grade materials and best practices for lasting efficiency.',
+        title: 'HVAC Maintenance',
+        desc: 'Comprehensive cleaning, technical inspection, and preventive maintenance for residential and commercial HVAC equipment.',
+      },
+      '7': {
+        title: 'Mobile App Development (Login)',
+        desc: 'Secure user authentication and login screen implementation for a mobile application with a clean, responsive design.',
+      },
+      '8': {
+        title: 'Refrigeration Pressure Diagnostics',
+        desc: 'Operating pressure measurement and diagnostics using specialized manifold gauges to ensure reliable system performance.',
+      },
+      '9': {
+        title: 'Windows OS Installation & Setup',
+        desc: 'Clean Windows operating system installation, updated device drivers, and complete initial setup ready for daily use.',
+      },
+      '10': {
+        title: 'Compressor Diagnostics & Service',
+        desc: 'Technical inspection, electrical testing, and specialized maintenance for air conditioning compressors.',
+      },
+      '11': {
+        title: 'System Formatting & Optimization',
+        desc: 'Data backup, full system wipe, and performance optimization to resolve slowdowns and software errors.',
+      },
+      '12': {
+        title: 'Residential HVAC Service',
+        desc: 'Technical tune-up and servicing of residential air conditioning systems for steady comfort and lower power consumption.',
+      },
+      '13': {
+        title: 'Preventive HVAC Maintenance',
+        desc: 'Deep cleaning of internal components and full operational inspection to extend equipment lifespan.',
+      },
+      '14': {
+        title: 'Air Conditioning Technical Service',
+        desc: 'Complete inspection and maintenance of air conditioning units for homes, offices, and commercial spaces.',
+      },
+      '15': {
+        title: 'AC Unit Servicing & Deep Cleaning',
+        desc: 'Disassembly, technical washing, and operational inspection of cooling units for peak efficiency.',
+      },
+      '16': {
+        title: 'Air Conditioner Repair',
+        desc: 'Fault diagnosis and professional air conditioner repair backed by full operational testing.',
+      },
+      '17': {
+        title: 'Comprehensive AC Maintenance',
+        desc: 'Corrective and preventive service on air conditioning units to ensure consistent, reliable cooling.',
       },
     },
   },

@@ -21,8 +21,6 @@ import PrimaryActionButton from '../../components/actions/PrimaryActionButton';
 import RefreshActionButton from '../../components/actions/RefreshActionButton';
 import { useUsuarios } from '../../hooks/useUsuarios';
 import { Usuario } from '../../interfaces/users/user';
-import { isSupabaseConfigured } from '../../config/supabase';
-import SupabaseUsersView from './SupabaseUsersView';
 
 export type { Usuario };
 
@@ -406,8 +404,5 @@ function LegacyUsuariosPage() {
 }
 
 export default function UsuariosPage() {
-  if (isSupabaseConfigured) {
-    return <SupabaseUsersView />;
-  }
   return <LegacyUsuariosPage />;
 }

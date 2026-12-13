@@ -1,11 +1,10 @@
-import { UserRole } from '../cms/cms';
+export type UserRole = 'admin' | 'empleado' | 'superadmin' | 'cliente';
 
 export interface LoginResponse {
   id: string | number;
   nombre: string;
   email: string;
   rol: UserRole;
-  proyecto_id?: string | null;
   activo: boolean;
   created_at: string;
 }

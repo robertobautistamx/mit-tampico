@@ -11,7 +11,6 @@ import Contact from './pages/contact/contact';
 import Footer from './components/footer/Footer';
 import { isFullPageHash, scrollToSection } from './utils/navigation';
 import { useAppTranslation } from './i18n/translate';
-import { useCmsContent } from './context/CmsContext';
 import { MIT_COLORS } from './theme/tokens';
 
 const ServiceRefrigeracion = lazy(
@@ -41,7 +40,6 @@ const PageLoader: React.FC = () => (
 
 function App() {
   const { t } = useAppTranslation();
-  const { hiddenSections } = useCmsContent();
   const [hash, setHash] = useState(() => {
     const currentHash = window.location.hash;
     if (!currentHash || currentHash === '#inicio') {
@@ -160,13 +158,13 @@ function App() {
           </Suspense>
         ) : (
           <Box key="main-page">
-            {!hiddenSections.has('hero') && <Inicio />}
-            {!hiddenSections.has('acerca') && <About isFull={false} />}
-            {!hiddenSections.has('por_que_elegirnos') && <WhyChooseUs />}
-            {!hiddenSections.has('servicios') && <Services />}
-            {!hiddenSections.has('proyectos') && <Projects />}
-            {!hiddenSections.has('faq') && <Faq />}
-            {!hiddenSections.has('contacto') && <Contact />}
+            <Inicio />
+            <About isFull={false} />
+            <WhyChooseUs />
+            <Services />
+            <Projects />
+            <Faq />
+            <Contact />
           </Box>
         )}
       </Box>

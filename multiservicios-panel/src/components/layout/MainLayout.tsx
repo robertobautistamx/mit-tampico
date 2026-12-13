@@ -1,32 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Drawer, IconButton, Typography, useMediaQuery, useTheme } from '@mui/material';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import SidebarMenu from '../sidebar/sidebar';
-import { getNavigationGroups } from '../../routers/rutasConfig';
+import { RUTAS_CONFIG } from '../../routers/rutasConfig';
 import PageBreadcrumbs from '../navigation/PageBreadcrumbs';
 import { useAppTranslation as useTranslation } from '../../i18n/translate';
-import { useLogin } from '../../hooks/useLogin';
-import { useWorkspace } from '../../hooks/useWorkspace';
-import { isSupabaseConfigured } from '../../config/supabase';
 
 const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { isSuperAdmin } = useLogin();
-  const { activeProject } = useWorkspace();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
-
-  const navGroups = useMemo(
-    () =>
-      getNavigationGroups({
-        isSuperAdmin,
-        activeProject,
-        supabaseMode: isSupabaseConfigured,
-      }),
-    [isSuperAdmin, activeProject],
-  );
 
   return (
     <Box
@@ -53,14 +38,14 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           }}
         >
           <SidebarMenu
-            agrupadores={navGroups}
+            agrupadores={RUTAS_CONFIG}
             isMobileDrawer
             onCloseMobile={() => setMobileOpen(false)}
           />
         </Drawer>
       ) : (
         <SidebarMenu
-          agrupadores={navGroups}
+          agrupadores={RUTAS_CONFIG}
           collapsed={sidebarCollapsed}
           onToggleCollapsed={setSidebarCollapsed}
         />
@@ -99,7 +84,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               sx={{ width: 26, height: 26, objectFit: 'contain' }}
             />
             <Typography sx={{ fontSize: '0.9rem', fontWeight: 800, color: 'text.primary' }}>
-              {activeProject ? activeProject.nombre : t('common.appName')}
+              {t('common.appName')}
             </Typography>
           </Box>
         )}

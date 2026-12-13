@@ -155,7 +155,7 @@ const Projects: React.FC = () => {
         sx={{
           position: 'relative',
           pt: { xs: 9.5, md: 13.5 },
-          pb: { xs: 9.5, md: 13 },
+          pb: { xs: 11, md: 14.5 },
           bgcolor: MIT_COLORS.navyDeep,
           backgroundImage: 'linear-gradient(160deg, #041427 0%, #071F3E 58%, #041427 100%)',
           color: MIT_COLORS.textOnDark,
@@ -343,6 +343,7 @@ const Projects: React.FC = () => {
                       borderRadius: MIT_RADII.md,
                       overflow: 'hidden',
                       bgcolor: MIT_COLORS.navy,
+                      border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
                       boxShadow: MIT_SHADOWS.darkStage,
                     }}
                   >
@@ -556,17 +557,16 @@ const Projects: React.FC = () => {
                 </Grid>
               </Grid>
 
-              {/* Open Minimalist Hairline Index Rail Below Stage (Progressive 6-by-6 Loading) */}
               {visibleImages.length > 1 && (
                 <Box
                   sx={{
                     mt: { xs: 3.5, md: 4.5 },
                     display: 'grid',
-                    gap: { xs: 1.5, md: 3 },
+                    gap: { xs: 1.5, md: 2.5 },
                     gridTemplateColumns: {
                       xs: '1fr',
                       sm: 'repeat(2, 1fr)',
-                      lg: `repeat(${Math.min(visibleImages.length, 6)}, 1fr)`,
+                      lg: `repeat(${Math.min(visibleImages.length, 3)}, 1fr)`,
                     },
                   }}
                 >
@@ -759,6 +759,9 @@ const Projects: React.FC = () => {
             backdropFilter: 'blur(10px)',
           },
           '& .MuiDialog-paper': {
+            width: '100%',
+            maxWidth: 1080,
+            height: { md: 520 },
             bgcolor: MIT_COLORS.navy,
             color: MIT_COLORS.textOnDark,
             borderRadius: MIT_RADII.md,
@@ -791,15 +794,18 @@ const Projects: React.FC = () => {
               <CloseRoundedIcon />
             </IconButton>
 
-            <Grid container>
+            <Grid container sx={{ height: { md: 520 } }}>
               <Grid
                 size={{ xs: 12, md: 7.5 }}
                 sx={{
+                  position: 'relative',
                   bgcolor: MIT_COLORS.navyDeep,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  minHeight: { xs: 260, sm: 380, md: 480 },
+                  width: '100%',
+                  height: { xs: 280, sm: 390, md: 520 },
+                  overflow: 'hidden',
                 }}
               >
                 <SmartImage
@@ -809,7 +815,7 @@ const Projects: React.FC = () => {
                   objectFit="cover"
                   surface="dark"
                   sx={{
-                    maxHeight: { xs: 340, md: 540 },
+                    width: '100%',
                     height: '100%',
                   }}
                 />
@@ -818,7 +824,9 @@ const Projects: React.FC = () => {
               <Grid
                 size={{ xs: 12, md: 4.5 }}
                 sx={{
-                  p: { xs: 3.5, md: 4.5 },
+                  p: { xs: 3, md: 4.5 },
+                  height: { md: 520 },
+                  overflowY: { md: 'auto' },
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',

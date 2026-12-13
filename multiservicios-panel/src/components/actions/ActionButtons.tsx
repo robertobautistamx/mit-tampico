@@ -1,5 +1,6 @@
 import React from 'react';
-import { Button, Box, CircularProgress } from '@mui/material';
+import { Box, Button, CircularProgress } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import { useAppTranslation as useTranslation } from '../../i18n/translate';
@@ -55,7 +56,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'flex-end',
-        gap: 1,
+        gap: 1.15,
         width: fullWidth ? '100%' : 'auto',
         flexWrap: 'wrap',
       }}
@@ -65,13 +66,20 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
           onClick={onCancel}
           disabled={disabled}
           variant="outlined"
-          color="error"
-          sx={{
-            borderRadius: 2.5,
-            px: 2.2,
-            py: 0.9,
-            minWidth: 110,
-          }}
+          sx={(theme) => ({
+            borderRadius: '10px',
+            px: 2.25,
+            py: 0.85,
+            minWidth: 100,
+            color: theme.palette.text.secondary,
+            borderColor: theme.palette.divider,
+            bgcolor: theme.palette.background.paper,
+            '&:hover': {
+              color: theme.palette.text.primary,
+              borderColor: alpha(theme.palette.text.primary, 0.28),
+              bgcolor: alpha(theme.palette.text.primary, 0.04),
+            },
+          })}
         >
           {resolvedCancel}
         </Button>
@@ -84,10 +92,10 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
           variant="outlined"
           color="error"
           sx={{
-            borderRadius: 2.5,
-            px: 2.2,
-            py: 0.9,
-            minWidth: 110,
+            borderRadius: '10px',
+            px: 2.25,
+            py: 0.85,
+            minWidth: 104,
           }}
         >
           {deleting ? (
@@ -108,10 +116,10 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
           variant="outlined"
           color="primary"
           sx={{
-            borderRadius: 2.5,
-            px: 2.2,
-            py: 0.9,
-            minWidth: 110,
+            borderRadius: '10px',
+            px: 2.25,
+            py: 0.85,
+            minWidth: 104,
           }}
         >
           <EditRoundedIcon sx={{ mr: 0.6, fontSize: 18 }} />
@@ -121,27 +129,24 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
 
       {showSave && onSave && (
         <Button
-          onClick={onSave}
+          onClick={() => void onSave()}
           disabled={disabled}
           variant="contained"
           color="primary"
-          disableElevation
-          sx={{
-            borderRadius: 2.5,
-            px: 2.4,
-            py: 0.9,
-            minWidth: 120,
+          sx={(theme) => ({
+            borderRadius: '10px',
+            px: 2.75,
+            py: 0.85,
+            minWidth: 112,
             fontWeight: 700,
-          }}
+            boxShadow: `0 2px 8px ${alpha(theme.palette.primary.main, 0.28)}`,
+            '&:hover': {
+              boxShadow: `0 6px 16px ${alpha(theme.palette.primary.main, 0.35)}`,
+              transform: 'translateY(-1px)',
+            },
+          })}
         >
-          {loading ? (
-            <>
-              <CircularProgress size={18} sx={{ mr: 0.75, color: 'inherit' }} />
-              {t('common.saving')}
-            </>
-          ) : (
-            resolvedSave
-          )}
+          {loading ? <CircularProgress size={18} color="inherit" /> : resolvedSave}
         </Button>
       )}
     </Box>

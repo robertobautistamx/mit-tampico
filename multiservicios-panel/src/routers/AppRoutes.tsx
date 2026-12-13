@@ -11,10 +11,6 @@ const CategoryPage = lazy(() => import('../pages/category/category'));
 const ProductPage = lazy(() => import('../pages/products/products'));
 const UsuariosPage = lazy(() => import('../pages/users/users'));
 const ImagenesPage = lazy(() => import('../pages/images/image'));
-const SitesPage = lazy(() => import('../pages/sites/SitesPage'));
-const ContentEditorPage = lazy(() => import('../pages/content/ContentEditorPage'));
-const MediaManagerPage = lazy(() => import('../pages/media/MediaManagerPage'));
-const ResponsesPage = lazy(() => import('../pages/responses/ResponsesPage'));
 
 const PageFallback: React.FC = () => (
   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: 320 }}>
@@ -38,38 +34,6 @@ const AppRoutes: React.FC = () => (
           element={
             <ProtectedRoute>
               <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/sitios"
-          element={
-            <ProtectedRoute>
-              <SitesPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/contenido"
-          element={
-            <ProtectedRoute>
-              <ContentEditorPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/medios"
-          element={
-            <ProtectedRoute>
-              <MediaManagerPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/respuestas"
-          element={
-            <ProtectedRoute>
-              <ResponsesPage />
             </ProtectedRoute>
           }
         />

@@ -8,9 +8,8 @@ const labelRise = keyframes`
 `;
 
 const StyledTextField = styled(TextField)(() => ({
-  // ── label ──────────────────────────────────────────────────────────────────
   '& .MuiInputLabel-root': {
-    fontFamily: "'DM Sans', 'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', sans-serif",
     fontSize: '0.875rem',
     color: 'rgba(148, 163, 184, 0.75)',
     transformOrigin: 'top left',
@@ -27,11 +26,10 @@ const StyledTextField = styled(TextField)(() => ({
     animation: `${labelRise} 220ms cubic-bezier(0.22, 1, 0.36, 1) both`,
   },
 
-  // ── input root ─────────────────────────────────────────────────────────────
   '& .MuiOutlinedInput-root': {
-    fontFamily: "'DM Sans', 'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', sans-serif",
     fontSize: '0.9375rem',
-    borderRadius: 14,
+    borderRadius: 10,
     backgroundColor: 'rgba(15, 23, 42, 0.45)',
     backdropFilter: 'blur(8px)',
     transition: 'background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease',
@@ -91,9 +89,8 @@ const StyledTextField = styled(TextField)(() => ({
     },
   },
 
-  // ── helper / error text ───────────────────────────────────────────────────
   '& .MuiFormHelperText-root': {
-    fontFamily: "'DM Sans', 'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', sans-serif",
     fontSize: '0.78rem',
     marginTop: 6,
     color: 'rgba(148, 163, 184, 0.65)',

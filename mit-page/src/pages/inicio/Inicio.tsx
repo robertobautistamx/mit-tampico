@@ -115,13 +115,13 @@ const Inicio: React.FC = () => {
       id="inicio"
       sx={{
         position: 'relative',
-        minHeight: { xs: 'auto', lg: '100vh' },
+        minHeight: { xs: 'auto', lg: 'min(88vh, 780px)' },
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         bgcolor: MIT_COLORS.navyDeep,
         color: MIT_COLORS.textOnDark,
-        pt: { xs: 11.5, sm: 13.5, lg: 15 },
+        pt: { xs: 11, sm: 12.5, lg: 13 },
         pb: 0,
         overflow: 'hidden',
         backgroundImage:
@@ -141,7 +141,7 @@ const Inicio: React.FC = () => {
           zIndex: 2,
           px: { xs: 2.25, sm: 4, md: 5 },
           my: 'auto',
-          pb: { xs: 3.5, md: 6 },
+          pb: { xs: 3, md: 3.75 },
         }}
       >
         <Grid container spacing={{ xs: 3.5, md: 5, lg: 7 }} sx={{ alignItems: 'center' }}>
@@ -251,6 +251,7 @@ const Inicio: React.FC = () => {
                   borderRadius: MIT_RADII.md,
                   overflow: 'hidden',
                   bgcolor: MIT_COLORS.navy,
+                  border: `1px solid ${MIT_COLORS.borderDarkStrong}`,
                   boxShadow: MIT_SHADOWS.darkStage,
                 }}
               >
@@ -493,9 +494,16 @@ const Inicio: React.FC = () => {
                         alignItems: 'center',
                         justifyContent: 'center',
                         flexShrink: 0,
-                        bgcolor: isCurrent ? slide.theme.accent : 'rgba(255, 255, 255, 0.08)',
+                        bgcolor: isCurrent
+                          ? slide.key === 'sistemas'
+                            ? '#1E6AD4'
+                            : slide.theme.accent
+                          : 'rgba(255, 255, 255, 0.08)',
+                        border: isCurrent
+                          ? '1px solid rgba(255, 255, 255, 0.18)'
+                          : '1px solid transparent',
                         color: MIT_COLORS.white,
-                        transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
+                        transition: `background-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}, border-color ${MIT_MOTION.fast} ${MIT_MOTION.ease}`,
                       }}
                     >
                       {slide.icon}
