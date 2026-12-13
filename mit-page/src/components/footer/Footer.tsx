@@ -1,7 +1,6 @@
 import React from 'react';
 import { Box, Container, Grid, IconButton, Link, Tooltip, Typography } from '@mui/material';
 import { useAppTranslation } from '../../i18n/translate';
-import { useCmsContent } from '../../context/CmsContext';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../icons/SocialIcons';
 import Reveal from '../motion/Reveal';
 import { navigateToSection } from '../../utils/navigation';
@@ -9,15 +8,14 @@ import { CONTACT_INFO, MIT_COLORS, MIT_FONTS, MIT_MOTION, MIT_RADII } from '../.
 
 const Footer: React.FC = () => {
   const { t } = useAppTranslation();
-  const { contactOverrides } = useCmsContent();
 
-  const email = contactOverrides.email || CONTACT_INFO.email;
-  const phone1Display = contactOverrides.phone1Display || CONTACT_INFO.phone1Display;
-  const phone1Href = contactOverrides.phone1Href || CONTACT_INFO.phone1Href;
-  const phone2Display = contactOverrides.phone2Display || CONTACT_INFO.phone2Display;
-  const phone2Href = contactOverrides.phone2Href || CONTACT_INFO.phone2Href;
-  const whatsappUrl = contactOverrides.whatsappUrl || CONTACT_INFO.phone1Wa;
-  const facebookUrl = contactOverrides.facebookUrl || CONTACT_INFO.facebookUrl;
+  const email = CONTACT_INFO.email;
+  const phone1Display = CONTACT_INFO.phone1Display;
+  const phone1Href = CONTACT_INFO.phone1Href;
+  const phone2Display = CONTACT_INFO.phone2Display;
+  const phone2Href = CONTACT_INFO.phone2Href;
+  const whatsappUrl = CONTACT_INFO.phone1Wa;
+  const facebookUrl = CONTACT_INFO.facebookUrl;
 
   const footerLinkSx = {
     color: MIT_COLORS.textOnDarkMuted,

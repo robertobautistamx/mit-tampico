@@ -717,23 +717,28 @@ const Header: React.FC = () => {
         <ScrollProgressBar />
       </AppBar>
 
-      <Drawer
-        anchor="right"
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        sx={{
-          '& .MuiDrawer-paper': {
-            width: { xs: '100%', sm: 370 },
-            maxWidth: '100vw',
-            bgcolor: MIT_COLORS.navyDeep,
-            color: MIT_COLORS.textOnDark,
-            p: 3,
-            display: 'flex',
-            flexDirection: 'column',
-            borderLeft: `1px solid ${MIT_COLORS.borderDark}`,
-          },
-        }}
-      >
+      {isMobile && (
+        <Drawer
+          anchor="right"
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          ModalProps={{ keepMounted: true }}
+          transitionDuration={{ enter: 240, exit: 190 }}
+          sx={{
+            '& .MuiDrawer-paper': {
+              width: { xs: '100%', sm: 370 },
+              maxWidth: '100vw',
+              bgcolor: MIT_COLORS.navyDeep,
+              color: MIT_COLORS.textOnDark,
+              p: 3,
+              display: 'flex',
+              flexDirection: 'column',
+              borderLeft: `1px solid ${MIT_COLORS.borderDark}`,
+              willChange: 'transform',
+              contain: 'layout style paint',
+            },
+          }}
+        >
         <Box
           sx={{
             display: 'flex',
@@ -750,6 +755,7 @@ const Header: React.FC = () => {
               alt={t('header.logoAlt')}
               width={40}
               height={40}
+              decoding="async"
               sx={{ height: 40, width: 'auto', objectFit: 'contain' }}
             />
             <Typography
@@ -949,6 +955,7 @@ const Header: React.FC = () => {
           </Box>
         </Box>
       </Drawer>
+      )}
     </>
   );
 };

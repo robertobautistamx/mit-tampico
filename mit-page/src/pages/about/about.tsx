@@ -335,10 +335,10 @@ const About: React.FC<AboutProps> = ({ isFull = false }) => {
                         overflow: 'hidden',
                         bgcolor: MIT_COLORS.navyDeep,
                         boxShadow: MIT_SHADOWS.elevated,
-                        '& img': {
+                        '& img:not([data-backdrop="true"])': {
                           transition: `transform 600ms ${MIT_MOTION.ease}`,
                         },
-                        '&:hover img': {
+                        '&:hover img:not([data-backdrop="true"])': {
                           transform: 'scale(1.03)',
                         },
                       }}

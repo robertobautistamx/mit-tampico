@@ -19,15 +19,12 @@ import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import KeyboardDoubleArrowLeftRoundedIcon from '@mui/icons-material/KeyboardDoubleArrowLeftRounded';
 import KeyboardDoubleArrowRightRoundedIcon from '@mui/icons-material/KeyboardDoubleArrowRightRounded';
-import UnfoldMoreRoundedIcon from '@mui/icons-material/UnfoldMoreRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAppTranslation as useTranslation } from '../../i18n/translate';
 import { useLogin } from '../../hooks/useLogin';
-import { useWorkspace } from '../../hooks/useWorkspace';
 import { useColorMode } from '../../theme/ThemeProvider';
 import { Acceso, Agrupador } from '../../interfaces/navigation/rutas';
-import { isProjectExpired } from '../../interfaces/cms/cms';
 import MenuSearch from './MenuSearch';
 import LanguageSelect, { FlagIcon } from '../common/LanguageSelect';
 
@@ -140,8 +137,7 @@ const SidebarMenu: FC<SidebarMenuProps> = memo(
     const navigate = useNavigate();
     const location = useLocation();
     const currentPath = location.pathname;
-    const { logout, user, isSuperAdmin } = useLogin();
-    const { projects, activeProject, selectProject } = useWorkspace();
+    const { logout, user } = useLogin();
     const { mode, setMode, toggleColorMode } = useColorMode();
     const isDark = mode === 'dark';
     const isEffectiveCollapsed = isMobileDrawer ? false : collapsed;
@@ -415,104 +411,6 @@ const SidebarMenu: FC<SidebarMenuProps> = memo(
         </Box>
 
         <Box sx={{ px: isEffectiveCollapsed ? 0 : 1.5, pt: 1.5, pb: 0.75, flexShrink: 0 }}>
-          {!isEffectiveCollapsed && activeProject && (
-            <Box
-              sx={(theme) => ({
-                mb: 1.15,
-                p: 1,
-                borderRadius: '10px',
-                bgcolor: alpha(theme.palette.primary.main, isDark ? 0.1 : 0.055),
-                border: `1px solid ${alpha(theme.palette.primary.main, isDark ? 0.22 : 0.16)}`,
-              })}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
-                <Typography
-                  sx={{
-                    fontSize: '0.64rem',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.08em',
-                    color: 'primary.main',
-                  }}
-                >
-                  {activeProject.tipo === 'invitacion'
-                    ? t('cms.projectTypeInvitation')
-                    : t('cms.projectTypeLanding')}
-                </Typography>
-                <Box
-                  sx={{
-                    width: 7,
-                    height: 7,
-                    borderRadius: '50%',
-                    bgcolor:
-                      !activeProject.activo || isProjectExpired(activeProject)
-                        ? 'error.main'
-                        : 'success.main',
-                  }}
-                />
-              </Box>
-
-              {isSuperAdmin && projects.length > 1 ? (
-                <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                  <Box
-                    component="select"
-                    aria-label={t('cms.activeProjectLabel')}
-                    value={activeProject.id}
-                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => selectProject(e.target.value)}
-                    sx={(theme) => ({
-                      width: '100%',
-                      border: 0,
-                      outline: 'none',
-                      appearance: 'none',
-                      WebkitAppearance: 'none',
-                      bgcolor: 'transparent',
-                      color: theme.palette.text.primary,
-                      fontFamily: 'inherit',
-                      fontSize: '0.84rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      pr: 2.5,
-                      py: 0.2,
-                      '& option': {
-                        bgcolor: theme.palette.background.paper,
-                        color: theme.palette.text.primary,
-                      },
-                    })}
-                  >
-                    {projects.map((proj) => (
-                      <option key={proj.id} value={proj.id}>
-                        {proj.nombre}
-                      </option>
-                    ))}
-                  </Box>
-                  <UnfoldMoreRoundedIcon
-                    aria-hidden="true"
-                    sx={{
-                      position: 'absolute',
-                      right: 0,
-                      fontSize: '1.05rem',
-                      color: 'text.secondary',
-                      pointerEvents: 'none',
-                    }}
-                  />
-                </Box>
-              ) : (
-                <Typography
-                  sx={{
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    color: 'text.primary',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {activeProject.nombre}
-                </Typography>
-              )}
-            </Box>
-          )}
-
           {isEffectiveCollapsed ? (
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.75 }}>
               {onToggleCollapsed && (

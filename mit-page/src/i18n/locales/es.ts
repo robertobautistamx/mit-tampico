@@ -215,28 +215,72 @@ const es = {
     cat40: 'Electricidad',
     items: {
       '1': {
-        title: 'Reparación de aire acondicionado',
-        desc: 'Diagnóstico y reparación de equipos de aire acondicionado residencial y comercial.',
+        title: 'Carga de Gas Refrigerante',
+        desc: 'Recarga y calibración de gas refrigerante con verificación de presiones para restablecer el enfriamiento óptimo del equipo.',
       },
       '2': {
-        title: 'Instalación de minisplit',
-        desc: 'Instalación profesional de equipos minisplit con acabados limpios y seguros, garantizando un funcionamiento eficiente y una mayor vida útil del equipo.',
+        title: 'Instalación de Minisplit',
+        desc: 'Instalación profesional de equipo minisplit con acabados limpios, pruebas de hermeticidad y puesta en marcha segura.',
       },
       '3': {
-        title: 'Servicio Técnico en Computadoras',
-        desc: 'Mantenimiento preventivo y correctivo para computadoras y laptops, optimizando su rendimiento mediante limpieza, actualización y reparación de hardware y software.',
+        title: 'Actualización de HDD a SSD',
+        desc: 'Migración de disco duro mecánico a unidad de estado sólido (SSD) para multiplicar la velocidad de arranque y respuesta del equipo.',
       },
       '4': {
-        title: 'Instalación y Reemplazo de SSD',
-        desc: 'Mejora el rendimiento de tu computadora con la instalación de unidades SSD, migración de datos y actualización de componentes para mayor velocidad y confiabilidad.',
+        title: 'Desarrollo de Aplicación Móvil (Inicio)',
+        desc: 'Diseño y desarrollo de aplicación móvil a la medida con interfaz moderna, navegación fluida y pantalla principal optimizada.',
       },
       '5': {
         title: 'Mantenimiento e Instalaciones Eléctricas',
-        desc: 'Instalación, mantenimiento y diagnóstico de sistemas eléctricos, utilizando herramientas especializadas para garantizar seguridad y un funcionamiento óptimo.',
+        desc: 'Instalación, revisión y mantenimiento de circuitos y tableros eléctricos bajo estrictas normas de seguridad para hogares y negocios.',
       },
       '6': {
-        title: 'Mantenimiento de Refrigeración',
-        desc: 'Instalación de equipos de climatización con materiales de calidad y siguiendo las mejores prácticas para asegurar eficiencia y durabilidad.',
+        title: 'Mantenimiento de Climatización',
+        desc: 'Servicio integral de limpieza, revisión técnica y mantenimiento preventivo de equipos de climatización residencial y comercial.',
+      },
+      '7': {
+        title: 'Desarrollo de Aplicación Móvil (Acceso)',
+        desc: 'Implementación de módulo de autenticación e inicio de sesión seguro en aplicación móvil con diseño limpio y adaptable.',
+      },
+      '8': {
+        title: 'Verificación de Presión en Refrigeración',
+        desc: 'Medición y diagnóstico de presiones de operación con manómetros especializados para asegurar el rendimiento del sistema.',
+      },
+      '9': {
+        title: 'Instalación y Configuración de Windows',
+        desc: 'Instalación limpia del sistema operativo Windows, controladores actualizados y configuración inicial lista para trabajar.',
+      },
+      '10': {
+        title: 'Diagnóstico y Servicio de Compresor',
+        desc: 'Revisión técnica, pruebas eléctricas y mantenimiento especializado en compresores de aire acondicionado.',
+      },
+      '11': {
+        title: 'Formateo y Optimización de Equipo',
+        desc: 'Respaldo de información, formateo completo y optimización del sistema para eliminar lentitud y fallas de software.',
+      },
+      '12': {
+        title: 'Servicio de Climatización Residencial',
+        desc: 'Atención técnica y puesta a punto de equipos de climatización para asegurar confort térmico y bajo consumo eléctrico.',
+      },
+      '13': {
+        title: 'Mantenimiento Preventivo de Climatización',
+        desc: 'Limpieza profunda de componentes internos y verificación general para prolongar la vida útil del equipo.',
+      },
+      '14': {
+        title: 'Servicio Técnico de Climas',
+        desc: 'Revisión y mantenimiento completo de equipos de aire acondicionado para hogares, oficinas y comercios.',
+      },
+      '15': {
+        title: 'Revisión y Limpieza de Equipos de Clima',
+        desc: 'Desarmado, lavado técnico y revisión de operación en equipos de enfriamiento para máxima eficiencia.',
+      },
+      '16': {
+        title: 'Reparación de Aire Acondicionado',
+        desc: 'Diagnóstico de fallas y reparación profesional de equipos de aire acondicionado con pruebas de funcionamiento.',
+      },
+      '17': {
+        title: 'Mantenimiento Integral de Aire Acondicionado',
+        desc: 'Servicio correctivo y preventivo en unidades de aire acondicionado para garantizar enfriamiento constante y seguro.',
       },
     },
   },

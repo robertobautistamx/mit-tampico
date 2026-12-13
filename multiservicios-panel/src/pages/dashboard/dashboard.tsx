@@ -42,11 +42,9 @@ import { useProductos } from '../../hooks/useProductos';
 import { useCategorias } from '../../hooks/useCategorias';
 import { useDashboardSummary } from '../../hooks/useDashboardSummary';
 import { useLogin } from '../../hooks/useLogin';
-import { isSupabaseConfigured } from '../../config/supabase';
 import { fetchTampicoWeather, WeatherData } from '../../services/weatherService';
-import CmsDashboardView from './CmsDashboardView';
 
-const CatalogDashboardView: React.FC = () => {
+const Dashboard: React.FC = () => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
@@ -562,13 +560,6 @@ const CatalogDashboardView: React.FC = () => {
       </Container>
     </Box>
   );
-};
-
-const Dashboard: React.FC = () => {
-  if (isSupabaseConfigured) {
-    return <CmsDashboardView />;
-  }
-  return <CatalogDashboardView />;
 };
 
 export default Dashboard;
