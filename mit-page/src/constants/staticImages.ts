@@ -1,6 +1,5 @@
 import type { ImageGalleryItem } from '../interfaces/image_gallery/imageGallery';
 
-// Colección estática de imágenes y datos basada en la base de datos
 export const STATIC_IMAGES: ImageGalleryItem[] = [
     {
         id: 1,
@@ -46,7 +45,7 @@ export const STATIC_IMAGES: ImageGalleryItem[] = [
         id: 5,
         titulo: "Mantenimiento e Instalaciones Eléctricas",
         descripcion: "Instalación, mantenimiento y diagnóstico de sistemas eléctricos, utilizando herramientas especializadas para garantizar seguridad y un funcionamiento óptimo.",
-        image_url: "https://res.cloudinary.com/df7ejbrre/image/upload/v1784085361/electricidad_ixzrff.jpg",
+        image_url: "https://res.cloudinary.com/df7ejbrre/image/upload/v1797125621/3_vqdxrm.jpg",
         categoria: {
             id: 40,
             nombre: "Electricidad"

@@ -90,22 +90,29 @@ function toPhoneHref(phone: string): string {
 }
 
 function inferCategory(row: SupabaseMediaRow): { id: number; nombre: string } {
-  const text = `${row.seccion} ${row.titulo} ${row.alt_text}`.toLowerCase();
+  const text = `${row.seccion} ${row.titulo} ${row.alt_text}`
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
   if (
     text.includes('electr') ||
     text.includes('tablero') ||
     text.includes('volt') ||
-    text.includes('cable')
+    text.includes('cable') ||
+    text.includes('corriente') ||
+    text.includes('iluminacion')
   ) {
     return { id: 40, nombre: 'Electricidad' };
   }
   if (
     text.includes('sistema') ||
     text.includes('comput') ||
+    text.includes('informatic') ||
     text.includes('ssd') ||
     text.includes('laptop') ||
     text.includes('web') ||
-    text.includes('red')
+    text.includes('red') ||
+    text.includes('soporte')
   ) {
     return { id: 39, nombre: 'Sistemas Informáticos' };
   }
