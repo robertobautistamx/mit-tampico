@@ -11,6 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useAppTranslation } from '../../i18n/translate';
+import { useCmsContent } from '../../context/CmsContext';
 import Button from '../../components/buttons/Button';
 import FormTextField from '../../components/form/FormTextField';
 import GeometricAccent from '../../components/visuals/GeometricAccent';
@@ -32,6 +33,8 @@ type ServiceOptionValue = '' | 'refrigeracion' | 'electricidad' | 'sistemas';
 
 const Contact: React.FC = () => {
   const { t } = useAppTranslation();
+  const { contactOverrides } = useCmsContent();
+  const whatsappUrl = contactOverrides.whatsappUrl || CONTACT_INFO.phone1Wa;
   const [formData, setFormData] = useState<{
     nombre: string;
     email: string;
@@ -192,7 +195,7 @@ const Contact: React.FC = () => {
               </Typography>
 
               <Link
-                href={CONTACT_INFO.phone1Wa}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 underline="none"

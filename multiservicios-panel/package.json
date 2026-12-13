@@ -7,6 +7,7 @@
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.0.1",
     "@mui/material": "^9.0.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -28,7 +29,7 @@
   "scripts": {
     "start": "react-scripts start",
     "start:dev": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "node -e \"process.env.GENERATE_SOURCEMAP='false'; process.env.INLINE_RUNTIME_CHUNK='false'; require('react-scripts/scripts/build')\"",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

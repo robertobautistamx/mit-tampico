@@ -21,6 +21,8 @@ import PrimaryActionButton from '../../components/actions/PrimaryActionButton';
 import RefreshActionButton from '../../components/actions/RefreshActionButton';
 import { useUsuarios } from '../../hooks/useUsuarios';
 import { Usuario } from '../../interfaces/users/user';
+import { isSupabaseConfigured } from '../../config/supabase';
+import SupabaseUsersView from './SupabaseUsersView';
 
 export type { Usuario };
 
@@ -59,7 +61,7 @@ const UsuarioRowActions: React.FC<UsuarioRowActionsProps> = ({
   />
 );
 
-export default function UsuariosPage() {
+function LegacyUsuariosPage() {
   const { t, i18n } = useTranslation();
   const {
     usuarios,
@@ -401,4 +403,11 @@ export default function UsuariosPage() {
       </Snackbar>
     </Box>
   );
+}
+
+export default function UsuariosPage() {
+  if (isSupabaseConfigured) {
+    return <SupabaseUsersView />;
+  }
+  return <LegacyUsuariosPage />;
 }

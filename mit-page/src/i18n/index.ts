@@ -13,6 +13,14 @@ export interface AppI18nInstance {
   exists: (key: string) => boolean;
   t: (key: string, options?: Record<string, unknown>) => string;
   on: (event: string, listener: (lng: string) => void) => void;
+  addResourceBundle: (
+    lng: string,
+    ns: string,
+    resources: Record<string, unknown>,
+    deep?: boolean,
+    overwrite?: boolean,
+  ) => AppI18nInstance;
+  emit: (event: string, ...args: unknown[]) => void;
   use: (plugin: unknown) => AppI18nInstance;
   init: (options: Record<string, unknown>) => Promise<unknown>;
 }

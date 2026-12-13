@@ -1,12 +1,32 @@
-import React, { useState } from 'react';
-import { Box, IconButton } from '@mui/material';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import React, { useMemo, useState } from 'react';
+import { Box, Drawer, IconButton, Typography, useMediaQuery, useTheme } from '@mui/material';
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import SidebarMenu from '../sidebar/sidebar';
-import { RUTAS_CONFIG } from '../../routers/rutasConfig';
+import { getNavigationGroups } from '../../routers/rutasConfig';
 import PageBreadcrumbs from '../navigation/PageBreadcrumbs';
+import { useAppTranslation as useTranslation } from '../../i18n/translate';
+import { useLogin } from '../../hooks/useLogin';
+import { useWorkspace } from '../../hooks/useWorkspace';
+import { isSupabaseConfigured } from '../../config/supabase';
 
 const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { isSuperAdmin } = useLogin();
+  const { activeProject } = useWorkspace();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+
+  const navGroups = useMemo(
+    () =>
+      getNavigationGroups({
+        isSuperAdmin,
+        activeProject,
+        supabaseMode: isSupabaseConfigured,
+      }),
+    [isSuperAdmin, activeProject],
+  );
 
   return (
     <Box
@@ -19,35 +39,71 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         position: 'relative',
       }}
     >
-      <SidebarMenu
-        agrupadores={RUTAS_CONFIG}
-        collapsed={sidebarCollapsed}
-        onToggleCollapsed={setSidebarCollapsed}
-      />
+      {isMobile ? (
+        <Drawer
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          ModalProps={{ keepMounted: true }}
+          sx={{
+            '& .MuiDrawer-paper': {
+              width: 276,
+              border: 0,
+              backgroundImage: 'none',
+            },
+          }}
+        >
+          <SidebarMenu
+            agrupadores={navGroups}
+            isMobileDrawer
+            onCloseMobile={() => setMobileOpen(false)}
+          />
+        </Drawer>
+      ) : (
+        <SidebarMenu
+          agrupadores={navGroups}
+          collapsed={sidebarCollapsed}
+          onToggleCollapsed={setSidebarCollapsed}
+        />
+      )}
 
-      <IconButton
-        onClick={() => setSidebarCollapsed((prev) => !prev)}
-        sx={(theme) => ({
-          position: 'absolute',
-          top: '50%',
-          left: sidebarCollapsed ? 12 : 248 - 14,
-          transform: sidebarCollapsed ? 'translateY(-50%) rotate(180deg)' : 'translateY(-50%)',
-          zIndex: 1300,
-          bgcolor: 'background.paper',
-          border: `1px solid ${theme.palette.divider}`,
-          boxShadow: '0 4px 10px rgba(0,0,0,0.08)',
-          transition: 'left 0.25s ease, transform 0.25s ease',
-          width: 28,
-          height: 28,
-          '&:hover': {
-            bgcolor: 'action.hover',
-          },
-        })}
-      >
-        <ChevronLeftIcon sx={{ color: 'text.secondary', fontSize: '1.15rem' }} />
-      </IconButton>
+      <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
+        {isMobile && (
+          <Box
+            sx={(tTheme) => ({
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.25,
+              px: 2,
+              height: 56,
+              flexShrink: 0,
+              bgcolor: 'background.paper',
+              borderBottom: `1px solid ${tTheme.palette.divider}`,
+              position: 'sticky',
+              top: 0,
+              zIndex: 1100,
+            })}
+          >
+            <IconButton
+              size="small"
+              edge="start"
+              aria-label={t('common.openMenu')}
+              onClick={() => setMobileOpen(true)}
+              sx={{ color: 'text.primary', borderRadius: '8px' }}
+            >
+              <MenuRoundedIcon />
+            </IconButton>
+            <Box
+              component="img"
+              src={`${process.env.PUBLIC_URL}/Logo.png`}
+              alt={t('common.appName')}
+              sx={{ width: 26, height: 26, objectFit: 'contain' }}
+            />
+            <Typography sx={{ fontSize: '0.9rem', fontWeight: 800, color: 'text.primary' }}>
+              {activeProject ? activeProject.nombre : t('common.appName')}
+            </Typography>
+          </Box>
+        )}
 
-      <Box sx={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
         <PageBreadcrumbs />
         <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</Box>
       </Box>

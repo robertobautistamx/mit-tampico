@@ -1,19 +1,20 @@
 import React, { Suspense, lazy } from 'react';
 import { Box, CircularProgress } from '@mui/material';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
-import { RUTAS_CONFIG } from './rutasConfig';
 import { RequireAuth } from './RequireAuth';
-import { useAppTranslation as useTranslation } from '../i18n/translate';
 
 const LoginPage = lazy(() => import('../pages/login/login'));
 const Dashboard = lazy(() => import('../pages/dashboard/dashboard'));
 const GeneralSettings = lazy(() => import('../pages/settings/generalSettings'));
-const UnderConstruction = lazy(() => import('../pages/construction/UnderConstruction'));
 const CategoryPage = lazy(() => import('../pages/category/category'));
 const ProductPage = lazy(() => import('../pages/products/products'));
 const UsuariosPage = lazy(() => import('../pages/users/users'));
 const ImagenesPage = lazy(() => import('../pages/images/image'));
+const SitesPage = lazy(() => import('../pages/sites/SitesPage'));
+const ContentEditorPage = lazy(() => import('../pages/content/ContentEditorPage'));
+const MediaManagerPage = lazy(() => import('../pages/media/MediaManagerPage'));
+const ResponsesPage = lazy(() => import('../pages/responses/ResponsesPage'));
 
 const PageFallback: React.FC = () => (
   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: 320 }}>
@@ -21,58 +22,101 @@ const PageFallback: React.FC = () => (
   </Box>
 );
 
-const AppRoutes: React.FC = () => {
-  const { t } = useTranslation();
+const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <RequireAuth>
+    <MainLayout>{children}</MainLayout>
+  </RequireAuth>
+);
 
-  return (
-    <BrowserRouter>
-      <Suspense fallback={<PageFallback />}>
-        <Routes>
-          <Route path="/" element={<LoginPage />} />
-          <Route
-            path="/dashboard"
-            element={
-              <RequireAuth>
-                <MainLayout>
-                  <Dashboard />
-                </MainLayout>
-              </RequireAuth>
-            }
-          />
-
-          {RUTAS_CONFIG.map((group) =>
-            group.categorias.map((cat) => (
-              <Route
-                key={cat.ruta}
-                path={cat.ruta || '#'}
-                element={
-                  <RequireAuth>
-                    <MainLayout>
-                      {cat.ruta === '/configuracion' ? (
-                        <GeneralSettings />
-                      ) : cat.ruta === '/catalogo/categorias' ? (
-                        <CategoryPage />
-                      ) : cat.ruta === '/catalogo/productos' ? (
-                        <ProductPage />
-                      ) : cat.ruta === '/catalogo/imagenes' ? (
-                        <ImagenesPage />
-                      ) : cat.ruta === '/usuarios' ? (
-                        <UsuariosPage />
-                      ) : (
-                        <UnderConstruction title={t(`menu.${cat.tag}`, { defaultValue: cat.opcion })} />
-                      )}
-                    </MainLayout>
-                  </RequireAuth>
-                }
-              />
-            )),
-          )}
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
-  );
-};
+const AppRoutes: React.FC = () => (
+  <BrowserRouter>
+    <Suspense fallback={<PageFallback />}>
+      <Routes>
+        <Route path="/" element={<LoginPage />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/sitios"
+          element={
+            <ProtectedRoute>
+              <SitesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/contenido"
+          element={
+            <ProtectedRoute>
+              <ContentEditorPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/medios"
+          element={
+            <ProtectedRoute>
+              <MediaManagerPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/respuestas"
+          element={
+            <ProtectedRoute>
+              <ResponsesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/catalogo/categorias"
+          element={
+            <ProtectedRoute>
+              <CategoryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/catalogo/productos"
+          element={
+            <ProtectedRoute>
+              <ProductPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/catalogo/imagenes"
+          element={
+            <ProtectedRoute>
+              <ImagenesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/usuarios"
+          element={
+            <ProtectedRoute>
+              <UsuariosPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/configuracion"
+          element={
+            <ProtectedRoute>
+              <GeneralSettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
+  </BrowserRouter>
+);
 
 export default AppRoutes;
